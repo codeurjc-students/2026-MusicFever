@@ -6,6 +6,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -15,6 +16,7 @@ import com.musicfever.music_fever.dto.api.spotify.SpotifyAlbumDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.api.spotify.TracksResponse;
+import com.musicfever.music_fever.exception.SpotifyUnavailableException;
 
 @Service 
 public class SpotifyService {
@@ -65,7 +67,7 @@ public class SpotifyService {
 
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        return restTemplate.exchange(href, HttpMethod.GET, entity, SpotifyArtistDTO.class).getBody();
+        return executeRequest(href, entity, SpotifyArtistDTO.class);
     }
 
     public SpotifyAlbumDTO getAlbumByHref(String href) {
@@ -75,7 +77,7 @@ public class SpotifyService {
 
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        return restTemplate.exchange(href, HttpMethod.GET, entity, SpotifyAlbumDTO.class).getBody();
+        return executeRequest(href, entity, SpotifyAlbumDTO.class);
     }
 
     public SpotifyAlbumDTO getAlbumById(String id){
@@ -84,13 +86,10 @@ public class SpotifyService {
     }
 
     public SpotifyTrackDTO getTrackByHref(String href) {
-        // headers
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", tokenService.getTokenType() + " " + tokenService.getAccessToken());
-
         HttpEntity<Void> entity = new HttpEntity<>(headers);
-
-        return restTemplate.exchange(href, HttpMethod.GET, entity, SpotifyTrackDTO.class).getBody();
+        return executeRequest(href, entity, SpotifyTrackDTO.class);
     }
 
     public SpotifyTrackDTO getTrackById(String id){
@@ -181,5 +180,16 @@ public class SpotifyService {
                 entity,
                 responseType
         ).getBody();
+    }
+
+    private <T> T executeRequest(String url, HttpEntity<Void> entity, Class<T> responseType) {
+        try {
+            return restTemplate.exchange(
+                url, HttpMethod.GET, entity, responseType
+            ).getBody();
+
+        } catch (HttpServerErrorException.ServiceUnavailable e) {
+            throw new SpotifyUnavailableException();
+        }
     }
 }
