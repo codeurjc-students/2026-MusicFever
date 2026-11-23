@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
+import com.musicfever.music_fever.exception.TrackNotFoundException;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
 import com.musicfever.music_fever.model.Album;
 import com.musicfever.music_fever.model.Artist;
@@ -58,5 +59,27 @@ public class TrackService {
     public Page<TrackDTO> getAlbumTracklist(Album album, Pageable pageable) {
         Page<Track> page = this.repository.findByAlbumIdOrderByDiscNumberAscNumberAsc(album.getId(), pageable);
         return page.map(mapper::toDTO);
+    }
+
+    public List<TrackDTO> getTrackDTOsByIds(List<Long> trackIDs) {
+        List<Track> tracks = new ArrayList<>();
+        for (Long id: trackIDs){
+            Optional<Track> track = this.repository.findById(id);
+            track.ifPresent(tracks::add);
+        }
+        return mapper.toDTOs(tracks);
+    }
+
+    public TrackDTO getTrackDTOById(Long id) {
+        Optional<Track> track = this.repository.findById(id);
+        if (track.isEmpty()){
+            throw new TrackNotFoundException("Track not found");
+        }
+        return mapper.toDTO(track.get());
+    }
+
+    public boolean existsTrackById(Long id) {
+        Optional<Track> track = this.repository.findById(id);
+        return track.isPresent();
     }
 }

@@ -6,13 +6,8 @@ import java.util.Objects;
 
 import com.musicfever.music_fever.enums.MusicProvider;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.musicfever.music_fever.model.queue.TrackQueue;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -39,6 +34,9 @@ public class UserEntity {
 
     private LocalDate accountCreatedDate;
     private MusicProvider musicProvider = MusicProvider.NONE;
+
+    @OneToOne
+    private TrackQueue userQueue;
 
     public UserEntity() {
         /* Constructor used by the JPA interface. */
