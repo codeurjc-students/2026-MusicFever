@@ -2,6 +2,8 @@ package com.musicfever.music_fever.service;
 
 import java.util.Optional;
 
+import com.musicfever.music_fever.model.queue.TrackQueue;
+import com.musicfever.music_fever.repository.TrackQueueRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -17,16 +19,26 @@ import com.musicfever.music_fever.repository.UserRepository;
 @Service 
 public class UserService {
     private final UserRepository repository;
+    private final TrackQueueRepository queueRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper mapper;
 
-    public UserService(UserRepository repository, UserMapper mapper, PasswordEncoder encoder){
+    public UserService(UserRepository repository, TrackQueueRepository queueRepository,
+                       UserMapper mapper, PasswordEncoder encoder){
         this.repository = repository;
+        this.queueRepository = queueRepository;
         this.passwordEncoder = encoder;
         this.mapper = mapper;
     }
 
     public void saveUser(UserEntity user){
+        this.repository.save(user);
+    }
+
+    public void saveNewUser(UserEntity user){
+        TrackQueue queue = queueRepository.save(new TrackQueue());
+        user.setUserQueue(queue);
+
         this.repository.save(user);
     }
 
@@ -61,7 +73,7 @@ public class UserService {
             throw new UserAlreadyExistsException("This email already exists");
         }
 
-        this.repository.save(new UserEntity(request.getUsername(), passwordEncoder.encode(request.getPassword()), request.getEmail()));
+        this.saveNewUser(new UserEntity(request.getUsername(), passwordEncoder.encode(request.getPassword()), request.getEmail()));
     }
 
     public UserDTO updateProfile(String username, String email, String profilePicture) {

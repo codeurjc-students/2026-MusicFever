@@ -1,11 +1,12 @@
 #mini-player {
     /* Layout */
     display: flex;
-    width: fit-content;
+    width: 400px;
     max-width: 100%;
+    min-width: 0;
     flex-shrink: 0;
     align-items: center;
-    gap: clamp(15px, 8vw, 120px);
+    gap: 10px;
     padding: 10px;
     box-sizing: border-box;
 
@@ -19,8 +20,9 @@
 
 .frame {
     /* Layout */
-    width: fit-content;
     display: flex;
+    flex: 1 1 0;
+    min-width: 0;
     align-items: center;
     gap: 10px;
 }
@@ -33,20 +35,20 @@
 
 .text-layout {
     /* Layout */
-    width: fit-content;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: left;
     gap: 5px;
+    flex: 1;
+    min-width: 0;
 }
 
 #song-name {
     white-space: nowrap;
+    padding-bottom: 0.5%;
 
     /* Typography */
     color: #2F2936;
-    text-align: center;
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
@@ -57,10 +59,10 @@
 
 #artist-name {
     white-space: nowrap;
+    padding-bottom: 0.5%;
 
     /* Typography */
     color: #8B8494;
-    text-align: center;
     font-family: Inter, sans-serif;
     font-size: 13px;
     font-style: normal;
@@ -74,17 +76,45 @@
     display: flex;
     width: fit-content;
     align-items: center;
-    gap: clamp(10px, 3vh, 15px);
+    gap: 5px;
     margin-right: 3%;
+    flex-shrink: 0;
 }
 
 mat-icon {
     /* Layout */
-    width: 220%;
-    height: 220%;
-    font-size: 200%;
+    width: 30px;
+    height: 30px;
+    font-size: 30px;
+    line-height: 30px;
+    margin: 0;
     cursor: pointer;
 
     /* Styles */
     color: rgba(111, 104, 120, 0.72);
+}
+
+#mini-player button {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+}
+
+#mini-player button mat-icon {
+    flex-shrink: 0;
+}
+
+#song-name,
+#artist-name {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

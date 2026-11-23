@@ -1,1 +1,82 @@
-<p>player works!</p>
+<div class="row-display">
+    <div class="player">
+        @if(currentTrack()){
+            <img [src]="currentTrack()?.album.bigImage.url" alt="">
+        } @else {
+            <img src="/image_not_found.png" alt="">
+        }
+
+        <div class="info-frame">
+            @if(currentTrack()){
+                <p class="title text-ellipsis">{{currentTrack()?.name}}</p>
+                <p class="description text-ellipsis">{{currentTrack()?.album.name}} · 
+                    @for (artist of currentTrack()?.album.artists; track artist.id; let last = $last) {
+                        {{ artist.name }}{{ last ? '' : ', ' }}
+                    }
+                </p>
+            } @else {
+                <p class="title">---</p>
+                <p class="description">--- · ---</p>
+            }
+        </div>
+
+        <div class="duration-frame">
+            <mat-progress-bar
+                mode="determinate"
+                [value]="35"
+                class="music-progress">
+            </mat-progress-bar>
+            @if(currentTrack()){
+                <p class="description">{{ currentTrack()?.duration }}</p>
+            } @else {
+                <p class="description">XX:XX</p>
+            }
+        </div>
+        
+        <div class="row-display center">
+            <button mat-icon-button class="player-button" [disabled]="!canGoPrevious()" (click)="previousTrack()">
+                <mat-icon>skip_previous</mat-icon>
+            </button>
+
+            <button mat-icon-button class="player-button" [disabled]="!currentTrack()" (click)="togglePlay()">
+                <mat-icon>{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+            </button>
+
+            <button mat-icon-button class="player-button" [disabled]="!canGoNext()" (click)="nextTrack()">
+                <mat-icon>skip_next</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="playlist-header">
+            <div class="gap"></div>
+        </div>
+    </div>
+</div>
+
+<div class="sep"></div>
+
+<div class="container">
+    @if (queue().length === 0) {
+        <div class="empty-queue">
+            <mat-icon>playlist_add</mat-icon>
+            <p class="title">Empty queue!</p>
+            <p class="description">
+                Add music to queue through the search option or choose a playlist.
+            </p>
+        </div>
+    } @else {
+        <div class="scroll-content">
+            <div id="push-right">
+                <button mat-icon-button class="clear-queue-button" (click)="clearQueue()">
+                    <mat-icon>delete_sweep</mat-icon>
+                </button>
+            </div>
+
+            @for (track of queue(); track track.id) {
+                <app-queue-track-card [track]="track" />
+            }
+        </div>
+    }
+</div>

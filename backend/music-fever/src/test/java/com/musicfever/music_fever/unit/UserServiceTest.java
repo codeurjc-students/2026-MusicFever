@@ -7,6 +7,7 @@ import com.musicfever.music_fever.exception.UserNotFoundException;
 import com.musicfever.music_fever.mapper.model.UserMapper;
 import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.UserEntity;
+import com.musicfever.music_fever.repository.TrackQueueRepository;
 import com.musicfever.music_fever.repository.UserRepository;
 import com.musicfever.music_fever.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ public class UserServiceTest {
     UserService service;
     PasswordEncoder encoder;
     UserMapper mapper;
+    TrackQueueRepository queueRepository;
 
     UserRepository repository;
 
@@ -44,9 +46,10 @@ public class UserServiceTest {
     void setup(){
         // Given
         repository = mock(UserRepository.class);
+        queueRepository = mock(TrackQueueRepository.class);
         encoder = mock(PasswordEncoder.class);
         mapper = Mappers.getMapper(UserMapper.class);
-        this.service = new UserService(repository, mapper, encoder);
+        this.service = new UserService(repository, queueRepository, mapper, encoder);
 
         usersTest = new UserEntity[TEST_OBJECT];
         requestsTest = new LoginRequest[TEST_OBJECT];

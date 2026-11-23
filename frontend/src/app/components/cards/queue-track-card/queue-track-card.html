@@ -1,0 +1,18 @@
+<div class="container">
+    <div class="column-display">
+        <img [src]="track().album.smallImage.url" alt="">
+
+        <div class="info-container">
+            <p id="main-name">{{ track().number }}. {{ track().name }}</p>
+            <div class="row-display">
+                <p id="secondary-text"> {{ track().album.name }}</p>
+                <p id="secondary-text"> · </p>
+                <p id="secondary-text">
+                    @for (artist of track().album.artists; track artist.id; let last = $last) {
+                        {{ artist.name }}{{ last ? '' : ', ' }}
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

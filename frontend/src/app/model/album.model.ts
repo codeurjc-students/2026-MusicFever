@@ -27,3 +27,9 @@ export interface AlbumDisplay {
   bigImage: Image;
   releaseDate: string;
 }
+
+export interface AlbumPlayer {
+  bigImage: Image;
+  name: string;
+  artists: Artist[];
+}

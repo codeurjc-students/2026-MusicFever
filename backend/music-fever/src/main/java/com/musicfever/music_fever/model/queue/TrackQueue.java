@@ -1,53 +1,89 @@
 package com.musicfever.music_fever.model.queue;
 
-import com.musicfever.music_fever.exception.EmptyQueueException;
 import com.musicfever.music_fever.model.Track;
-import jakarta.persistence.Entity;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 public class TrackQueue {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
     private List<Long> queue;
+    private int currentIndex;
 
     public TrackQueue(){
         this.queue = new ArrayList<>();
+        this.currentIndex = 0;
     }
 
-    public void enqueue(Long id){
-        this.queue.addLast(id);
-    }
+    public void enqueue(Long id) {
+        boolean finished = currentIndex == queue.size();
+        queue.addLast(id);
 
-    public void enqueue(Track track){
-        if (track != null){
-            this.queue.addLast(track.getId());
+        if (finished) {
+            currentIndex = queue.size() - 1;
         }
     }
 
-    public void addFirst(Long id){
-        this.queue.addFirst(id);
+    public void enqueue(Track track) {
+        if (track != null) {
+            enqueue(track.getId());
+        }
     }
 
-    public Long dequeue(){
-        if (this.queue.isEmpty()){
-            throw new EmptyQueueException();
+    public void addFirst(Long id) {
+        boolean finished = currentIndex == queue.size();
+        queue.add(Math.min(currentIndex + 1, queue.size()), id);
+
+        if (finished) {
+            currentIndex = queue.size() - 1;
         }
-        return this.queue.removeFirst();
+    }
+
+    public Long front() {
+        if (queue.isEmpty() || currentIndex >= queue.size()) {
+            return null;
+        }
+        return queue.get(currentIndex);
+    }
+
+    public Long next() {
+        if (currentIndex < queue.size()) {
+            currentIndex++;
+        }
+        return front();
+    }
+
+    public Long previous() {
+        if (currentIndex > 0) {
+            currentIndex--;
+        }
+        return front();
+    }
+
+    public boolean hasNext() {
+        return currentIndex < queue.size();
+    }
+
+    public boolean hasPrevious() {
+        return currentIndex > 0;
+    }
+
+    public void empty() {
+        queue.clear();
+        currentIndex = 0;
     }
 
     public boolean isEmpty(){
         return this.queue.isEmpty();
     }
 
-    public Long front(){
-        if(! this.queue.isEmpty()){
-            return this.queue.getFirst();
-        }
-        return null;
-    }
-
     public List<Long> getQueue(){
-        return this.queue;
+        int start = Math.min(currentIndex + 1, queue.size());
+        return new ArrayList<>(queue.subList(start, queue.size()));
     }
 }

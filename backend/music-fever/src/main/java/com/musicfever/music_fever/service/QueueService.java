@@ -1,7 +1,12 @@
 package com.musicfever.music_fever.service;
 
 import com.musicfever.music_fever.dto.track.TrackDTO;
+import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.model.UserEntity;
+import com.musicfever.music_fever.model.queue.TrackQueue;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,16 +19,36 @@ public class QueueService {
         this.trackService = trackService;
     }
 
+    @Transactional
     public List<TrackDTO> getActiveUserQueue(UserEntity activeUser) {
         List<Long> trackIDs = activeUser.getUserQueue().getQueue();
         return this.trackService.getTrackDTOsByIds(trackIDs);
     }
 
-    public TrackDTO getNextSongForUser(UserEntity activeUser) {
-        Long nextSongId = activeUser.getUserQueue().dequeue();
+    @Transactional
+    public TrackDisplayDTO getNextSongForUser(UserEntity activeUser) {
+        Long nextSongId = activeUser.getUserQueue().next();
+        if (nextSongId == null){
+            return null;
+        }
         return this.trackService.getTrackDTOById(nextSongId);
     }
 
+    @Transactional
+    public boolean hasPrevious(UserEntity activeUser) {
+        return activeUser.getUserQueue().hasPrevious();
+    }
+
+    @Transactional
+    public TrackDisplayDTO getPreviousSongForUser(UserEntity activeUser) {
+        Long previousSongId = activeUser.getUserQueue().previous();
+        if (previousSongId == null){
+            return null;
+        }
+        return this.trackService.getTrackDTOById(previousSongId);
+    }
+
+    @Transactional
     public boolean addTrackToUserQueue(UserEntity activeUser, Long id) {
         if (this.trackService.existsTrackById(id)){
             activeUser.getUserQueue().enqueue(id);
@@ -32,11 +57,35 @@ public class QueueService {
         return false;
     }
 
+    @Transactional
     public boolean addNextTrackToQueue(UserEntity activeUser, Long id) {
         if (this.trackService.existsTrackById(id)){
             activeUser.getUserQueue().addFirst(id);
             return true;
         }
         return false;
+    }
+
+    @Transactional
+    public TrackDisplayDTO getTrackPlaying(UserEntity activeUser) {
+        return this.trackService.getTrackDTOById(activeUser.getUserQueue().front());
+    }
+
+    @Transactional
+    public void emptyUserQueue(UserEntity activeUser) {
+        activeUser.getUserQueue().empty();
+    }
+
+    @Transactional
+    public TrackDisplayDTO playTrack(UserEntity activeUser, Long id) {
+        if (!trackService.existsTrackById(id)) {
+            return null;
+        }
+
+        TrackQueue queue = activeUser.getUserQueue();
+        queue.empty();
+        queue.enqueue(id);
+
+        return trackService.getTrackDTOById(id);
     }
 }

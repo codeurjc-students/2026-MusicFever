@@ -1,4 +1,6 @@
 <div class="container">
-    <app-mini-player></app-mini-player>
+    @if (authService.currentUser()) {
+        <app-mini-player />
+    }
     <app-search-bar></app-search-bar>
 </div>
