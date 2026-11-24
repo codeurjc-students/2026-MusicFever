@@ -79,7 +79,7 @@ public class UserService {
     public UserDTO updateProfile(String username, String email, String profilePicture) {
         Optional<UserEntity> op = this.findByUsername(username);
         if (op.isEmpty()){
-            throw new UserNotFoundException("User not found");
+            throw new UserNotFoundException();
         }
 
         UserEntity user = op.get();

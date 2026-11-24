@@ -83,4 +83,12 @@ public class TrackService {
         Optional<Track> track = this.repository.findById(id);
         return track.isPresent();
     }
+
+    public List<Track> getTracksByDTOs(List<TrackDTO> dtos) {
+        List<Track> tracks = new ArrayList<>();
+        for(TrackDTO dto: dtos){
+            tracks.add(this.mapper.toDomain(dto));
+        }
+        return tracks;
+    }
 }
