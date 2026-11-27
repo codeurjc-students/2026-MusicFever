@@ -68,7 +68,13 @@ public class QueueService {
 
     @Transactional
     public TrackDisplayDTO getTrackPlaying(UserEntity activeUser) {
-        return this.trackService.getTrackDTOById(activeUser.getUserQueue().front());
+        Long trackId = activeUser.getUserQueue().front();
+
+        if (trackId == null) {
+            return null;
+        }
+
+        return this.trackService.getTrackDTOById(trackId);
     }
 
     @Transactional

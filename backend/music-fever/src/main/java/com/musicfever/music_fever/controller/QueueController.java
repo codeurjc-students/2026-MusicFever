@@ -149,7 +149,13 @@ public class QueueController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(this.service.getTrackPlaying(user.get()));
+        TrackDisplayDTO track = this.service.getTrackPlaying(user.get());
+
+        if (track == null) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(track);
     }
 
     @DeleteMapping("")
