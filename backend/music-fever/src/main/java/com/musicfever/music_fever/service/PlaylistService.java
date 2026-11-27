@@ -28,12 +28,12 @@ public class PlaylistService {
     }
 
     public Page<PlaylistDTO> getUserPlaylists(UserEntity userEntity, Pageable pageable) {
-        Page<Playlist> page = this.repository.findByUser_Username(userEntity.getUsername(), pageable);
+        Page<Playlist> page = this.repository.findByUser_UsernameOrderByCreationDateDesc(userEntity.getUsername(), pageable);
         return page.map(mapper::toDTO);
     }
 
     public Page<PlaylistDTO> getGlobalPlaylists(Pageable pageable) {
-        Page<Playlist> page = this.repository.findByUser_RolesContaining("ADMIN");
+        Page<Playlist> page = this.repository.findByUser_RolesContainingOrderByCreationDateDesc("ADMIN", pageable);
         return page.map(mapper::toDTO);
     }
 
@@ -82,5 +82,15 @@ public class PlaylistService {
         }
 
         this.repository.delete(op.get());
+    }
+
+    public PlaylistDTO getPlaylist(UserEntity userEntity, Long id) {
+        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, userEntity.getUsername());
+
+        if (op.isEmpty()){
+            throw new PlaylistNotFoundException();
+        }
+
+        return this.mapper.toDTO(op.get());
     }
 }

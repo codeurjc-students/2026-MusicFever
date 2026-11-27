@@ -30,6 +30,14 @@ public class TrackService {
         this.mapper = trackMapper;
     }
 
+    private Track getTrackById(Long id){
+        Optional<Track> op = this.repository.findById(id);
+        if (op.isEmpty()){
+            throw new TrackNotFoundException("Track not found");
+        }
+        return op.get();
+    }
+
     public List<Track> searchName(String searchString) {
         return this.repository.findByNameContainingIgnoreCase(searchString);
     }
@@ -85,9 +93,13 @@ public class TrackService {
     }
 
     public List<Track> getTracksByDTOs(List<TrackDTO> dtos) {
+        if (dtos == null){
+            return new ArrayList<>();
+        }
+
         List<Track> tracks = new ArrayList<>();
         for(TrackDTO dto: dtos){
-            tracks.add(this.mapper.toDomain(dto));
+            tracks.add(this.getTrackById(dto.id()));
         }
         return tracks;
     }

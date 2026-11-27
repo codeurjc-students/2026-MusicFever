@@ -52,6 +52,18 @@ public class PlaylistController {
         return this.service.getGlobalPlaylists(pageable);
     }
 
+    @GetMapping("/{id}")
+    public PlaylistDTO getPlaylist(Authentication auth, @PathVariable Long id){
+        String username = auth.getName();
+        Optional<UserEntity> user = userService.findByUsername(username);
+
+        if (user.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
+        return this.service.getPlaylist(user.get(), id);
+    }
+
     @PostMapping("")
     public ResponseEntity<Void> addPlaylist(Authentication auth, @RequestBody PlaylistDTO dto) {
         String username = auth.getName();
