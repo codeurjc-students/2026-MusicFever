@@ -73,8 +73,6 @@ public class PlaylistController {
         
         return ResponseEntity.ok().build();
     }
-    
-    
 
     @GetMapping("/global")
     public Page<PlaylistDTO> getGlobalPlaylist(Pageable pageable) {

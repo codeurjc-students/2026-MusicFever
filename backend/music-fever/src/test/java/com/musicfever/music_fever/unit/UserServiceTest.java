@@ -7,6 +7,7 @@ import com.musicfever.music_fever.exception.UserNotFoundException;
 import com.musicfever.music_fever.mapper.model.UserMapper;
 import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.UserEntity;
+import com.musicfever.music_fever.model.queue.TrackQueue;
 import com.musicfever.music_fever.repository.TrackQueueRepository;
 import com.musicfever.music_fever.repository.UserRepository;
 import com.musicfever.music_fever.service.UserService;
@@ -18,6 +19,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mapstruct.factory.Mappers;
+import org.mockito.ArgumentCaptor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -83,6 +85,24 @@ public class UserServiceTest {
         }
     }
 
+    @Test
+    @DisplayName("Save a new user with its own track queue")
+    void saveNewUser_successfully(){
+        // Given
+        TrackQueue queue = new TrackQueue();
+
+        // When
+        when(queueRepository.save(any(TrackQueue.class))).thenReturn(queue);
+
+        this.service.saveNewUser(usersTest[0]);
+
+        // Then
+        assertEquals(queue, usersTest[0].getUserQueue());
+
+        verify(queueRepository, times(1)).save(any(TrackQueue.class));
+        verify(repository, times(1)).save(usersTest[0]);
+    }
+
     @ParameterizedTest(name = "{0}")
     @CsvSource({
             "Email not found, empty, failedtest@gmail.com, true, -1",
@@ -119,35 +139,52 @@ public class UserServiceTest {
 
     @ParameterizedTest(name = "{0}")
     @CsvSource({
-            "Email found, Test3, failedtest@gmail.com, true, 3",
-            "Username found, Test4, Test2@gmail.com, true, 1",
-            "Register successfully,Test1,Test1@gmail.com, false, 0",
+            "Username found, Test3, failedtest@gmail.com, true, 3",
+            "Email found, Test4, Test2@gmail.com, true, 1",
+            "Register successfully, Test1, Test1@gmail.com, false, 0"
     })
-    @DisplayName("Verifies an user that wants to login")
+    @DisplayName("Verifies a user that wants to register")
     void verifyUserRegistration_checkIfUserDoesNotExists(
             String testName, String username, String email, boolean fails, int i){
 
         // Given
         LoginRequest request = new LoginRequest(email, username, "pass" + (i+1));
+        TrackQueue queue = new TrackQueue();
 
         // When
-        when(this.repository.findByUsername("Test3")).thenReturn(Optional.of(usersTest[2]));
-        when(this.repository.findByEmail("Test1@gmail.com")).thenReturn(Optional.empty());
-        when(this.repository.findByUsername("Test1")).thenReturn(Optional.empty());
-        when(this.repository.findByEmail("Test2@gmail.com")).thenReturn(Optional.of(usersTest[1]));
-        when(this.repository.findByUsername("Test4")).thenReturn(Optional.empty());
-        when(this.encoder.encode("pass1")).thenReturn("string");
+        when(repository.findByUsername("Test3")).thenReturn(Optional.of(usersTest[2]));
+        when(repository.findByEmail("Test1@gmail.com")).thenReturn(Optional.empty());
+        when(repository.findByUsername("Test1")).thenReturn(Optional.empty());
+        when(repository.findByEmail("Test2@gmail.com")).thenReturn(Optional.of(usersTest[1]));
+        when(repository.findByUsername("Test4")).thenReturn(Optional.empty());
+        when(encoder.encode("pass1")).thenReturn("string");
+        when(queueRepository.save(any(TrackQueue.class))).thenReturn(queue);
 
         // Then
         if (fails){
             assertThrows(UserAlreadyExistsException.class, () -> {
                 this.service.registerUser(request);
             });
+
+            verify(queueRepository, never()).save(any(TrackQueue.class));
+            verify(repository, never()).save(any(UserEntity.class));
         } else {
             this.service.registerUser(request);
-            verify(this.repository, times(1)).findByUsername(anyString());
-            verify(this.repository, times(1)).findByEmail(anyString());
-            verify(this.encoder, times(1)).encode(anyString());
+
+            verify(repository, times(1)).findByUsername(username);
+            verify(repository, times(1)).findByEmail(email);
+            verify(encoder, times(1)).encode(request.getPassword());
+            verify(queueRepository, times(1)).save(any(TrackQueue.class));
+
+            ArgumentCaptor<UserEntity> captor = ArgumentCaptor.forClass(UserEntity.class);
+            verify(repository, times(1)).save(captor.capture());
+
+            UserEntity user = captor.getValue();
+
+            assertEquals(username, user.getUsername());
+            assertEquals(email, user.getEmail());
+            assertEquals("string", user.getPassword());
+            assertEquals(queue, user.getUserQueue());
         }
     }
 
