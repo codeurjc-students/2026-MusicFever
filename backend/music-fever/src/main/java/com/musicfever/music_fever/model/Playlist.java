@@ -35,4 +35,9 @@ public class Playlist {
         this.tracks = tracks;
         this.size = tracks.size();
     }
+
+    public void addTrack(Track track){
+        this.tracks.add(track);
+        this.size++;
+    }
 }

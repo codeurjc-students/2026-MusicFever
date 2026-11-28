@@ -89,14 +89,18 @@ public class PlaylistService {
         this.repository.delete(op.get());
     }
 
-    public PlaylistDTO getPlaylist(UserEntity activeUser, Long id) {
+    private Playlist getUserPlaylist(UserEntity activeUser, Long id){
         Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, activeUser.getUsername());
 
         if (op.isEmpty()){
             throw new PlaylistNotFoundException();
         }
+        return op.get();
+    }
 
-        return this.mapper.toDTO(op.get());
+    public PlaylistDTO getPlaylist(UserEntity activeUser, Long id) {
+        Playlist playlist = this.getUserPlaylist(activeUser, id);
+        return this.mapper.toDTO(playlist);
     }
 
     @Transactional 
@@ -115,5 +119,12 @@ public class PlaylistService {
             return this.trackService.getTrackDTOById(firstTrack.getId());
         }
         return null;
+    }
+
+    public void addSongToPlaylist(UserEntity activeUser, Long id, Long trackId) {
+        Playlist playlist = this.getUserPlaylist(activeUser, id);
+        Track track = this.trackService.getTrackById(trackId);
+        playlist.addTrack(track);
+        this.repository.save(playlist);
     }
 }

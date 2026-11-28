@@ -59,6 +59,21 @@ public class PlaylistController {
 
         return this.service.playPlaylist(user.get(), id);
     }
+
+    @PostMapping("/{id}/add/{trackId}")
+    public ResponseEntity<Void> addSongToPlaylist(Authentication auth, @PathVariable Long id, @PathVariable Long trackId) {
+        String username = auth.getName();
+        Optional<UserEntity> user = userService.findByUsername(username);
+
+        if (user.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
+        this.service.addSongToPlaylist(user.get(), id, trackId);
+        
+        return ResponseEntity.ok().build();
+    }
+    
     
 
     @GetMapping("/global")

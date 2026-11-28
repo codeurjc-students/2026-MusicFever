@@ -71,6 +71,12 @@ export class Player {
   }
 
   clearQueue(): void {
+    const confirmed = confirm(
+      'Are you sure you want to clear the queue?'
+    );
+
+    if (!confirmed) return;
+
     this.playerState.clearQueue();
   }
 

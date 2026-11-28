@@ -217,7 +217,35 @@ export class PlaylistEditor {
     });
   }
 
-  discardChanges(){
+  discardChanges(): void {
+    const confirmed = confirm(
+      'Are you sure you want to discard your changes?'
+    );
+
+    if (!confirmed) return;
+
     this.router.navigate(['/player']);
+  }
+
+  deleting = signal(false);
+
+  deletePlaylist(): void {
+    const playlist = this.playlist();
+    if (!playlist || this.deleting()) return;
+
+    const confirmed = confirm(
+      `Are you sure you want to delete "${playlist.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    this.deleting.set(true);
+
+    this.playlistService.deletePlaylist(playlist.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => this.router.navigate(['/player']),
+        error: (error) => console.error(error)
+      });
   }
 }

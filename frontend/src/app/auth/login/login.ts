@@ -94,12 +94,17 @@ export class Login {
       next: response => {
         this.loading.set(false);
 
-        if (response.status === 'SUCCESS') {
-          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-          this.router.navigateByUrl(returnUrl || '/');
-        } else {
-          this.errorMessage.set('Invalid email or password');
-        }
+        this.authService.getCurrentUser().subscribe({
+          next: user => {
+            this.authService.setCurrentUser(user);
+
+            const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+            this.router.navigateByUrl(returnUrl || '/');
+          },
+          error: err => {
+            this.errorMessage.set(err.error?.message ?? err.message);
+          }
+        });
       },
       error: err => {
         this.loading.set(false);

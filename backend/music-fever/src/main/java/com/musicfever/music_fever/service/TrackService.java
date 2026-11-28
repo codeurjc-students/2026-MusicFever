@@ -30,7 +30,7 @@ public class TrackService {
         this.mapper = trackMapper;
     }
 
-    private Track getTrackById(Long id){
+    public Track getTrackById(Long id){
         Optional<Track> op = this.repository.findById(id);
         if (op.isEmpty()){
             throw new TrackNotFoundException("Track not found");

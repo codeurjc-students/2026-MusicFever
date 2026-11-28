@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { Playlist, PlaylistPage } from '../model/playlist.model';
+import { TrackPlayer } from '../model/track.model';
 
 @Injectable({
   providedIn: 'root',
@@ -55,5 +56,12 @@ export class PlaylistService {
       withCredentials: true,
     });
   }
+
+  addSongToPlaylist(id: number, trackId: number) {
+    return this.http.post<void>(
+      `${this.apiUrl}/${id}/add/${trackId}`,
+      null,
+      { withCredentials: true }
+    );
+  }
 }
-import { TrackPlayer } from '../model/track.model';

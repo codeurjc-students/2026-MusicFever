@@ -117,17 +117,30 @@ button.gray-btn {
   height: auto;
 }
 
+button.red-btn {
+  background-color: #d97777;
+  color: #fff;
+  box-shadow: none;
+  padding: 6px 15px;
+  height: auto;
+  margin-left: auto;
+}
+
 button.purple-btn:hover,
 button.purple-btn:focus-visible,
 button.purple-btn:active,
 button.gray-btn:hover,
 button.gray-btn:focus-visible,
-button.gray-btn:active{
+button.gray-btn:active,
+button.red-btn:hover,
+button.red-btn:focus-visible,
+button.red-btn:active {
   box-shadow: none;
 }
 
 button.purple-btn mat-icon,
-button.gray-btn mat-icon {
+button.gray-btn mat-icon,
+button.red-btn mat-icon {
   color: inherit;
   margin-inline-end: 4px;
 }

@@ -150,4 +150,12 @@
         <mat-icon>close</mat-icon>
         Discard Changes
     </button>
+    @if (playlist()) {
+        <button matFab extended class="red-btn"
+                (click)="deletePlaylist()"
+                [disabled]="deleting()">
+            <mat-icon>delete</mat-icon>
+            Delete Playlist
+        </button>
+    }
 </div>
