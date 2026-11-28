@@ -164,3 +164,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+hr {
+    /* Layout */
+    width: 100%;
+    height: 0;
+    border: none;
+    border-top: 2px solid #F3E8FF;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+button:disabled {
+    pointer-events: auto;
+    cursor: not-allowed !important;
+    opacity: 0.4;
+}

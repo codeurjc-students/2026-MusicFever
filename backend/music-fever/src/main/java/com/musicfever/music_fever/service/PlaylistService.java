@@ -1,6 +1,7 @@
 package com.musicfever.music_fever.service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -8,12 +9,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.playlist.PlaylistDTO;
+import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.exception.PlaylistNotFoundException;
 import com.musicfever.music_fever.mapper.model.PlaylistMapper;
 import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.Playlist;
+import com.musicfever.music_fever.model.Track;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.PlaylistRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service 
 public class PlaylistService {
@@ -27,8 +32,8 @@ public class PlaylistService {
         this.trackService = trackService;
     }
 
-    public Page<PlaylistDTO> getUserPlaylists(UserEntity userEntity, Pageable pageable) {
-        Page<Playlist> page = this.repository.findByUser_UsernameOrderByCreationDateDesc(userEntity.getUsername(), pageable);
+    public Page<PlaylistDTO> getUserPlaylists(UserEntity activeUser, Pageable pageable) {
+        Page<Playlist> page = this.repository.findByUser_UsernameOrderByCreationDateDesc(activeUser.getUsername(), pageable);
         return page.map(mapper::toDTO);
     }
 
@@ -37,7 +42,7 @@ public class PlaylistService {
         return page.map(mapper::toDTO);
     }
 
-    public void addPlaylist(UserEntity userEntity, PlaylistDTO dto) {
+    public void addPlaylist(UserEntity activeUser, PlaylistDTO dto) {
         Playlist playlist = new Playlist();
         Image image = new Image();
 
@@ -48,13 +53,13 @@ public class PlaylistService {
         playlist.setCreationDate(LocalDate.now());
         playlist.setTracks(this.trackService.getTracksByDTOs(dto.tracks()));
         playlist.setImage(image);
-        playlist.setUser(userEntity);
+        playlist.setUser(activeUser);
 
         this.repository.save(playlist);
     }
 
-    public void modifyPlaylist(UserEntity userEntity, Long id, PlaylistDTO dto) {
-        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, userEntity.getUsername());
+    public void modifyPlaylist(UserEntity activeUser, Long id, PlaylistDTO dto) {
+        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, activeUser.getUsername());
 
         if (op.isEmpty()){
             throw new PlaylistNotFoundException();
@@ -74,8 +79,8 @@ public class PlaylistService {
         this.repository.save(playlist);
     }
 
-    public void deletePlaylist(UserEntity userEntity, Long id) {
-        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, userEntity.getUsername());
+    public void deletePlaylist(UserEntity activeUser, Long id) {
+        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, activeUser.getUsername());
 
         if (op.isEmpty()){
             throw new PlaylistNotFoundException();
@@ -84,13 +89,31 @@ public class PlaylistService {
         this.repository.delete(op.get());
     }
 
-    public PlaylistDTO getPlaylist(UserEntity userEntity, Long id) {
-        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, userEntity.getUsername());
+    public PlaylistDTO getPlaylist(UserEntity activeUser, Long id) {
+        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, activeUser.getUsername());
 
         if (op.isEmpty()){
             throw new PlaylistNotFoundException();
         }
 
         return this.mapper.toDTO(op.get());
+    }
+
+    @Transactional 
+    public TrackDisplayDTO playPlaylist(UserEntity activeUser, Long id) {
+        Optional<Playlist> op = this.repository.findByIdAndUser_Username(id, activeUser.getUsername());
+
+        if (op.isEmpty()){
+            throw new PlaylistNotFoundException();
+        }
+
+        if (op.get().getSize() != 0){
+            List<Track> tracklist = op.get().getTracks();
+            Track firstTrack = tracklist.getFirst();
+            activeUser.setUserQueue(tracklist);
+
+            return this.trackService.getTrackDTOById(firstTrack.getId());
+        }
+        return null;
     }
 }

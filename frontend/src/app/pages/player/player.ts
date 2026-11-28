@@ -1,15 +1,20 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
 import { QueueService } from '../../services/queue.services';
-import { Track, TrackPlayer } from '../../model/track.model';
-import { QueueTrackCard } from '../../components/cards/queue-track-card/queue-track-card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { PlayerStateService } from '../../services/player-state.services';
+import { Playlist } from '../../model/playlist.model';
+import { PlaylistService } from '../../services/playlist.services';
+import { Router } from '@angular/router';
+import { TrackCard } from '../../components/cards/track-card/track-card';
+import { PlaylistCard } from '../../components/cards/playlist-card/playlist-card';
 
 @Component({
-  imports: [QueueTrackCard, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [PlaylistCard, TrackCard, MatButtonModule, MatIconModule, MatProgressBarModule, MatTabsModule, MatPaginatorModule],
   selector: 'app-player',
   styleUrl: './player.css',
   templateUrl: './player.html',
@@ -17,6 +22,16 @@ import { PlayerStateService } from '../../services/player-state.services';
 export class Player {
   private readonly queueService = inject(QueueService);
   readonly playerState = inject(PlayerStateService);
+  private readonly router = inject(Router);
+  private readonly playlistService = inject(PlaylistService);
+
+  globalPageIndex = 0;
+  globalPageSize = 10;
+  globalTotalElements = 0;
+
+  personalPageIndex = 0;
+  personalPageSize = 10;
+  personalTotalElements = 0;
 
   currentTrack = this.playerState.currentTrack;
   isPlaying = this.playerState.isPlaying;
@@ -25,8 +40,14 @@ export class Player {
   canGoPrevious = this.playerState.canGoPrevious;
   canGoNext = this.playerState.canGoNext;
 
+  globalPlaylists = signal<Playlist[]>([]);
+  personalPlaylists = signal<Playlist[]>([]);
+
+  selectedTab: 'global' | 'personal' = 'personal';
+
   ngOnInit(): void {
     this.playerState.loadPlayer();
+    this.getPersonalPlaylists();
   }
 
   togglePlay(): void {
@@ -49,5 +70,57 @@ export class Player {
 
   clearQueue(): void {
     this.playerState.clearQueue();
+  }
+
+  onGlobalPageChange(event: PageEvent): void {
+      this.globalPageIndex = event.pageIndex;
+      this.globalPageSize = event.pageSize;
+      this.getGlobalPlaylists();
+  }
+
+  getPersonalPlaylists(): void {
+    this.playlistService.getUserPlaylists(
+      this.personalPageIndex,
+      this.personalPageSize
+    ).subscribe({
+      next: (response) => {
+        console.log('Personal playlists:', response);
+        this.personalPlaylists.set(response.content);
+        this.personalTotalElements = response.totalElements;
+      },
+      error: (error) => console.error(error)
+    });
+  }
+
+  getGlobalPlaylists(): void {
+    this.playlistService.getGlobalPlaylists(
+      this.globalPageIndex,
+      this.globalPageSize
+    ).subscribe(response => {
+      this.globalPlaylists.set(response.content);
+      this.globalTotalElements = response.totalElements;
+    });
+  }
+
+  onPersonalPageChange(event: PageEvent): void {
+      this.personalPageIndex = event.pageIndex;
+      this.personalPageSize = event.pageSize;
+      this.getPersonalPlaylists();
+  }
+
+  onTabChange(tab: 'global' | 'personal'): void {
+    if (this.selectedTab === tab) return;
+
+    this.selectedTab = tab;
+
+    if (tab === 'personal') {
+      this.getPersonalPlaylists();
+    } else {
+      this.getGlobalPlaylists();
+    }
+  }
+
+  createPlaylist(){
+    this.router.navigate(['/create-playlist']);
   }
 }

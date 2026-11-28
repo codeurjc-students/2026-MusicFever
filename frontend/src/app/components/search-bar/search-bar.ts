@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,6 +16,9 @@ export class SearchBar {
   private router = inject(Router);
   searchService = inject(SearchService);
 
+  navigateOnSearch = input<boolean>(true);
+  searchQuery = output<string>();
+
   searchText = '';
 
   search(): void {
@@ -25,8 +28,12 @@ export class SearchBar {
 
     this.searchService.searchQuery.set(query);
 
-    this.router.navigate(['/search'], {
-      queryParams: { search: query }
-    });
+    if (this.navigateOnSearch()) {
+      this.router.navigate(['/search'], {
+        queryParams: { search: query }
+      });
+    } else {
+      this.searchQuery.emit(query);
+    }
   }
 }

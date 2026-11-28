@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Track, TrackPlayer } from '../model/track.model';
 import { QueueService } from './queue.services';
+import { PlaylistService } from './playlist.services';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +11,7 @@ export class PlayerStateService {
     readonly isPlaying = signal<boolean>(false);
 
     private readonly queueService = inject(QueueService);
+    private readonly playlistService = inject(PlaylistService);
 
     loadCurrentTrack(): void {
         this.queueService.getTrackPlaying().subscribe({
@@ -72,12 +74,8 @@ export class PlayerStateService {
 
     clearQueue(): void {
         this.queueService.clearQueue().subscribe({
-            next: () => {
-            this.currentTrack.set(null);
-            this.isPlaying.set(false);
-            this.queue.set([]);
-            this.canGoPrevious.set(false);
-            },
+            next: () => this.refreshQueue(),
+            error: (error) => console.error(error)
         });
     }
 
@@ -88,4 +86,17 @@ export class PlayerStateService {
 
         this.refreshQueue();
     }
+
+    playPlaylist(id: number): void {
+        this.playlistService.playPlaylist(id).subscribe({
+            next: (track) => {
+            if (!track) return;
+
+            this.currentTrack.set(track);
+            this.isPlaying.set(true);
+            this.refreshQueue();
+            },
+            error: (error) => console.error(error)
+        });
+        }
 }

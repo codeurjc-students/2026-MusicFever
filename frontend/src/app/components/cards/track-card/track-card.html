@@ -15,28 +15,40 @@
             </div>
         </div>
 
-        <div class="row-display">
-            <button class="bubble" id="main-button" (click)="play()">
-                <mat-icon>play_arrow</mat-icon>
-            </button>
+        @if(mode() === 1){
+            <div class="row-display">
+                <button class="bubble" id="main-button" (click)="play()">
+                    <mat-icon>play_arrow</mat-icon>
+                </button>
 
-            <button class="bubble" (click)="playNext()">
-                <mat-icon>playlist_play</mat-icon>
-            </button>
+                <button class="bubble" (click)="playNext()">
+                    <mat-icon>playlist_play</mat-icon>
+                </button>
 
-            <button class="bubble" (click)="onQueue()">
-                <mat-icon>queue_music</mat-icon>
-            </button>
+                <button class="bubble" (click)="onQueue()">
+                    <mat-icon>queue_music</mat-icon>
+                </button>
 
-            <button class="bubble" (click)="addToPlaylist()">
-                <mat-icon>playlist_add</mat-icon>
-            </button>
-        </div>
-
-        <div class="tab-layout">
-            <div class="tab">
-                <p id="tab-name">Track</p>
+                <button class="bubble" (click)="addToPlaylist()">
+                    <mat-icon>playlist_add</mat-icon>
+                </button>
             </div>
-        </div>
+
+            <div class="tab-layout">
+                <div class="tab">
+                    <p id="tab-name">Track</p>
+                </div>
+            </div>
+        } @else if(mode() === 2){
+
+        } @else if(mode() === 3){
+            <button class="bubble" id="main-button" (click)="addToActualPlaylist()">
+                <mat-icon>library_add</mat-icon>
+            </button>
+        } @else if(mode() === 4){
+            <button class="bubble" id="main-button" (click)="deleteFromPlaylist()">
+                <mat-icon>delete</mat-icon>
+            </button>
+        }
     </div>
 </div>

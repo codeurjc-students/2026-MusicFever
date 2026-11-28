@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -15,7 +15,18 @@ import { PlayerStateService } from '../../../services/player-state.services';
 export class TrackCard {
   private readonly snackBar = inject(MatSnackBar);
   private readonly playerState = inject(PlayerStateService);
+
   track = input.required<Track>();
+  addTrack = output<Track>();
+  deleteTrack = output<Track>();
+
+  /*
+    Mode 1: search display
+    Mode 2: queue display
+    Mode 3: add to playlist display
+    Mode 4: delete from playlist
+  */
+  mode = input<number>(1);
 
   play(): void {
     this.playerState.playTrack(this.track().id);
@@ -54,5 +65,13 @@ export class TrackCard {
 
   addToPlaylist(){
     // add to playlist action
+  }
+
+  addToActualPlaylist(): void {
+    this.addTrack.emit(this.track());
+  }
+
+  deleteFromPlaylist(){
+    this.deleteTrack.emit(this.track());
   }
 }

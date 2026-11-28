@@ -1,0 +1,153 @@
+<h4>Playlist Editor</h4>
+
+<hr>
+<div class="sep"></div>
+<div class="row-display">
+    <div class="column-display">
+        <img
+            [src]="draftImage() || playlist()?.image?.url || '/image_not_found.png'"
+            alt="Playlist cover image">
+        <input #photoInput type="file" accept="image/*" hidden
+            (change)="onPhotoSelected($event)">
+
+        <button class="photo-btn" type="button" matFab extended (click)="photoInput.click()">
+            <mat-icon>photo_camera</mat-icon>
+            Change photo
+        </button>
+    </div>
+
+    <div class="column-display fill">
+        <mat-form-field appearance="fill">
+            <mat-label>Name</mat-label>
+            <input matInput [(ngModel)]="name" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+            <mat-label>Description</mat-label>
+            <textarea matInput
+                [(ngModel)]="description"
+                maxlength="200"
+                rows="5">
+            </textarea>
+
+            <mat-hint align="end">
+                {{ description.length }}/200
+            </mat-hint>
+        </mat-form-field>
+    </div>
+</div>
+
+<div class="sep"></div>
+
+<mat-expansion-panel>
+    <mat-expansion-panel-header>
+        <mat-panel-title>
+            Tracklist
+        </mat-panel-title>
+
+        <mat-panel-description>
+            {{ tracks().length }} tracks
+        </mat-panel-description>
+    </mat-expansion-panel-header>
+
+    <div class="container">
+        <div class="scroll-content">
+            @for (track of tracks(); track track.id) {
+                <app-track-card [mode]="4" [track]="track" (deleteTrack)="deleteFromPlaylist($event)" />
+            } @empty {
+                <p>No tracks added yet.</p>
+            }
+        </div>
+    </div>
+</mat-expansion-panel>
+
+<div class="sep"></div>
+
+<div class="container">
+    <app-search-bar
+        [navigateOnSearch]="false"
+        (searchQuery)="search($event)">
+    </app-search-bar>
+    <div class="little-sep"></div>
+    <div class="scroll-content">
+        @if (loading()) {
+            <div class="loading-container">
+                <mat-spinner diameter="35"></mat-spinner>
+                <p>Fetching external data…</p>
+            </div>
+        } @else {
+            @switch (view()) {
+                @case ('SEARCH') {
+                    @for (artist of searchResults()?.artists ?? []; track artist.id) {
+                        <app-artist-card
+                            [artist]="artist"
+                            [navigateOnSearch]="false"
+                            (click)="selectArtist(artist)" />
+                    }
+
+                    @for (album of searchResults()?.albums ?? []; track album.id) {
+                        <app-album-card
+                            [album]="album"
+                            [navigateOnSearch]="false"
+                            (click)="selectAlbum(album)" />
+                    }
+
+                    @for (track of searchResults()?.tracks ?? []; track track.id) {
+                        <app-track-card
+                        [track]="track"
+                        [mode]="3"
+                        (addTrack)="addTrack($event)" />
+                    }
+                }
+
+                @case ('ARTIST') {
+                    @for (album of artistAlbums(); track album.id) {
+                        <app-album-card
+                            [album]="album"
+                            [navigateOnSearch]="false"
+                            (click)="selectAlbum(album)" />
+                    }
+                }
+
+                @case ('ALBUM') {
+                    @for (track of albumTracks(); track track.id) {
+                        <app-track-card
+                            [track]="track"
+                            [mode]="3"
+                            (click)="addTrack(track)" />
+                    }
+                }
+            }
+        }
+    </div>
+    @if (view() !== 'SEARCH') {
+        <mat-paginator
+            [length]="totalElements()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="[5, 10, 20]"
+            (page)="onPageChange($event)"
+            aria-label="Select page">
+        </mat-paginator>
+    }
+</div>
+
+<div class="sep"></div>
+
+<div class="row-display">
+    @if(playlist()){
+        <button matFab extended class="purple-btn" (click)="updatePlaylist()">
+            <mat-icon>save</mat-icon>
+            Update Playlist
+        </button>
+    } @else {
+        <button matFab extended class="purple-btn" (click)="createPlaylist()">
+            <mat-icon>add</mat-icon>
+            Create Playlist
+        </button>
+    }
+    <button matFab extended class="gray-btn" (click)="discardChanges()">
+        <mat-icon>close</mat-icon>
+        Discard Changes
+    </button>
+</div>

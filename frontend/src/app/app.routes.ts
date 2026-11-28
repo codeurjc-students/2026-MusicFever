@@ -16,6 +16,7 @@ import { Info } from './pages/info/info';
 import { ArtistPage } from './pages/search/artist/artist';
 import { AlbumPage } from './pages/search/album/album';
 import { Profile } from './pages/profile/profile';
+import { PlaylistEditor } from './pages/playlist/playlist';
 
 export const routes: Routes = [
   {
@@ -30,6 +31,8 @@ export const routes: Routes = [
       { path: 'artist/:id', component: ArtistPage },
       { path: 'album/:id', component: AlbumPage },
       { path: 'player', component: Player },
+      { path: 'create-playlist', component: PlaylistEditor },
+      { path: 'modify/:id', component: PlaylistEditor },
       { path: 'rooms', component: Rooms },
       { path: 'stats', component: Stats },
       { path: 'faq', component: Faq },

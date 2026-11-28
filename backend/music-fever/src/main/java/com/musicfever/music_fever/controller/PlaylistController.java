@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.musicfever.music_fever.dto.playlist.PlaylistDTO;
+import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.exception.UserNotFoundException;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.service.PlaylistService;
@@ -46,6 +47,19 @@ public class PlaylistController {
         }
         return this.service.getUserPlaylists(user.get(), pageable);
     }
+
+    @PostMapping("/{id}/play")
+    public TrackDisplayDTO playPlaylist(Authentication auth, @PathVariable Long id) {
+        String username = auth.getName();
+        Optional<UserEntity> user = userService.findByUsername(username);
+
+        if (user.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
+        return this.service.playPlaylist(user.get(), id);
+    }
+    
 
     @GetMapping("/global")
     public Page<PlaylistDTO> getGlobalPlaylist(Pageable pageable) {

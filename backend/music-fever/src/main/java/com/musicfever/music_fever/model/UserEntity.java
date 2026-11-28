@@ -64,4 +64,15 @@ public class UserEntity {
     public int hashCode() {
         return Objects.hash(id, username, email);
     }
+
+    public void setUserQueue(TrackQueue queue){
+        this.userQueue = queue;
+    }
+
+    public void setUserQueue(List<Track> tracks){
+        this.userQueue.empty();
+        for(Track track: tracks){
+            this.userQueue.enqueue(track);
+        }
+    }
 }
