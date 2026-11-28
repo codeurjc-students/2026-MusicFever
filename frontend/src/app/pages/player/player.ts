@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -9,9 +9,10 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { PlayerStateService } from '../../services/player-state.services';
 import { Playlist } from '../../model/playlist.model';
 import { PlaylistService } from '../../services/playlist.services';
-import { Router } from '@angular/router';
+import { Router, RouterLink  } from '@angular/router';
 import { TrackCard } from '../../components/cards/track-card/track-card';
 import { PlaylistCard } from '../../components/cards/playlist-card/playlist-card';
+import { AuthService } from '../../services/auth.services';
 
 @Component({
   imports: [PlaylistCard, TrackCard, MatButtonModule, MatIconModule, MatProgressBarModule, MatTabsModule, MatPaginatorModule],
@@ -23,6 +24,7 @@ export class Player {
   private readonly queueService = inject(QueueService);
   readonly playerState = inject(PlayerStateService);
   private readonly router = inject(Router);
+  readonly authService = inject(AuthService);
   private readonly playlistService = inject(PlaylistService);
 
   globalPageIndex = 0;
@@ -123,4 +125,16 @@ export class Player {
   createPlaylist(){
     this.router.navigate(['/create-playlist']);
   }
+
+  login(): void {
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: this.router.url }
+    });
+  }
+
+  register(): void {
+  this.router.navigate(['/register'], {
+    queryParams: { returnUrl: this.router.url }
+  });
+}
 }

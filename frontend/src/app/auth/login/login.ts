@@ -3,7 +3,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { AuthService } from '../../services/auth.services';
@@ -29,6 +29,7 @@ import { UsernameInput } from '../components/username-input/username-input';
 })
 export class Login {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   loginForm = new FormGroup({
       username: new FormControl('', {
@@ -94,7 +95,8 @@ export class Login {
         this.loading.set(false);
 
         if (response.status === 'SUCCESS') {
-          void this.router.navigate(['/']);
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          this.router.navigateByUrl(returnUrl || '/');
         } else {
           this.errorMessage.set('Invalid email or password');
         }

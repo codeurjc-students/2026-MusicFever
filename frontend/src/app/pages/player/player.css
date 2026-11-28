@@ -95,6 +95,14 @@ button.purple-btn mat-icon {
     max-height: none;
 }
 
+.container.full {
+    flex: 1;
+    min-height: calc(100dvh - 220px);
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+}
+
 .player {
     /* Layout */
     display: flex;
@@ -254,4 +262,40 @@ mat-paginator {
 .playlist-list {
     flex: 1;
     max-height: 350px;
+}
+
+/* Restricted Access */
+.restricted-access {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    min-height: calc(100dvh - 250px);
+}
+
+.lock-icon {
+    color: #7c3aed;
+    background: #f0e7ff;
+    border-radius: 50%;
+    padding: 20px;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+}
+
+.restricted-access h3,
+.restricted-access p {
+    margin: 0;
+}
+
+.restricted-access button[mat-flat-button] {
+    background-color: #7c3aed;
+    color: white;
+}
+
+.restricted-access button[mat-stroked-button] {
+    color: #7c3aed;
+    border-color: #7c3aed;
 }
