@@ -1,53 +1,6 @@
 @if(authService.currentUser()){  
     <div class="row-display">
-        <div class="player">
-            @if(currentTrack()){
-                <img [src]="currentTrack()?.album.bigImage.url" alt="">
-            } @else {
-                <img src="/image_not_found.png" alt="">
-            }
-
-            <div class="info-frame">
-                @if(currentTrack()){
-                    <p class="title text-ellipsis">{{currentTrack()?.name}}</p>
-                    <p class="description text-ellipsis">{{currentTrack()?.album.name}} · 
-                        @for (artist of currentTrack()?.album.artists; track artist.id; let last = $last) {
-                            {{ artist.name }}{{ last ? '' : ', ' }}
-                        }
-                    </p>
-                } @else {
-                    <p class="title">---</p>
-                    <p class="description">--- · ---</p>
-                }
-            </div>
-
-            <div class="duration-frame">
-                <mat-progress-bar
-                    mode="determinate"
-                    [value]="35"
-                    class="music-progress">
-                </mat-progress-bar>
-                @if(currentTrack()){
-                    <p class="description">{{ currentTrack()?.duration }}</p>
-                } @else {
-                    <p class="description">XX:XX</p>
-                }
-            </div>
-            
-            <div class="row-display center">
-                <button mat-icon-button class="player-button" [disabled]="!canGoPrevious()" (click)="previousTrack()">
-                    <mat-icon>skip_previous</mat-icon>
-                </button>
-
-                <button mat-icon-button class="player-button" [disabled]="!currentTrack()" (click)="togglePlay()">
-                    <mat-icon>{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
-                </button>
-
-                <button mat-icon-button class="player-button" [disabled]="!canGoNext()" (click)="nextTrack()">
-                    <mat-icon>skip_next</mat-icon>
-                </button>
-            </div>
-        </div>
+        <app-player-component />
 
         <div class="container cover">
             <div class="row-display">

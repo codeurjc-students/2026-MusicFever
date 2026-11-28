@@ -63,74 +63,9 @@
 
 <div class="sep"></div>
 
-<div class="container">
-    <app-search-bar
-        [navigateOnSearch]="false"
-        (searchQuery)="search($event)">
-    </app-search-bar>
-    <div class="little-sep"></div>
-    <div class="scroll-content">
-        @if (loading()) {
-            <div class="loading-container">
-                <mat-spinner diameter="35"></mat-spinner>
-                <p>Fetching external data…</p>
-            </div>
-        } @else {
-            @switch (view()) {
-                @case ('SEARCH') {
-                    @for (artist of searchResults()?.artists ?? []; track artist.id) {
-                        <app-artist-card
-                            [artist]="artist"
-                            [navigateOnSearch]="false"
-                            (click)="selectArtist(artist)" />
-                    }
-
-                    @for (album of searchResults()?.albums ?? []; track album.id) {
-                        <app-album-card
-                            [album]="album"
-                            [navigateOnSearch]="false"
-                            (click)="selectAlbum(album)" />
-                    }
-
-                    @for (track of searchResults()?.tracks ?? []; track track.id) {
-                        <app-track-card
-                        [track]="track"
-                        [mode]="3"
-                        (addTrack)="addTrack($event)" />
-                    }
-                }
-
-                @case ('ARTIST') {
-                    @for (album of artistAlbums(); track album.id) {
-                        <app-album-card
-                            [album]="album"
-                            [navigateOnSearch]="false"
-                            (click)="selectAlbum(album)" />
-                    }
-                }
-
-                @case ('ALBUM') {
-                    @for (track of albumTracks(); track track.id) {
-                        <app-track-card
-                            [track]="track"
-                            [mode]="3"
-                            (click)="addTrack(track)" />
-                    }
-                }
-            }
-        }
-    </div>
-    @if (view() !== 'SEARCH') {
-        <mat-paginator
-            [length]="totalElements()"
-            [pageIndex]="pageIndex()"
-            [pageSize]="pageSize()"
-            [pageSizeOptions]="[5, 10, 20]"
-            (page)="onPageChange($event)"
-            aria-label="Select page">
-        </mat-paginator>
-    }
-</div>
+<app-search-component
+    (trackSelected)="addTrack($event)">
+</app-search-component>
 
 <div class="sep"></div>
 
