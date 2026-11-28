@@ -77,10 +77,17 @@ public class QueueService {
         return this.trackService.getTrackDTOById(trackId);
     }
 
-    @Transactional
+    @Transactional 
     public void emptyUserQueue(UserEntity activeUser) {
-        activeUser.getUserQueue().empty();
+    TrackQueue queue = activeUser.getUserQueue();
+    Long currentTrackId = queue.front();
+
+    queue.empty();
+
+    if (currentTrackId != null) {
+        queue.enqueue(currentTrackId);
     }
+}
 
     @Transactional
     public TrackDisplayDTO playTrack(UserEntity activeUser, Long id) {
