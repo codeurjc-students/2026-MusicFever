@@ -42,6 +42,7 @@ describe('AlbumService Integration', () => {
 
   const trackPage: TrackPage = {
     content: [{
+      id: 1,
       name: 'Test song',
       number: 1,
       explicit: false,

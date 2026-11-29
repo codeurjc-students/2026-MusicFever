@@ -32,7 +32,10 @@ public class Album {
     private String genre;
     private LocalDate releaseDate;
     private boolean explicit;
+
+    @Column(unique = true)
     private String spotifyId;
+    
     private String spotifyHref;
     private String albumType;
     private int totalTracks;

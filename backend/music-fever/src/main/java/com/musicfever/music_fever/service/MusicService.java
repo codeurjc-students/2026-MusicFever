@@ -57,7 +57,7 @@ public class MusicService {
         return newArtists;
     }
 
-    public Artist loadArtist(SpotifyArtistDTO basicArtist){
+    public synchronized Artist loadArtist(SpotifyArtistDTO basicArtist){
         SpotifyArtistDTO spotifyArtist = this.apiService.getSpotifyArtist(basicArtist.getId());
         LastFMArtistDTO lastFMArtist = this.apiService.getLastFMArtist(basicArtist.getName());
         Artist newArtist = new Artist();
@@ -90,7 +90,7 @@ public class MusicService {
         return newAlbums;
     }
 
-    public Album loadAlbum(SpotifyAlbumDTO basicAlbum) {
+    public synchronized Album loadAlbum(SpotifyAlbumDTO basicAlbum) {
         Optional<Album> op = this.albumRepository.findBySpotifyId(basicAlbum.getId());
         if(op.isPresent()){
             return op.get();
@@ -124,7 +124,7 @@ public class MusicService {
         return newTracks;
     }
 
-    public Track loadTrack(SpotifyTrackDTO dto) {
+    public synchronized Track loadTrack(SpotifyTrackDTO dto) {
         Optional<Track> op = this.trackRepository.findBySpotifyId(dto.getId());
 
         if (op.isPresent()) {

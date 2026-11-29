@@ -1,11 +1,5 @@
-
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  provideHttpClient,
-  withInterceptors,
-  HttpInterceptorFn,
-  HttpResponse
-} from '@angular/common/http';
+import { provideHttpClient, withInterceptors, HttpInterceptorFn, HttpResponse, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, of, from, filter, take, timeout } from 'rxjs';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -23,7 +17,8 @@ describe('Login integration test', () => {
   const apiUrl = 'https://localhost:8443/api/v1/auth';
 
   const routerMock = {
-    navigate: vi.fn().mockResolvedValue(true)
+    navigate: vi.fn().mockResolvedValue(true),
+    navigateByUrl: vi.fn().mockResolvedValue(true)
   };
 
   // Existing user in the real database
@@ -36,26 +31,54 @@ describe('Login integration test', () => {
   // Cookie used only by the integration test
   let authCookie: string | null = null;
 
-  // Forward authenticated requests to the real API
   const authInterceptor: HttpInterceptorFn = (req, next) => {
-    if (req.url === `${apiUrl}/me` && authCookie) {
+    if (
+      req.url === `${apiUrl}/login` ||
+      req.url === `${apiUrl}/me`
+    ) {
       return from(
         (async () => {
-          const response = await fetch(req.url, {
-            method: 'GET',
-            headers: {
-              Cookie: authCookie
-            }
-          });
+          const headers = new Headers();
 
-          if (!response.ok) {
-            throw new Error(`GET /me failed: ${response.status}`);
+          headers.set('Content-Type', 'application/json');
+
+          if (authCookie) {
+            headers.set('Cookie', authCookie);
           }
 
-          const user = await response.json();
+          const response = await fetch(req.url, {
+            method: req.method,
+            headers,
+            body: req.method === 'POST'
+              ? JSON.stringify(req.body)
+              : undefined
+          });
+
+          if (req.url === `${apiUrl}/login`) {
+            const cookies = response.headers.getSetCookie();
+
+            const tokenCookie = cookies.find(cookie =>
+              cookie.startsWith('AuthToken=')
+            );
+
+            if (tokenCookie) {
+              authCookie = tokenCookie.split(';')[0];
+            }
+          }
+
+          const body = await response.json();
+
+          if (!response.ok) {
+            throw new HttpErrorResponse({
+              error: body,
+              status: response.status,
+              statusText: response.statusText,
+              url: req.url
+            });
+          }
 
           return new HttpResponse({
-            body: user,
+            body,
             status: response.status,
             url: req.url
           });
@@ -78,7 +101,11 @@ describe('Login integration test', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: {},
+            snapshot: {
+              queryParamMap: {
+                get: vi.fn().mockReturnValue(null)
+              }
+            },
             queryParams: of({}),
             params: of({}),
             fragment: of(null),
@@ -115,6 +142,16 @@ describe('Login integration test', () => {
 
     fixture.detectChanges();
 
+    const userPromise = firstValueFrom(
+    TestBed.runInInjectionContext(() =>
+      toObservable(authService.currentUser)
+    ).pipe(
+      filter(user => user !== null),
+      take(1),
+      timeout(5000)
+    )
+  );
+
     // Submit the real form
     const form = fixture.nativeElement.querySelector('#login-form');
 
@@ -123,12 +160,13 @@ describe('Login integration test', () => {
       cancelable: true
     }));
 
+    await userPromise;
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(component.loading()).toBe(false);
     expect(component.errorMessage()).toBe('');
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
     expect(fixture.nativeElement.querySelector('.login-error')).toBeNull();
   });
 
@@ -152,6 +190,16 @@ describe('Login integration test', () => {
 
     fixture.detectChanges();
 
+    const userPromise = firstValueFrom(
+      TestBed.runInInjectionContext(() =>
+        toObservable(authService.currentUser)
+      ).pipe(
+        filter(user => user !== null),
+        take(1),
+        timeout(5000)
+      )
+    );
+
     const form = fixture.nativeElement.querySelector('#login-form');
 
     form.dispatchEvent(new Event('submit', {
@@ -159,12 +207,13 @@ describe('Login integration test', () => {
       cancelable: true
     }));
 
+    await userPromise;
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(component.loading()).toBe(false);
     expect(component.errorMessage()).toBe('');
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
   });
 
   it('should display the authenticated user in Home after login', async () => {

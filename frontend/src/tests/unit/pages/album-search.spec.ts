@@ -40,6 +40,7 @@ describe('AlbumPage', () => {
 
   // Test track
   const track: Track = {
+    id: 1,
     name: 'Test song',
     number: 1,
     explicit: false,

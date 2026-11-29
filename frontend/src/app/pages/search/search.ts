@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { SearchService } from '../../services/search.services';
@@ -6,6 +6,7 @@ import { SearchResponse } from '../../model/search.model';
 import { ArtistCard } from '../../components/cards/artist-card/artist-card';
 import { AlbumCard } from '../../components/cards/album-card/album-card';
 import { TrackCard } from '../../components/cards/track-card/track-card';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   imports: [ArtistCard, AlbumCard, TrackCard],
@@ -16,11 +17,15 @@ import { TrackCard } from '../../components/cards/track-card/track-card';
 export class Search implements OnInit {
   private route = inject(ActivatedRoute);
   private searchService = inject(SearchService);
+  private readonly destroyRef = inject(DestroyRef);
+  
   searchResult = signal<SearchResponse | null>(null);
   loading = signal(false);
 
   ngOnInit() {
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(params => {
       const query = params.get('search') ?? '';
 
       this.searchService.searchQuery.set(query);
@@ -29,7 +34,9 @@ export class Search implements OnInit {
         this.loading.set(true);
         this.searchResult.set(null);
 
-        this.searchService.search(query).subscribe({
+        this.searchService.search(query).pipe(
+          takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
           next: result => {
             this.searchResult.set(result);
             this.loading.set(false);
@@ -48,12 +55,14 @@ export class Search implements OnInit {
 
     this.loading.set(true);
 
-    this.searchService.externalSearch(query).subscribe({
-      next: (result) => {
+    this.searchService.externalSearch(query).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: result => {
         this.searchResult.set(result);
         this.loading.set(false);
       },
-      error: (error) => {
+      error: error => {
         console.error(error);
         this.loading.set(false);
       }

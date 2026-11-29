@@ -11,11 +11,20 @@ describe('Login', () => {
   let component: Login;
 
   const authServiceMock = {
-    login: vi.fn()
+    login: vi.fn(),
+    getCurrentUser: vi.fn(),
+    setCurrentUser: vi.fn()
+  };
+
+  const validUser = {
+    username: 'TestUser',
+    email: 'test@example.com',
+    password: 'TestPassword123',
+    confirm_password: 'TestPassword123'
   };
 
   const routerMock = {
-    navigate: vi.fn()
+    navigateByUrl: vi.fn()
   };
 
   beforeEach(async () => {
@@ -27,7 +36,12 @@ describe('Login', () => {
       error: null
     }));
 
-    routerMock.navigate.mockResolvedValue(true);
+    authServiceMock.getCurrentUser.mockReturnValue(of({
+      username: validUser.username,
+      email: validUser.email
+    }));
+
+    routerMock.navigateByUrl.mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
       imports: [Login],
@@ -37,7 +51,11 @@ describe('Login', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: {},
+            snapshot: {
+              queryParamMap: {
+                get: vi.fn().mockReturnValue(null)
+              }
+            },
             queryParams: of({}),
             params: of({}),
             fragment: of(null),
@@ -123,7 +141,7 @@ describe('Login', () => {
       'TestPassword123'
     );
 
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
     expect(component.loading()).toBe(false);
   });
 
@@ -158,11 +176,11 @@ describe('Login', () => {
   });
 
   it('should display an error when login fails', () => {
-    authServiceMock.login.mockReturnValue(of({
-      status: 'FAILURE',
-      message: 'Login failed',
-      error: 'Invalid credentials'
-    }));
+    authServiceMock.login.mockReturnValue(
+      throwError(() => ({
+        error: { message: 'Invalid email or password' }
+      }))
+    );
 
     component.loginForm.patchValue({
       email: 'test@example.com',
@@ -182,7 +200,7 @@ describe('Login', () => {
 
     expect(error).not.toBeNull();
     expect(error.textContent).toContain('Invalid email or password');
-    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('should display the server error message', () => {

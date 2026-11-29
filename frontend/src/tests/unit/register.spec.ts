@@ -11,11 +11,13 @@ describe('Register', () => {
   let component: Register;
 
   const authServiceMock = {
-    register: vi.fn()
+    register: vi.fn(),
+    getCurrentUser: vi.fn(),
+    setCurrentUser: vi.fn()
   };
 
   const routerMock = {
-    navigate: vi.fn()
+    navigateByUrl: vi.fn()
   };
 
   const validUser = {
@@ -28,13 +30,18 @@ describe('Register', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
 
+    authServiceMock.getCurrentUser.mockReturnValue(of({
+      username: validUser.username,
+      email: validUser.email
+    }));
+
     authServiceMock.register.mockReturnValue(of({
       status: 'SUCCESS',
       message: 'Registration successful',
       error: null
     }));
 
-    routerMock.navigate.mockResolvedValue(true);
+    routerMock.navigateByUrl.mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
       imports: [Register],
@@ -44,7 +51,11 @@ describe('Register', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: {},
+            snapshot: {
+              queryParamMap: {
+                get: vi.fn().mockReturnValue(null)
+              }
+            },
             queryParams: of({}),
             params: of({}),
             fragment: of(null),
@@ -161,16 +172,17 @@ describe('Register', () => {
     );
 
     expect(authServiceMock.register).toHaveBeenCalledTimes(1);
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
+    expect(authServiceMock.getCurrentUser).toHaveBeenCalledTimes(1);
     expect(component.loading()).toBe(false);
   });
 
   it('should display an error when registration fails', () => {
-    authServiceMock.register.mockReturnValue(of({
-      status: 'FAILURE',
-      message: 'Registration failed',
-      error: 'Invalid credentials'
-    }));
+    authServiceMock.register.mockReturnValue(
+      throwError(() => ({
+        error: { message: 'Invalid username, email or password' }
+      }))
+    );
 
     component.registerForm.patchValue(validUser);
     fixture.detectChanges();
@@ -183,7 +195,7 @@ describe('Register', () => {
     expect(error.textContent).toContain(
       'Invalid username, email or password'
     );
-    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
     expect(component.loading()).toBe(false);
   });
 
@@ -204,7 +216,7 @@ describe('Register', () => {
     expect(error).not.toBeNull();
     expect(error.textContent).toContain('Username already exists');
     expect(component.loading()).toBe(false);
-    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('should display an error when passwords do not match', () => {
@@ -231,7 +243,7 @@ describe('Register', () => {
 
     expect(error).not.toBeNull();
     expect(error.textContent).toContain('Passwords do not match');
-    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('should disable the submit button while loading', () => {
@@ -259,7 +271,7 @@ describe('Register', () => {
 
     expect(component.loading()).toBe(false);
     expect(button.disabled).toBe(false);
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
   });
 
   it('should clear previous errors when submitting again', () => {
