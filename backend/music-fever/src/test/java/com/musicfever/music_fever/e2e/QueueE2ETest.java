@@ -231,10 +231,10 @@ public class QueueE2ETest extends PostgresTestBase {
 
         // Then
         initialResponse.then().statusCode(200)
-            .body(is(false));
+            .body(equalTo("false"));
 
         nextResponse.then().statusCode(200)
-            .body(is(true));
+            .body(equalTo("true"));
     }
 
     @Test
