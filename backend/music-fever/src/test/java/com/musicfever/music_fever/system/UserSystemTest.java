@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Base64;
@@ -262,9 +263,9 @@ public class UserSystemTest {
             )
         );
 
-        Path photoPath = Path.of(getClass().getResource("/test-image.jpg").toURI());
+        Path photoPath = Paths.get("src/test/resources/test_image.jpg").toAbsolutePath();
         photoInput.sendKeys(photoPath.toString());
-        
+
         String expectedSrc = "data:image/jpeg;base64,"
             + Base64.getEncoder().encodeToString(Files.readAllBytes(photoPath));
 

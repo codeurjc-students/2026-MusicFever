@@ -74,6 +74,7 @@ public class PlayerSystemTest {
 
         // Register
         driver.findElement(By.id("register-button")).click();
+        waitForPlayer();
     }
 
     private void waitForPlayer() {
