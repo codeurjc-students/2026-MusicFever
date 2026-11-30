@@ -39,7 +39,7 @@ public class PlayerSystemTest {
 
         ChromeOptions chromeOptions = new ChromeOptions();
         chromeOptions.addArguments("--disable-notifications");
-        // chromeOptions.addArguments("--headless=new");
+        chromeOptions.addArguments("--headless=new");
         chromeOptions.addArguments("--window-size=1920,1080");
         chromeOptions.setAcceptInsecureCerts(true);
 

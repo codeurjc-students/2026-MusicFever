@@ -36,7 +36,7 @@ public class PlaylistSystemTest {
     void setUpTest() {
         ChromeOptions chromeOptions = new ChromeOptions();
         chromeOptions.addArguments("--disable-notifications");
-        // chromeOptions.addArguments("--headless=new");
+        chromeOptions.addArguments("--headless=new");
         chromeOptions.addArguments("--window-size=1920,1080");
         chromeOptions.setAcceptInsecureCerts(true);
 
@@ -109,7 +109,7 @@ public class PlaylistSystemTest {
         wait.until(ExpectedConditions.elementToBeClickable(
             By.xpath("//button[contains(., 'Create Playlist')]")
         ));
-        
+
         driver.get(BASE_URL + "/create-playlist");
         WebElement nameInput = wait.until(
             ExpectedConditions.elementToBeClickable(
