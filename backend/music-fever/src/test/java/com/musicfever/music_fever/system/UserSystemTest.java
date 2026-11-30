@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -244,7 +245,7 @@ public class UserSystemTest {
 
     @Test 
     @Tag("system")
-    void editProfileTest_updatePicture() throws IOException{
+    void editProfileTest_updatePicture() throws IOException, URISyntaxException{
         goToProfile(1);
 
         WebElement editProfileButton = wait.until(
@@ -261,7 +262,7 @@ public class UserSystemTest {
             )
         );
 
-        Path photoPath = Path.of("src/test/resources/test-image.jpg").toAbsolutePath();
+        Path photoPath = Path.of(getClass().getResource("/test-image.jpg").toURI());
         photoInput.sendKeys(photoPath.toString());
         
         String expectedSrc = "data:image/jpeg;base64,"

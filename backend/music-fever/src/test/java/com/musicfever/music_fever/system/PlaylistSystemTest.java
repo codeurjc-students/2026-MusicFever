@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -86,9 +87,16 @@ public class PlaylistSystemTest {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("title")));
 
         // Change to log in with username
-        wait.until(ExpectedConditions.elementToBeClickable(
-            By.id("mode-link")
-        )).click();
+        WebElement modeLink = wait.until(d -> {
+            WebElement element = d.findElement(By.id("mode-link"));
+
+            return element.isDisplayed()
+                && element.isEnabled()
+                && element.getSize().getWidth() > 0
+                && element.getSize().getHeight() > 0
+                ? element : null;
+        });
+        modeLink.click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username-input")));
         WebElement identificationInput = driver.findElement(By.id("username-input"));
 
@@ -102,8 +110,14 @@ public class PlaylistSystemTest {
 
     private void authenticate(){
         register();
-        if (driver.getCurrentUrl().contains("register")){
-            login();
+        try {
+            wait.until(ExpectedConditions.urlToBe(BASE_URL + "/player"));
+        } catch (TimeoutException e) {
+            if (driver.getCurrentUrl().contains("register")){
+                login();
+            } else {
+                throw e;
+            }
         }
     }
 
