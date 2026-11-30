@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -100,10 +101,20 @@ public class PlayerSystemTest {
         driver.findElement(By.cssSelector("app-top-header #submit-search")).click();
 
         // Select the first artist displayed
-        WebElement artistCard = wait.until(ExpectedConditions.elementToBeClickable(
-            By.cssSelector(".scroll-content app-artist-card")
-        ));
-        artistCard.click();
+        try {
+            WebElement artistCard = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                    By.cssSelector(".scroll-content app-artist-card")
+                )
+            );
+
+            artistCard.click();
+
+        } catch (TimeoutException e) {
+            System.out.println("URL: " + driver.getCurrentUrl());
+            System.out.println("BODY: " + driver.findElement(By.tagName("body")).getText());
+            throw e;
+        }
 
         // Open the popular tracks tab
         WebElement popularTracksTab = wait.until(ExpectedConditions.elementToBeClickable(
