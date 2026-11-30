@@ -13,6 +13,7 @@ import { Track } from '../../model/track.model';
 import { PlaylistService } from '../../services/playlist.services';
 import { TrackCard } from '../../components/cards/track-card/track-card';
 import { SearchComponent } from '../../components/search-component/search-component';
+import { AuthService } from '../../services/auth.services';
 
 @Component({
   imports: [MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatExpansionModule, TrackCard, SearchComponent],
@@ -23,6 +24,7 @@ import { SearchComponent } from '../../components/search-component/search-compon
 export class PlaylistEditor {
   private readonly route = inject(ActivatedRoute);
   private readonly playlistService = inject(PlaylistService);
+  readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   
   playlist = signal<Playlist | null>(null);
@@ -134,5 +136,17 @@ export class PlaylistEditor {
         next: () => this.router.navigate(['/player']),
         error: (error) => console.error(error)
       });
+  }
+
+    login(): void {
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: this.router.url }
+    });
+  }
+
+  register(): void {
+    this.router.navigate(['/register'], {
+      queryParams: { returnUrl: this.router.url }
+    });
   }
 }

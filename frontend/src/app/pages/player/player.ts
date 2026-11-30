@@ -115,8 +115,8 @@ export class Player {
   }
 
   register(): void {
-  this.router.navigate(['/register'], {
-    queryParams: { returnUrl: this.router.url }
-  });
-}
+    this.router.navigate(['/register'], {
+      queryParams: { returnUrl: this.router.url }
+    });
+  }
 }
