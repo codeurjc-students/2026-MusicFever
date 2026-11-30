@@ -52,7 +52,9 @@ public class AuthSystemTest {
         // Change to log in with username or stay at log in with email
         WebElement identificationInput;
         if (usernameMode){
-            driver.findElement(By.id("mode-link")).click();
+            wait.until(ExpectedConditions.elementToBeClickable(
+                By.id("mode-link")
+            )).click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username-input")));
             identificationInput = driver.findElement(By.id("username-input"));
         } else {

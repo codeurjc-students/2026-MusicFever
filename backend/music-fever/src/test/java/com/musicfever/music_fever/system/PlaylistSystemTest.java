@@ -86,7 +86,9 @@ public class PlaylistSystemTest {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("title")));
 
         // Change to log in with username
-        driver.findElement(By.id("mode-link")).click();
+        wait.until(ExpectedConditions.elementToBeClickable(
+            By.id("mode-link")
+        )).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username-input")));
         WebElement identificationInput = driver.findElement(By.id("username-input"));
 

@@ -81,7 +81,9 @@ public class UserSystemTest {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("title")));
 
         // Change to log in with username
-        driver.findElement(By.id("mode-link")).click();
+        wait.until(ExpectedConditions.elementToBeClickable(
+            By.id("mode-link")
+        )).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username-input")));
         WebElement identificationInput = driver.findElement(By.id("username-input"));
 
@@ -259,7 +261,7 @@ public class UserSystemTest {
             )
         );
 
-        Path photoPath = Path.of("src/test/resources/profile-test.jpg").toAbsolutePath();
+        Path photoPath = Path.of("src/test/resources/test-image.jpg").toAbsolutePath();
         photoInput.sendKeys(photoPath.toString());
         
         String expectedSrc = "data:image/jpeg;base64,"
