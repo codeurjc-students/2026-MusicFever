@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
@@ -11,7 +11,10 @@ import { SearchComponent } from '../../../app/components/search-component/search
 
 import { Playlist } from '../../../app/model/playlist.model';
 import { Track } from '../../../app/model/track.model';
+import { ActiveUser } from '../../../app/model/user.model';
+
 import { PlaylistService } from '../../../app/services/playlist.services';
+import { AuthService } from '../../../app/services/auth.services';
 
 // Child component stubs
 @Component({
@@ -84,8 +87,19 @@ describe('PlaylistEditor', () => {
     tracks: [track]
   };
 
+  // Test authenticated user
+  const activeUser: ActiveUser = {
+    username: 'Test user',
+    profilePicture: {
+      width: 100,
+      height: 100,
+      url: 'test-user.jpg'
+    }
+  };
+
   // RouterMock
   const routerMock = {
+    url: '/create-playlist',
     navigate: vi.fn()
   };
 
@@ -94,6 +108,11 @@ describe('PlaylistEditor', () => {
     snapshot: {
       paramMap: convertToParamMap({})
     }
+  };
+
+  // AuthServiceMock
+  const authServiceMock = {
+    currentUser: signal<ActiveUser | null>(activeUser)
   };
 
   // PlaylistServiceMock
@@ -108,6 +127,7 @@ describe('PlaylistEditor', () => {
     vi.clearAllMocks();
 
     routeMock.snapshot.paramMap = convertToParamMap({});
+    authServiceMock.currentUser.set(activeUser);
 
     playlistServiceMock.getPlaylist.mockReturnValue(of(playlist));
     playlistServiceMock.addPlaylist.mockReturnValue(of({}));
@@ -128,6 +148,10 @@ describe('PlaylistEditor', () => {
         {
           provide: PlaylistService,
           useValue: playlistServiceMock
+        },
+        {
+          provide: AuthService,
+          useValue: authServiceMock
         }
       ]
     })
@@ -147,7 +171,7 @@ describe('PlaylistEditor', () => {
     fixture.detectChanges();
   });
 
-  it('should display the playlist creation form', () => {
+  it('should display the playlist creation form when authenticated', () => {
     const element = fixture.nativeElement;
 
     expect(element.querySelector('h4').textContent)
@@ -162,8 +186,84 @@ describe('PlaylistEditor', () => {
     expect(element.querySelector('.red-btn'))
       .toBeNull();
 
+    expect(element.querySelector('.restricted-access'))
+      .toBeNull();
+
     expect(component.playlist())
       .toBeNull();
+  });
+
+  it('should display restricted access when unauthenticated', () => {
+    authServiceMock.currentUser.set(null);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+
+    expect(element.querySelector('.restricted-access').textContent)
+      .toContain('Unlock this feature');
+
+    expect(element.querySelector('.restricted-access').textContent)
+      .toContain('Log in or create an account');
+
+    expect(element.querySelector('.lock-icon').textContent)
+      .toContain('lock_outline');
+
+    expect(element.querySelector('.restricted-access button').textContent)
+      .toContain('Log in');
+
+    expect(element.querySelectorAll('.restricted-access button')[1].textContent)
+      .toContain('Create account');
+
+    expect(element.querySelector('input[matInput]'))
+      .toBeNull();
+
+    expect(element.querySelector('app-search-component'))
+      .toBeNull();
+
+    expect(element.querySelector('.purple-btn'))
+      .toBeNull();
+  });
+
+  it('should navigate to login when clicked', () => {
+    authServiceMock.currentUser.set(null);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelectorAll(
+      '.restricted-access button'
+    )[0];
+
+    button.click();
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledWith(['/login'], {
+        queryParams: {
+          returnUrl: '/create-playlist'
+        }
+      });
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should navigate to registration when clicked', () => {
+    authServiceMock.currentUser.set(null);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelectorAll(
+      '.restricted-access button'
+    )[1];
+
+    button.click();
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledWith(['/register'], {
+        queryParams: {
+          returnUrl: '/create-playlist'
+        }
+      });
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledTimes(1);
   });
 
   it('should load an existing playlist when an ID is provided', () => {
