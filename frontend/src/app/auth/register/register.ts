@@ -3,7 +3,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule, FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { AuthService } from '../../services/auth.services';
@@ -30,6 +30,7 @@ import { UsernameInput } from '../components/username-input/username-input';
 })
 export class Register {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   registerForm = new FormGroup({
     username: new FormControl('', {
@@ -74,11 +75,17 @@ export class Register {
       next: response => {
         this.loading.set(false);
 
-        if (response.status === 'SUCCESS') {
-          void this.router.navigate(['/']);
-        } else {
-          this.errorMessage.set('Invalid username, email or password');
-        }
+        this.authService.getCurrentUser().subscribe({
+          next: user => {
+            this.authService.setCurrentUser(user);
+
+            const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+            this.router.navigateByUrl(returnUrl || '/');
+          },
+          error: err => {
+            this.errorMessage.set(err.error?.message ?? err.message);
+          }
+        });
       },
       error: err => {
         this.loading.set(false);

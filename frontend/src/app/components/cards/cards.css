@@ -133,3 +133,53 @@ button:hover {
         rgba(255, 255, 255, 0.2)
     );
 }
+
+.login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(124, 58, 237, 0.35);
+    background-color: rgba(124, 58, 237, 0.15);
+    color: #7C3AED;
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Playlist Menu */
+.playlist-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px 8px;
+    min-width: 150px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.playlist-option {
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #2F2936;
+    transition: background-color 0.15s ease;
+}
+
+.playlist-option:hover {
+    background-color: rgba(124, 58, 237, 0.15);
+    color: #7C3AED;
+}
+
+.playlist-message {
+    margin: 8px;
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    color: #8A8192;
+}

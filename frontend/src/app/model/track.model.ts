@@ -1,6 +1,7 @@
-import { Album } from "./album.model";
+import { Album, AlbumPlayer } from "./album.model";
 
 export interface Track {
+    id: number;
     name: string;
     number: number;
     explicit: boolean;
@@ -13,4 +14,10 @@ export interface TrackPage {
   totalPages: number;
   number: number;
   size: number;
+}
+
+export interface TrackPlayer {
+  name: string;
+  album: AlbumPlayer;
+  duration: number;
 }

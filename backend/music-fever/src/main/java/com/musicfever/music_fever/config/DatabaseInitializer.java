@@ -24,6 +24,6 @@ public class DatabaseInitializer {
     public void initDatabase(){
         UserEntity user = new UserEntity("armiiin", passwordEncoder.encode("eras1325"), "armin@gmail.com");
         user.setAccountCreatedDate(LocalDate.of(2026, 7, 13));
-        this.userService.saveUser(user);
+        this.userService.saveNewUser(user);
     }
 }

@@ -1,5 +1,6 @@
 package com.musicfever.music_fever.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,7 +17,9 @@ public class Track {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    @Column(unique = true)
     private String spotifyId;
+    
     private String iTunesId;
     private String spotifyHref;
     private String name;

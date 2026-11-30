@@ -1,0 +1,117 @@
+@if(authService.currentUser()){  
+    <h4>Playlist Editor</h4>
+
+    <hr>
+    <div class="sep"></div>
+    <div class="row-display">
+        <div class="column-display">
+            <img
+                [src]="draftImage() || playlist()?.image?.url || '/image_not_found.png'"
+                alt="Playlist cover image">
+            <input #photoInput type="file" accept="image/*" hidden
+                (change)="onPhotoSelected($event)">
+
+            <button class="photo-btn" type="button" matFab extended (click)="photoInput.click()">
+                <mat-icon>photo_camera</mat-icon>
+                Change photo
+            </button>
+        </div>
+
+        <div class="column-display fill">
+            <mat-form-field appearance="fill">
+                <mat-label>Name</mat-label>
+                <input matInput [(ngModel)]="name" required>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill">
+                <mat-label>Description</mat-label>
+                <textarea matInput
+                    [(ngModel)]="description"
+                    maxlength="200"
+                    rows="5">
+                </textarea>
+
+                <mat-hint align="end">
+                    {{ description.length }}/200
+                </mat-hint>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <mat-expansion-panel>
+        <mat-expansion-panel-header>
+            <mat-panel-title>
+                Tracklist
+            </mat-panel-title>
+
+            <mat-panel-description>
+                {{ tracks().length }} tracks
+            </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="container">
+            <div class="scroll-content">
+                @for (track of tracks(); track track.id) {
+                    <app-track-card [mode]="4" [track]="track" (deleteTrack)="deleteFromPlaylist($event)" />
+                } @empty {
+                    <p>No tracks added yet.</p>
+                }
+            </div>
+        </div>
+    </mat-expansion-panel>
+
+    <div class="sep"></div>
+
+    <app-search-component
+        (trackSelected)="addTrack($event)">
+    </app-search-component>
+
+    <div class="sep"></div>
+
+    <div class="row-display">
+        @if(playlist()){
+            <button matFab extended class="purple-btn" (click)="updatePlaylist()">
+                <mat-icon>save</mat-icon>
+                Update Playlist
+            </button>
+        } @else {
+            <button matFab extended class="purple-btn" (click)="createPlaylist()">
+                <mat-icon>add</mat-icon>
+                Create Playlist
+            </button>
+        }
+        <button matFab extended class="gray-btn" (click)="discardChanges()">
+            <mat-icon>close</mat-icon>
+            Discard Changes
+        </button>
+        @if (playlist()) {
+            <button matFab extended class="red-btn"
+                    (click)="deletePlaylist()"
+                    [disabled]="deleting()">
+                <mat-icon>delete</mat-icon>
+                Delete Playlist
+            </button>
+        }
+    </div>
+} @else {
+    <div class="restricted-access">
+        <mat-icon class="lock-icon">lock_outline</mat-icon>
+        <h3>Unlock this feature</h3>
+
+        <p class="description">
+            Log in or create an account to enjoy the full Music Fever experience.
+        </p>
+
+        <div class="row-display center">
+            <button mat-flat-button (click)="login()">
+                Log in
+            </button>
+
+            <button mat-flat-button (click)="register()">
+                Create account
+            </button>
+        </div>
+    </div>
+}

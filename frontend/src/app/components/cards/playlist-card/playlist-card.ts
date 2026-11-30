@@ -1,0 +1,28 @@
+import { Component, inject, input } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+
+import { Playlist } from '../../../model/playlist.model';
+import { Router } from '@angular/router';
+import { PlaylistService } from '../../../services/playlist.services';
+import { PlayerStateService } from '../../../services/player-state.services';
+
+@Component({
+  imports: [MatIconModule],
+  selector: 'app-playlist-card',
+  styleUrl: '../cards.css',
+  templateUrl: './playlist-card.html',
+})
+export class PlaylistCard {
+  playlist = input.required<Playlist>();
+
+  private readonly router = inject(Router);
+  private readonly playerState = inject(PlayerStateService);
+
+  play(): void {
+    this.playerState.playPlaylist(this.playlist().id);
+  }
+
+  edit(){
+    this.router.navigate(['/modify', this.playlist().id]);
+  }
+}

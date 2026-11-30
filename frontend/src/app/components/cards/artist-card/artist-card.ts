@@ -1,7 +1,9 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Artist } from '../../../model/artist.model';
+import { AlbumPage } from '../../../model/album.model';
+import { ArtistService } from '../../../services/artist.services';
 
 @Component({
   imports: [],
@@ -13,7 +15,14 @@ export class ArtistCard {
   artist = input.required<Artist>();
   private router = inject(Router);
 
+  navigateOnSearch = input<boolean>(true);
+  albums = output<AlbumPage>();
+
+  pageSize = input<number>(10);
+
   artistPage(){
-    this.router.navigate(['/artist', this.artist().id]);
+    if(this.navigateOnSearch()){
+      this.router.navigate(['/artist', this.artist().id]);
+    }
   }
 }

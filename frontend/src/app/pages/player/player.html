@@ -1,1 +1,129 @@
-<p>player works!</p>
+@if(authService.currentUser()){  
+    <div class="row-display">
+        <app-player-component />
+
+        <div class="container cover">
+            <div class="row-display">
+                <nav mat-tab-nav-bar [tabPanel]="tabPanel">
+                    <a mat-tab-link
+                        [active]="selectedTab === 'global'"
+                        (click)="onTabChange('global')">
+                        Music Fever Playlists
+                    </a>
+
+                    <a mat-tab-link
+                        [active]="selectedTab === 'personal'"
+                        (click)="onTabChange('personal')">
+                        My Playlists
+                    </a>
+                </nav>
+
+                <div class="gap"></div>
+
+                <button mat-button class="purple-btn"
+                    (click)="createPlaylist()">
+                    <mat-icon>add</mat-icon>
+                    Create Playlist
+                </button>
+            </div>
+
+            <div class="playlist-list">
+                <mat-tab-nav-panel #tabPanel>
+                    @if (selectedTab === 'global') {
+                        @if (globalPlaylists().length > 0) {
+                            <div class="scroll-content">
+                                @for (playlist of globalPlaylists(); track playlist.id) {
+                                    <app-playlist-card [playlist]="playlist" />
+                                } @empty {
+                                    <div class="empty-display center">
+                                        <p class="description">No playlists available</p>
+                                    </div>
+                                }
+                            </div>
+                            <mat-paginator
+                                [length]="globalTotalElements"
+                                [pageIndex]="globalPageIndex"
+                                [pageSize]="globalPageSize"
+                                [pageSizeOptions]="[5, 10, 20]"
+                                (page)="onGlobalPageChange($event)"
+                                showFirstLastButtons>
+                            </mat-paginator>
+                        } @else {
+                            <div class="empty-display center">
+                                <p class="description">No playlists available</p>
+                            </div>
+                        }
+                    }
+
+                    @if (selectedTab === 'personal') {
+                        @if (personalPlaylists().length > 0) {
+                            <div class="scroll-content">
+                                @for (playlist of personalPlaylists(); track playlist.id) {
+                                    <app-playlist-card [playlist]="playlist" />
+                                }
+                            </div>
+
+                            <mat-paginator
+                                [length]="personalTotalElements"
+                                [pageIndex]="personalPageIndex"
+                                [pageSize]="personalPageSize"
+                                [pageSizeOptions]="[5, 10, 20]"
+                                (page)="onPersonalPageChange($event)"
+                                showFirstLastButtons>
+                            </mat-paginator>
+                        } @else {
+                            <div class="empty-display center">
+                                <p class="description">You haven't created any playlists yet</p>
+                            </div>
+                        }
+                    }
+                </mat-tab-nav-panel>
+            </div>
+        </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="container">
+        @if (queue().length === 0) {
+            <div class="empty-queue">
+                <mat-icon>playlist_add</mat-icon>
+                <p class="title">Empty queue!</p>
+                <p class="description">
+                    Add music to queue through the search option or choose a playlist.
+                </p>
+            </div>
+        } @else {
+            <div class="scroll-content">
+                <div id="push-right">
+                    <button mat-icon-button class="clear-queue-button" (click)="clearQueue()">
+                        <mat-icon>delete_sweep</mat-icon>
+                    </button>
+                </div>
+
+                @for (track of queue(); track track.id) {
+                    <app-track-card [mode]="2" [track]="track" />
+                }
+            </div>
+        }
+    </div>
+} @else {
+    <div class="restricted-access">
+        <mat-icon class="lock-icon">lock_outline</mat-icon>
+        <h3>Unlock this feature</h3>
+
+        <p class="description">
+            Log in or create an account to enjoy the full Music Fever experience.
+        </p>
+
+        <div class="row-display center">
+            <button mat-flat-button (click)="login()">
+                Log in
+            </button>
+
+            <button mat-flat-button (click)="register()">
+                Create account
+            </button>
+        </div>
+    </div>
+}

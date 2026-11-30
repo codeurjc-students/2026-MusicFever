@@ -2,7 +2,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
@@ -22,9 +22,7 @@ describe('SearchService Integration', () => {
   let router: Router;
   let httpMock: HttpTestingController;
 
-  const queryParams$ = new BehaviorSubject(
-    convertToParamMap({})
-  );
+  let queryParams$: BehaviorSubject<ParamMap>;
 
   // Test search results
   const searchResult: SearchResponse = {
@@ -51,6 +49,7 @@ describe('SearchService Integration', () => {
       }
     }],
     tracks: [{
+      id: 1,
       name: 'Test song',
       number: 1,
       explicit: false,
@@ -70,7 +69,7 @@ describe('SearchService Integration', () => {
   };
 
   beforeEach(async () => {
-    queryParams$.next(convertToParamMap({}));
+    queryParams$ = new BehaviorSubject(convertToParamMap({}));
 
     await TestBed.configureTestingModule({
       imports: [SearchBar, Search],
@@ -102,6 +101,10 @@ describe('SearchService Integration', () => {
   });
 
   afterEach(() => {
+    queryParams$.complete();
+    searchBarFixture.destroy();
+    searchFixture.destroy();
+
     httpMock.verify();
     vi.restoreAllMocks();
   });

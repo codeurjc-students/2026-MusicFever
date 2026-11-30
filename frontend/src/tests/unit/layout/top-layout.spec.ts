@@ -6,16 +6,29 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 import { TopHeader } from '../../../app/layout/top-header/top-header';
 import { SearchService } from '../../../app/services/search.services';
+import { AuthService } from '../../../app/services/auth.services';
 
 describe('TopHeader', () => {
   let fixture: ComponentFixture<TopHeader>;
   let component: TopHeader;
 
+  const authServiceMock = {
+    currentUser: signal<any>(null)
+  };
+
   beforeEach(async () => {
+    authServiceMock.currentUser.set({
+      username: 'TestUser'
+    });
+
     await TestBed.configureTestingModule({
       imports: [TopHeader],
       providers: [
         provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: authServiceMock
+        },
         {
           provide: SearchService,
           useValue: {
@@ -52,5 +65,16 @@ describe('TopHeader', () => {
     expect(container).not.toBeNull();
     expect(container.querySelector('app-mini-player')).not.toBeNull();
     expect(container.querySelector('app-search-bar')).not.toBeNull();
+  });
+
+  it('should hide the mini player when unauthenticated', () => {
+    authServiceMock.currentUser.set(null);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-mini-player'))
+      .toBeNull();
+
+    expect(fixture.nativeElement.querySelector('app-search-bar'))
+      .not.toBeNull();
   });
 });

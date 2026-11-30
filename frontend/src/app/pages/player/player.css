@@ -1,0 +1,191 @@
+/* Angular Material CSS */
+mat-tab-nav-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+:host ::ng-deep .row-display .mat-mdc-tab-nav-bar {
+    --mat-tab-header-inactive-label-text-color: #707070;
+    --mat-tab-header-inactive-hover-label-text-color: #707070;
+    --mat-tab-header-inactive-focus-label-text-color: #707070;
+
+    --mat-tab-header-active-label-text-color: #7c3aed;
+    --mat-tab-header-active-hover-label-text-color: #7c3aed;
+    --mat-tab-header-active-focus-label-text-color: #7c3aed;
+
+    --mdc-tab-indicator-active-indicator-color: #7c3aed;
+    --mat-tab-header-active-hover-indicator-color: #7c3aed;
+    --mat-tab-header-active-focus-indicator-color: #7c3aed;
+}
+
+:host ::ng-deep .row-display .mdc-tab__text-label {
+    color: #707070 !important;
+}
+
+:host ::ng-deep .row-display .mdc-tab--active .mdc-tab__text-label {
+    color: #7c3aed !important;
+}
+
+:host ::ng-deep .row-display .mdc-tab-indicator__content--underline {
+    border-color: #7c3aed !important;
+}
+
+button.purple-btn {
+  background-color: #7c3aed;
+  color: #fff;
+  box-shadow: none;
+  padding: 6px 15px;
+  height: auto;
+  border-radius: 10px;
+}
+
+button.purple-btn:hover,
+button.purple-btn:focus-visible,
+button.purple-btn:active {
+  box-shadow: none;
+}
+
+button.purple-btn mat-icon {
+  color: inherit;
+  margin-inline-end: 4px;
+}
+
+/* Music Fever CSS */
+.row-display{
+    /* Layout */
+    display: flex;
+    height: fit-content;
+    padding: 0 5px;
+    align-items: center;
+    gap: 10px;
+    align-self: stretch;
+}
+
+.center {
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    /* Layout */
+    display: flex;
+    width: 100%;
+    min-height: 350px;
+    max-height: 350px;
+    box-sizing: border-box;
+    padding: 1%;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 20px;
+
+    /* Style */
+    border-radius: 18px;
+    border: 1px solid #DDD6FE;
+    background: #FFF;
+    box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
+}
+
+.container.cover {
+    flex: 1;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+}
+
+.container.full {
+    flex: 1;
+    min-height: calc(100dvh - 220px);
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+}
+
+.title {
+    margin: 0;
+    align-self: center;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    /* Typography */
+    color: #000;
+    text-align: center;
+    font-family: Inter;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 30px; /* 150% */
+}
+
+.description{
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.empty-queue {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.empty-queue mat-icon {
+    color: #7c3aed;
+    background-color: #F3E8FF;
+    padding: 1%;
+    border-radius: 50%;
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+}
+
+.empty-display{
+    display: flex;
+    width: 100%;
+    height: 100%;
+
+    .description {
+        align-self: center;
+    }
+}
+
+#push-right{
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+    align-items: flex-end;
+}
+
+.clear-queue-button {
+    color: #dc2626;
+    background-color: #fef2f2;
+    border-radius: 50%;
+}
+
+.clear-queue-button:hover {
+    background-color: #fee2e2;
+}
+
+mat-tab-nav-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+mat-paginator {
+    margin-top: auto;
+}
+
+.playlist-list {
+    flex: 1;
+    max-height: 350px;
+}

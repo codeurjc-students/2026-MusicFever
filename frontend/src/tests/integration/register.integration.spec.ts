@@ -4,7 +4,8 @@ import {
   provideHttpClient,
   withInterceptors,
   HttpInterceptorFn,
-  HttpResponse
+  HttpResponse,
+  HttpErrorResponse
 } from '@angular/common/http';
 import { Router, ActivatedRoute } from '@angular/router';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -23,7 +24,8 @@ describe('Register integration test', () => {
   const apiUrl = 'https://localhost:8443/api/v1/auth';
 
   const routerMock = {
-    navigate: vi.fn().mockResolvedValue(true)
+    navigate: vi.fn().mockResolvedValue(true),
+    navigateByUrl: vi.fn().mockResolvedValue(true)
   };
 
   // Cookie used only by the integration test
@@ -31,24 +33,53 @@ describe('Register integration test', () => {
 
   // Forward authenticated requests to the real API
   const authInterceptor: HttpInterceptorFn = (req, next) => {
-    if (req.url === `${apiUrl}/me` && authCookie) {
+    if (
+      req.url === `${apiUrl}/register` ||
+      req.url === `${apiUrl}/me`
+    ) {
       return from(
         (async () => {
-          const response = await fetch(req.url, {
-            method: 'GET',
-            headers: {
-              Cookie: authCookie
-            }
-          });
+          const headers = new Headers();
 
-          if (!response.ok) {
-            throw new Error(`GET /me failed: ${response.status}`);
+          headers.set('Content-Type', 'application/json');
+
+          if (authCookie) {
+            headers.set('Cookie', authCookie);
           }
 
-          const user = await response.json();
+          const response = await fetch(req.url, {
+            method: req.method,
+            headers,
+            body: req.method === 'POST'
+              ? JSON.stringify(req.body)
+              : undefined
+          });
+
+          if (req.url === `${apiUrl}/register`) {
+            const cookies = response.headers.getSetCookie();
+
+            const tokenCookie = cookies.find(cookie =>
+              cookie.startsWith('AuthToken=')
+            );
+
+            if (tokenCookie) {
+              authCookie = tokenCookie.split(';')[0];
+            }
+          }
+
+          const body = await response.json();
+
+          if (!response.ok) {
+            throw new HttpErrorResponse({
+              error: body,
+              status: response.status,
+              statusText: response.statusText,
+              url: req.url
+            });
+          }
 
           return new HttpResponse({
-            body: user,
+            body,
             status: response.status,
             url: req.url
           });
@@ -71,7 +102,11 @@ describe('Register integration test', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: {},
+            snapshot: {
+              queryParamMap: {
+                get: vi.fn().mockReturnValue(null)
+              }
+            },
             queryParams: of({}),
             params: of({}),
             fragment: of(null),
@@ -126,6 +161,17 @@ describe('Register integration test', () => {
 
     expect(component.registerForm.valid).toBe(true);
 
+    // Observe the authenticated user
+    const userPromise = firstValueFrom(
+      TestBed.runInInjectionContext(() =>
+        toObservable(authService.currentUser)
+      ).pipe(
+        filter(user => user?.username === newUser.username),
+        take(1),
+        timeout(5000)
+      )
+    );
+
     // Submit the form to the real backend
     const form = fixture.nativeElement.querySelector('#register-form');
 
@@ -134,79 +180,29 @@ describe('Register integration test', () => {
       cancelable: true
     }));
 
+    const user = await userPromise;
+
     await fixture.whenStable();
     fixture.detectChanges();
 
     // Verify successful registration
     expect(component.loading()).toBe(false);
     expect(component.errorMessage()).toBe('');
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
     expect(fixture.nativeElement.querySelector('.login-error')).toBeNull();
 
-    // Login using Node.js fetch to capture the authentication cookie
-    const loginResponse = await fetch(`${apiUrl}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        username: null,
-        email: newUser.email,
-        password: newUser.password
-      })
-    });
-
-    expect(loginResponse.ok).toBe(true);
-
-    const response = await loginResponse.json();
-
-    expect(response.status).toBe('SUCCESS');
-
-    // Extract AuthToken from the Set-Cookie headers
-    const cookies = loginResponse.headers.getSetCookie();
-
-    const tokenCookie = cookies.find(cookie =>
-      cookie.startsWith('AuthToken=')
-    );
-
-    expect(tokenCookie).toBeDefined();
-
-    authCookie = tokenCookie!.split(';')[0];
-
-    // Verify that the new user can be retrieved from the real API
-    const user = await firstValueFrom(authService.getCurrentUser());
-
-    expect(user).not.toBeNull();
-    expect(user.username).toBe(newUser.username);
+    // Verify the authenticated user
+    expect(authCookie).not.toBeNull();
+    expect(user?.username).toBe(newUser.username);
+    expect(authService.currentUser()?.username).toBe(newUser.username);
 
     // Create Home after authentication
     const homeFixture = TestBed.createComponent(Home);
 
     try {
-      // Observe the authenticated user before initializing Home
-      const userObservable = TestBed.runInInjectionContext(() =>
-        toObservable(authService.currentUser)
-      );
-
-      const userPromise = firstValueFrom(
-        userObservable.pipe(
-          filter(user => user?.username === newUser.username),
-          take(1),
-          timeout(5000)
-        )
-      );
-
-      // Initialize Home and retrieve the current user
       homeFixture.detectChanges();
-
-      const homeUser = await userPromise;
-
+      await homeFixture.whenStable();
       homeFixture.detectChanges();
-
-      // Verify the authenticated user
-      expect(homeUser).not.toBeNull();
-      expect(homeUser?.username).toBe(newUser.username);
-      expect(authService.currentUser()?.username).toBe(newUser.username);
 
       // Verify the welcome message in the DOM
       const title = homeFixture.nativeElement.querySelector('#title');

@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Base64;
@@ -81,7 +83,9 @@ public class UserSystemTest {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("title")));
 
         // Change to log in with username
-        driver.findElement(By.id("mode-link")).click();
+        wait.until(ExpectedConditions.elementToBeClickable(
+            By.id("mode-link")
+        )).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username-input")));
         WebElement identificationInput = driver.findElement(By.id("username-input"));
 
@@ -242,7 +246,7 @@ public class UserSystemTest {
 
     @Test 
     @Tag("system")
-    void editProfileTest_updatePicture() throws IOException{
+    void editProfileTest_updatePicture() throws IOException, URISyntaxException{
         goToProfile(1);
 
         WebElement editProfileButton = wait.until(
@@ -259,9 +263,9 @@ public class UserSystemTest {
             )
         );
 
-        Path photoPath = Path.of("src/test/resources/profile-test.jpg").toAbsolutePath();
+        Path photoPath = Paths.get("src/test/resources/test_image.jpg").toAbsolutePath();
         photoInput.sendKeys(photoPath.toString());
-        
+
         String expectedSrc = "data:image/jpeg;base64,"
             + Base64.getEncoder().encodeToString(Files.readAllBytes(photoPath));
 

@@ -15,28 +15,69 @@
             </div>
         </div>
 
-        <div class="row-display">
-            <button class="bubble" id="main-button" (click)="play()">
-                <mat-icon>play_arrow</mat-icon>
-            </button>
+        @if(mode() === 1){
+            @if(authService.currentUser()){
+                <div class="row-display">
+                    <button class="bubble" id="main-button" (click)="play()" matTooltip="play">
+                        <mat-icon>play_arrow</mat-icon>
+                    </button>
 
-            <button class="bubble" (click)="playNext()">
-                <mat-icon>playlist_play</mat-icon>
-            </button>
+                    <button class="bubble" (click)="playNext()" matTooltip="play next">
+                        <mat-icon>playlist_play</mat-icon>
+                    </button>
 
-            <button class="bubble" (click)="onQueue()">
-                <mat-icon>queue_music</mat-icon>
-            </button>
+                    <button class="bubble" (click)="onQueue()" matTooltip="add to queue">
+                        <mat-icon>queue_music</mat-icon>
+                    </button>
 
-            <button class="bubble" (click)="addToPlaylist()">
-                <mat-icon>playlist_add</mat-icon>
-            </button>
-        </div>
+                    <button class="bubble"
+                            [matMenuTriggerFor]="playlistMenu"
+                            (menuOpened)="loadPlaylists()"
+                            matTooltip="add to playlist">
+                        <mat-icon>playlist_add</mat-icon>
+                    </button>
 
-        <div class="tab-layout">
-            <div class="tab">
-                <p id="tab-name">Track</p>
+                    <mat-menu #playlistMenu="matMenu" xPosition="before">
+                        <div class="playlist-menu">
+                            @if (loadingPlaylists()) {
+                                <p class="playlist-message">Loading...</p>
+                            } @else {
+                                @for (playlist of playlists(); track playlist.id) {
+                                    <button mat-menu-item
+                                            class="playlist-option"
+                                            (click)="addToPlaylist(playlist)"
+                                            matTooltip="add to playlist">
+                                        {{ playlist.name }}
+                                    </button>
+                                } @empty {
+                                    <p class="playlist-message">No playlists yet</p>
+                                }
+                            }
+                        </div>
+                    </mat-menu>
+                </div>
+            } @else {
+                <button class="login-button" (click)="goToLogin()">
+                    <mat-icon>login</mat-icon>
+                    Log in to play
+                </button>
+            }
+
+            <div class="tab-layout">
+                <div class="tab">
+                    <p id="tab-name">Track</p>
+                </div>
             </div>
-        </div>
+        } @else if(mode() === 2){
+
+        } @else if(mode() === 3){
+            <button class="bubble" id="main-button" (click)="addToActualPlaylist()" matTooltip="add to playlist">
+                <mat-icon>library_add</mat-icon>
+            </button>
+        } @else if(mode() === 4){
+            <button class="bubble" id="main-button" (click)="deleteFromPlaylist()" matTooltip="delete to playlist">
+                <mat-icon>delete</mat-icon>
+            </button>
+        }
     </div>
 </div>
