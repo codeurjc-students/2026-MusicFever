@@ -1,9 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 import { Playlist } from '../../../model/playlist.model';
 import { Router } from '@angular/router';
-import { PlaylistService } from '../../../services/playlist.services';
 import { PlayerStateService } from '../../../services/player-state.services';
 
 @Component({
@@ -14,6 +13,7 @@ import { PlayerStateService } from '../../../services/player-state.services';
 })
 export class PlaylistCard {
   playlist = input.required<Playlist>();
+  selected = input<boolean>(false);
   mode = input<number>(1);
 
   private readonly router = inject(Router);
@@ -25,5 +25,11 @@ export class PlaylistCard {
 
   edit(){
     this.router.navigate(['/modify', this.playlist().id]);
+  }
+
+  playlistSelected = output<Playlist>();
+
+  selectPlaylist(): void {
+      this.playlistSelected.emit(this.playlist());
   }
 }

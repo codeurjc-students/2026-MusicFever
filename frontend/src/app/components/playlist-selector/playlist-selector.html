@@ -1,4 +1,4 @@
-<div class="container cover">
+<div class="container cover" [class.compact]="mode() === 2">
     <div class="row-display">
         <nav mat-tab-nav-bar [tabPanel]="tabPanel">
             <a mat-tab-link
@@ -14,13 +14,15 @@
             </a>
         </nav>
 
-        <div class="gap"></div>
+        @if (mode() === 1) {
+            <div class="gap"></div>
 
-        <button mat-button class="purple-btn"
-            (click)="createPlaylist()">
-            <mat-icon>add</mat-icon>
-            Create Playlist
-        </button>
+            <button mat-button class="purple-btn"
+                (click)="createPlaylist()">
+                <mat-icon>add</mat-icon>
+                Create Playlist
+            </button>
+        }
     </div>
 
     <div class="playlist-list">
@@ -31,7 +33,9 @@
                         @for (playlist of globalPlaylists(); track playlist.id) {
                             <app-playlist-card
                                 [playlist]="playlist"
-                                [mode]="mode()" />
+                                [selected]="selectedPlaylist()?.id === playlist.id"
+                                [mode]="mode()"
+                                (playlistSelected)="selectPlaylist($event)" />
                         }
                     </div>
 
@@ -40,6 +44,8 @@
                         [pageIndex]="globalPageIndex"
                         [pageSize]="globalPageSize"
                         [pageSizeOptions]="[5, 10, 20]"
+                        [hidePageSize]="mode() === 2"
+                        [showFirstLastButtons]="mode() === 1"
                         (page)="onGlobalPageChange($event)"
                         showFirstLastButtons>
                     </mat-paginator>
@@ -56,7 +62,9 @@
                         @for (playlist of personalPlaylists(); track playlist.id) {
                             <app-playlist-card
                                 [playlist]="playlist"
-                                [mode]="mode()" />
+                                [selected]="selectedPlaylist()?.id === playlist.id"
+                                [mode]="mode()"
+                                (playlistSelected)="selectPlaylist($event)" />
                         }
                     </div>
 
@@ -64,6 +72,8 @@
                         [length]="personalTotalElements"
                         [pageIndex]="personalPageIndex"
                         [pageSize]="personalPageSize"
+                        [hidePageSize]="mode() === 2"
+                        [showFirstLastButtons]="mode() === 1"
                         [pageSizeOptions]="[5, 10, 20]"
                         (page)="onPersonalPageChange($event)"
                         showFirstLastButtons>

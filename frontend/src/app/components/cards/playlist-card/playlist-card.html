@@ -1,23 +1,34 @@
-<div class="container">
+<div class="container"
+    [class.selectable]="mode() === 2"
+    [class.compact]="mode() === 2"
+    [class.selected]="mode() === 2 && selected()"
+    (click)="mode() === 2 ? selectPlaylist() : null">
+
     <div class="column-display">
         <img [src]="playlist().image?.url || '/image_not_found.png'" alt="">
 
         <div class="info-container">
             <p id="main-name">{{ playlist().name }}</p>
+
+            @if (mode() === 1) {
+                <div class="row-display">
+                    <p id="secondary-text">{{ playlist().size }} tracks</p>
+                </div>
+            }
+        </div>
+
+        @if (mode() === 1) {
             <div class="row-display">
-                <p id="secondary-text"> {{ playlist().size }} tracks</p>
+                <button mat-icon-button class="bubble" id="main-button"
+                    (click)="play()"
+                    [disabled]="playlist().size === 0">
+                    <mat-icon>play_arrow</mat-icon>
+                </button>
+
+                <button class="bubble" (click)="edit()">
+                    <mat-icon>edit</mat-icon>
+                </button>
             </div>
-        </div>
-
-        <div class="row-display">
-            <button mat-icon-button class="bubble" id="main-button" (click)="play()"
-                [disabled]="playlist().size === 0">
-                <mat-icon>play_arrow</mat-icon>
-            </button>
-
-            <button class="bubble" (click)="edit()">
-                <mat-icon>edit</mat-icon>
-            </button>
-        </div>
+        }
     </div>
 </div>

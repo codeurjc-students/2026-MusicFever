@@ -183,3 +183,52 @@ button:hover {
     font-size: 13px;
     color: #8A8192;
 }
+
+.container.selectable {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.container.selectable:hover {
+    background-color: #F3E8FF;
+}
+
+/* Compact Card - Mode 2 */
+.container.compact {
+    padding: 6px 10px;
+    gap: 10px;
+    border-radius: 10px;
+    border-width: 1px;
+}
+
+.compact .column-display {
+    gap: 12px;
+    justify-content: flex-start;
+}
+
+.compact img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.compact .info-container {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    gap: 0;
+}
+
+.compact #main-name {
+    font-size: 14px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.container.compact.selected {
+    background-color: #F3E8FF;
+    border-color: #7C3AED;
+}

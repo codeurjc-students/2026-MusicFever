@@ -64,11 +64,10 @@ button.purple-btn mat-icon {
 }
 
 /* Music Fever CSS */
-
 .row-display {
     display: flex;
     height: fit-content;
-    padding: 0 5px;
+    padding: 0;
     align-items: center;
     gap: 10px;
     align-self: stretch;
@@ -123,4 +122,58 @@ button.purple-btn mat-icon {
 .playlist-list {
     flex: 1;
     max-height: 350px;
+}
+
+/* Compact mode (mode 2) */
+.container.cover.compact {
+    flex: none;
+    height: 270px;
+    min-height: 270px;
+    max-height: 270px;
+    gap: 10px;
+    padding: 8px;
+    overflow: hidden;
+}
+
+.compact .row-display {
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.compact nav {
+    width: 100%;
+}
+
+.compact .playlist-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+}
+
+.compact mat-tab-nav-panel {
+    min-height: 0;
+}
+
+.compact .scroll-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 8px;
+}
+
+.compact mat-paginator {
+    flex-shrink: 0;
+    background: transparent;
+}
+
+:host ::ng-deep .compact .mat-mdc-paginator-container {
+    min-height: 36px;
+    padding: 0 4px;
+}
+
+:host ::ng-deep .compact .mat-mdc-paginator-range-label {
+    margin: 0 8px;
+    font-size: 11px;
 }

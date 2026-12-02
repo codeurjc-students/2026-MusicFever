@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -93,5 +93,13 @@ export class PlaylistSelector {
 
   createPlaylist(): void {
     this.router.navigate(['/create-playlist']);
+  }
+
+  playlistSelected = output<Playlist>();
+  selectedPlaylist = signal<Playlist | null>(null);
+
+  selectPlaylist(playlist: Playlist): void {
+      this.selectedPlaylist.set(playlist);
+      this.playlistSelected.emit(playlist);
   }
 }
