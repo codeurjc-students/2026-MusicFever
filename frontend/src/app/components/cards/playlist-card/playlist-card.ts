@@ -14,6 +14,7 @@ import { PlayerStateService } from '../../../services/player-state.services';
 })
 export class PlaylistCard {
   playlist = input.required<Playlist>();
+  mode = input<number>(1);
 
   private readonly router = inject(Router);
   private readonly playerState = inject(PlayerStateService);
