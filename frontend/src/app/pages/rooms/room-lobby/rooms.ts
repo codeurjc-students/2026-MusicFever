@@ -29,7 +29,7 @@ export class Rooms {
   selectedOption = signal<'JOIN' | 'CREATE' | null>(null);
 
   roomCode = new FormControl('', { nonNullable: true });
-  anonUsername: string = '';
+  username = new FormControl('', { nonNullable: true });
 
   ngOnInit(): void {
     const code = this.route.snapshot.queryParamMap.get('code');
@@ -50,7 +50,7 @@ export class Rooms {
   joinRoom(): void {
     this.roomService.joinRoom(
         this.roomCode.value,
-        this.anonUsername
+        this.username.value
     ).subscribe({
         next: () => {
             this.router.navigate(['/rooms', this.roomCode.value]);
@@ -59,12 +59,9 @@ export class Rooms {
             if (err.status === 404) {
                 this.roomCode.setErrors({ invalidCode: true });
                 this.roomCode.markAsTouched();
-            } else {
-                this.snackBar.open(
-                    err.error?.message ?? 'Error joining room',
-                    'OK',
-                    { duration: 3000 }
-                );
+            } else if (err.status === 409) {
+                this.username.setErrors({ userAlreadyExists: true });
+                this.username.markAsTouched();
             }
         }
     });

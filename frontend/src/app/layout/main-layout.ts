@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, NavigationEnd, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 
 import { SideHeader } from './side-header/side-header';
 import { TopHeader } from './top-header/top-header';
@@ -11,4 +12,30 @@ import { Footer } from './footer/footer';
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css'
 })
-export class MainLayout {}
+export class MainLayout {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  hideTopHeader = signal(false);
+  hideFooter = signal(false);
+
+  ngOnInit(): void {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      let currentRoute = this.route;
+
+      while (currentRoute.firstChild) {
+        currentRoute = currentRoute.firstChild;
+      }
+
+      this.hideTopHeader.set(
+        currentRoute.snapshot.data['hideTopHeader'] === true
+      );
+
+      this.hideFooter.set(
+        currentRoute.snapshot.data['hideFooter'] === true
+      );
+    });
+  }
+}

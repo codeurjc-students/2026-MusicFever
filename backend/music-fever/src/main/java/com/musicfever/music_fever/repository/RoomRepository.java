@@ -14,4 +14,6 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     boolean existsByParticipants_GuestTokenAndClosedAtIsNull(String guestToken);
     Optional<Room> findByParticipants_GuestTokenAndClosedAtIsNull(String guestToken);
     Optional<Room> findByParticipants_GuestTokenAndState(String guestToken, RoomState state);
+    boolean existsByCodeAndParticipants_Username(String code, String username);
+    boolean existsByCodeAndParticipants_GuestToken(String code, String guestToken);
 }

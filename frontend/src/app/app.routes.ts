@@ -18,7 +18,7 @@ import { AlbumPage } from './pages/search/album/album';
 import { Profile } from './pages/profile/profile';
 import { PlaylistEditor } from './pages/playlist/playlist';
 import { roomGuard } from './guards/room-guard';
-import { Overview } from './pages/rooms/room-overview/overview/overview';
+import { Overview } from './pages/rooms/room-overview/overview';
 
 export const routes: Routes = [
   {
@@ -36,7 +36,7 @@ export const routes: Routes = [
       { path: 'create-playlist', component: PlaylistEditor },
       { path: 'modify/:id', component: PlaylistEditor },
       { path: 'rooms', component: Rooms, canActivate: [roomGuard] },
-      { path: 'rooms/:code', component: Overview },
+      { path: 'rooms/:code', component: Overview, data: { hideTopHeader: true, hideFooter: true } },
       { path: 'stats', component: Stats },
       { path: 'faq', component: Faq },
       { path: 'privacy', component: Privacy },

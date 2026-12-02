@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Playlist } from '../model/playlist.model';
 import { Room } from '../model/room.model';
+import { Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root'
@@ -27,10 +28,16 @@ export class RoomService {
         );
     }
 
-    getActiveRoom() {
+    getActiveRoomCode() {
         return this.http.get<{ code: string } | null>(
-            `${this.apiUrl}/active`,
+            `${this.apiUrl}/active/code`,
             { withCredentials: true }
         );
+    }
+
+    getRoom(code: string): Observable<Room> {
+        return this.http.get<Room>(`${this.apiUrl}/${code}`, {
+            withCredentials: true
+        });
     }
 }

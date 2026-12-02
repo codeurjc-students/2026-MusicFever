@@ -2,13 +2,20 @@
   <app-side-header />
 
   <div class="main-layout">
-    <app-top-header />
+
+    @if (!hideTopHeader()) {
+      <app-top-header />
+    }
 
     <main class="content">
       <div id="page-layout">
         <router-outlet />
       </div>
-      <app-footer></app-footer>
+
+      @if (!hideFooter()) {
+        <app-footer />
+      }
     </main>
+
   </div>
 </div>

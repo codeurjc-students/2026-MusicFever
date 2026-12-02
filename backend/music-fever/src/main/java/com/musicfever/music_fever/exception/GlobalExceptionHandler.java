@@ -41,4 +41,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", e.getMessage()));
     }
+
+    @ExceptionHandler(UserNotInRoomException.class)
+    public ResponseEntity<String> handleUserNotInRoomException(UserNotInRoomException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
+    }
 }

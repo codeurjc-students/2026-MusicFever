@@ -24,8 +24,12 @@
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Insert Username</mat-label>
                                 <input matInput
-                                    [(ngModel)]="anonUsername"
+                                    [formControl]="username"
                                     autocomplete="off">
+                                
+                                @if (username.hasError('userAlreadyExists')) {
+                                    <mat-error>This username already exists in the room</mat-error>
+                                }
                             </mat-form-field>
                             <p class="addition">Everyone will see your name (it is optional)
                                 or <a class="login-link" (click)="login()">Log in</a>

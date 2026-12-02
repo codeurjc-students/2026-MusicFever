@@ -40,8 +40,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 			|| path.startsWith("/api/v1/artists/")
 			|| path.startsWith("/api/v1/albums/")
 			|| path.equals("/api/v1/playlists/global")
-			|| path.equals("/api/v1/playlists/rooms/join")
-			|| path.equals("/api/v1/playlists/rooms/active");
+			|| path.equals("/api/v1/playlists/rooms/join");
 	}
 
 	@Override

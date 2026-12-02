@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -17,7 +17,8 @@ import { PlayerStateService } from '../../services/player-state.services';
 })
 export class PlayerComponent {
   private readonly playerState = inject(PlayerStateService);
-
+  showControls = input<boolean>(true);
+  
   currentTrack = this.playerState.currentTrack;
   isPlaying = this.playerState.isPlaying;
   canGoPrevious = this.playerState.canGoPrevious;

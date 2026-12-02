@@ -118,18 +118,6 @@ mat-form-field {
     line-height: normal;
 }
 
-.left {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    flex-direction: column;
-    margin-top: 10px;
-    justify-content: left;
-    align-content: left;
-    text-align: left;
-    gap: 20px;
-}
-
 .addition {
     /* Layout */
     margin: 0;

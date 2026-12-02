@@ -7,7 +7,7 @@ export const roomGuard: CanActivateFn = () => {
     const roomService = inject(RoomService);
     const router = inject(Router);
 
-    return roomService.getActiveRoom().pipe(
+    return roomService.getActiveRoomCode().pipe(
         map(room => room
             ? router.createUrlTree(['/rooms', room.code])
             : true

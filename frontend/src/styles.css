@@ -6,6 +6,10 @@
     margin: 2%;
 }
 
+.little-sep {
+    margin: 0.5%;
+}
+
 .logo {
     /* Layout */
     width: 158px;
@@ -27,6 +31,16 @@
     width: 100%;
     min-height: 0;
 }
+
+.row-display {
+    /* Layout */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+
 
 .tab-layout {
     /* Layout */
@@ -187,4 +201,16 @@ button:disabled {
     pointer-events: auto;
     cursor: not-allowed !important;
     opacity: 0.4;
+}
+
+.left {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    margin-top: 10px;
+    justify-content: left;
+    align-content: left;
+    text-align: left;
+    gap: 20px;
 }

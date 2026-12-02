@@ -8,9 +8,11 @@ import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
 import com.musicfever.music_fever.enums.RoomState;
+import com.musicfever.music_fever.enums.RoomUserRole;
 import com.musicfever.music_fever.exception.RoomNotFoundException;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserAlreadyInRoomException;
+import com.musicfever.music_fever.exception.UserNotInRoomException;
 import com.musicfever.music_fever.mapper.model.RoomMapper;
 import com.musicfever.music_fever.model.Playlist;
 import com.musicfever.music_fever.model.Room;
@@ -70,10 +72,12 @@ public class RoomService {
         room.getParticipants().add(newUser);
     }
 
-
     @Transactional 
     public void joinRoomAsRegistered(String code, String username) {
         UserEntity user = this.userService.getActiveUserByUsername(username);
+        if (user.getActiveRoom() != null){
+            throw new UserAlreadyInRoomException();
+        }
         Room room = this.findActiveRoomByCode(code);
 
         RoomUser newUser = new RoomUser(user);
@@ -120,8 +124,10 @@ public class RoomService {
         room.setCode(this.generateRoomCode());
         room = this.repository.save(room);
         
+        RoomUser newUser = new RoomUser(user);
+        addUserToRoom(room, newUser);
         user.setActiveRoom(room);
-        return this.mapper.toDTO(room);
+        return this.mapper.toDTO(room, RoomUserRole.HOST, room.getHost().getUsername(), 0);
     }
 
     @Transactional
@@ -142,4 +148,37 @@ public class RoomService {
 
         return Optional.empty();
     }
+
+    public RoomDTO getRoomForUser(String name, String guestToken, String code) {
+        boolean isParticipant;
+        RoomUserRole role = RoomUserRole.PARTICIPANT;
+
+        System.out.println("Username: " + name);
+        System.out.println("Guest token received: " + (guestToken != null));
+
+        if (name != null) {
+            // Auth User -> check if username is on the participants list
+            isParticipant = this.repository.existsByCodeAndParticipants_Username(code, name);
+
+        } else if (guestToken != null) {
+            // Guest User -> check if guestToken is on the participants list
+            isParticipant = this.repository.existsByCodeAndParticipants_GuestToken(code, guestToken);
+
+        } else {
+            throw new UserNotInRoomException();
+        }
+
+        if (!isParticipant) {
+            throw new UserNotInRoomException();
+        }
+
+        Room room = this.findActiveRoomByCode(code);
+        if (room.getHost().getUsername().equals(name)){
+            role = RoomUserRole.HOST;
+        }
+
+        return this.mapper.toDTO(room, role, room.getHost().getUsername(), room.getParticipants().size() - 1);
+    }
+
+    
 }

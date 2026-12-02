@@ -6,6 +6,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
 import com.musicfever.music_fever.service.RoomService;
@@ -20,7 +21,6 @@ import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
-
 
 @RestController 
 @Tag(name = "Rooms", description = "Endpoints for managing all rooms of the application")
@@ -44,7 +44,7 @@ public class RoomController {
                 .from("guestToken", token)
                 .httpOnly(true)
                 .secure(true)
-                .sameSite("Lax")
+                .sameSite("None")
                 .path("/")
                 .maxAge(Duration.ofDays(7))
                 .build();
@@ -53,7 +53,6 @@ public class RoomController {
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .build();
         }
-        
     }
 
     @PostMapping("/create")
@@ -61,16 +60,29 @@ public class RoomController {
         return this.service.createRoom(auth.getName(), dto.playlistId);
     }
 
-    @GetMapping("/active")
+    @GetMapping("/active/code")
     public ResponseEntity<Map<String, String>> getActiveRoom(Authentication auth, @CookieValue(name = "guestToken", required = false) String guestToken) {
-        String username = auth != null && auth.isAuthenticated()
-                ? auth.getName()
-                : null;
+        String username = null;
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
 
         return this.service.getActiveRoom(username, guestToken)
                 .map(code -> ResponseEntity.ok(Map.of("code", code)))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
+
+    @GetMapping("/{code}")
+    public RoomDTO getRoomByCode(Authentication auth, @PathVariable String code, @CookieValue(name = "guestToken", required = false) String guestToken) {
+        String username = null;
+
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
+
+        return this.service.getRoomForUser(username, guestToken, code);
+    }
+    
     
     // DTOs
     public record JoinRoomDTO(String code, String username) {}

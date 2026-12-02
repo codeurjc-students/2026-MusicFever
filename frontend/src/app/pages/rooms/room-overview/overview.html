@@ -1,0 +1,89 @@
+@if(room(); as room){
+    <div class="room-header">
+        <h2>Room {{ room.code }}</h2>
+        <div class="row-display">
+            <p class="description">Host</p>
+            <mat-icon class="icon">person_outline</mat-icon>
+            <p class="description"><span class="purple">
+                @if(room.role === 'HOST'){
+                    You
+                } @else {
+                    {{ room.hostName }}
+                }
+            </span></p>
+            <div class="vertical-divider"></div>
+            <p class="description">Participants</p>
+            <mat-icon class="icon">people_outline</mat-icon>
+            <p class="description"><span>{{ room.numberOfParticipants }}</span> connected</p>
+        </div>
+    </div>
+
+    <div class="little-sep"></div>
+    <hr>
+    <div class="little-sep"></div>
+
+    <div class="row-display room-layout">
+        @if(room.role === 'HOST'){
+            <div class="column-display room-sidebar">
+                <div class="container">
+                    <qrcode
+                        [qrdata]="'http://localhost:4200/rooms/' + room.code"
+                        [width]="170"
+                        [colorDark]="'#48217A'"
+                        [errorCorrectionLevel]="'M'">
+                    </qrcode>
+                    <p class="description center">Scan to join</p>
+                    <hr>
+                    <div class="left">
+                        <p class="description">Room Code</p>
+                        <div class="room-code">
+                            <span>{{ room.code }}</span>
+
+                            <button class="copy-btn" (click)="copyCode(room.code)">
+                                <mat-icon>content_copy</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container default-playlist">
+                    <div class="row-display playlist-header">
+                        <mat-icon>queue_music</mat-icon>
+                        <h3>Default Playlist</h3>
+                    </div>
+
+                    <div class="row-display">
+                        <img class="playlist-image" [src]="room.defaultPlaylist.image.url || '/image_not_found.png'">
+                        
+                        <div class="playlist-info">
+                            <h4>{{ room.defaultPlaylist.name }}</h4>
+                            <p class="description">
+                                {{ room.defaultPlaylist.size }} songs
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        <app-player-component
+            [showControls]="room.role === 'HOST'" />
+
+        <div class="container">
+            <div class="row-display queue-header">
+                <h4>Queue</h4>
+                <div clas="gap"></div>
+                <div class="tab">
+                    <p id="tab-name">songs</p>
+                </div>
+            </div>
+            <div class="little-sep"></div>
+            <hr>
+        </div>
+    </div>
+
+    <div class="little-sep"></div>
+
+    <app-search-component
+        (trackSelected)="addTrackToQueue($event)" />
+}
