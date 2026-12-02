@@ -95,7 +95,9 @@ public class SecurityConfig {
                     "/api/v1/search/**",
                     "/api/v1/artists/**",
                     "/api/v1/albums/**",
-                    "/api/v1/playlists/global"
+                    "/api/v1/playlists/global",
+                    "/api/v1/rooms/join",
+                    "/api/v1/rooms/active"
                 ).permitAll()
                 .anyRequest().authenticated();
             })

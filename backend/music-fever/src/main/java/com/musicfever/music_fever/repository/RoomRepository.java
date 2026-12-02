@@ -1,0 +1,17 @@
+package com.musicfever.music_fever.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.musicfever.music_fever.enums.RoomState;
+import com.musicfever.music_fever.model.Room;
+
+public interface RoomRepository extends JpaRepository<Room, Long> {
+    boolean existsByCodeIgnoringCase(String code);
+    Optional<Room> findByCodeIgnoringCaseAndState(String code, RoomState state);
+    boolean existsByIdAndParticipants_UsernameIgnoreCase(Long id, String username);
+    boolean existsByParticipants_GuestTokenAndClosedAtIsNull(String guestToken);
+    Optional<Room> findByParticipants_GuestTokenAndClosedAtIsNull(String guestToken);
+    Optional<Room> findByParticipants_GuestTokenAndState(String guestToken, RoomState state);
+}

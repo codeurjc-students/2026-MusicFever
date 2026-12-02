@@ -6,7 +6,7 @@ import { Register } from './auth/register/register';
 
 import { Home } from './pages/home/home';
 import { Player } from './pages/player/player';
-import { Rooms } from './pages/rooms/rooms';
+import { Rooms } from './pages/rooms/room-lobby/rooms';
 import { Stats } from './pages/stats/stats';
 import { Search } from './pages/search/search';
 import { Faq } from './pages/faq/faq';
@@ -17,6 +17,8 @@ import { ArtistPage } from './pages/search/artist/artist';
 import { AlbumPage } from './pages/search/album/album';
 import { Profile } from './pages/profile/profile';
 import { PlaylistEditor } from './pages/playlist/playlist';
+import { roomGuard } from './guards/room-guard';
+import { Overview } from './pages/rooms/room-overview/overview/overview';
 
 export const routes: Routes = [
   {
@@ -33,7 +35,8 @@ export const routes: Routes = [
       { path: 'player', component: Player },
       { path: 'create-playlist', component: PlaylistEditor },
       { path: 'modify/:id', component: PlaylistEditor },
-      { path: 'rooms', component: Rooms },
+      { path: 'rooms', component: Rooms, canActivate: [roomGuard] },
+      { path: 'rooms/:code', component: Overview },
       { path: 'stats', component: Stats },
       { path: 'faq', component: Faq },
       { path: 'privacy', component: Privacy },

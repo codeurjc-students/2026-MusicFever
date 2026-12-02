@@ -95,4 +95,12 @@ public class UserService {
         user = this.repository.save(user);
         return this.mapper.toDTO(user);
     }
+
+    public UserEntity getActiveUserByUsername(String username) {
+        Optional<UserEntity> op = this.findByUsername(username);
+        if (op.isEmpty()){
+            throw new UserNotFoundException();
+        }
+        return op.get();
+    }
 }

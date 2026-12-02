@@ -38,6 +38,9 @@ public class UserEntity {
     @OneToOne
     private TrackQueue userQueue;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Room activeRoom;
+
     public UserEntity() {
         /* Constructor used by the JPA interface. */
         this.roles = List.of("USER");
