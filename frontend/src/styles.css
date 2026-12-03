@@ -3,10 +3,6 @@
 }
 
 .sep {
-    margin: 2%;
-}
-
-.little-sep {
     margin: 0.5%;
 }
 
@@ -39,8 +35,6 @@
     align-items: center;
     gap: 8px;
 }
-
-
 
 .tab-layout {
     /* Layout */
@@ -143,6 +137,11 @@
     font-style: normal;
     font-weight: 300;
     line-height: 130%;
+}
+
+.description.justify {
+    padding-left: 1%;
+    text-align: left;
 }
 
 /* TBD Display */

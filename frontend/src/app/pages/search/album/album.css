@@ -2,7 +2,6 @@
     /* Layout */
     display: flex;
     width: 100%;
-    height: 80%;
     box-sizing: border-box;
     padding: 1%;
     flex-direction: column;
@@ -14,6 +13,15 @@
     border: 1px solid #DDD6FE;
     background: #FFF;
     box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
+}
+
+.album-container {
+    height: fit-content;
+}
+
+.results-container {
+    max-height: 500px;
+    min-height: 0;
 }
 
 .scroll-content {

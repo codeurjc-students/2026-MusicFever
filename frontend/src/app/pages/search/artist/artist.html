@@ -3,7 +3,7 @@
         <mat-spinner diameter="40"></mat-spinner>
     </div>
 } @else if (artist()) {
-    <div class="container">
+    <div class="container artist-container">
         <div class="row-display">
             <img [src]="artist()?.bigImage.url" alt="Artist image">
             <div class="column-display">
@@ -30,7 +30,7 @@
             (selectedTabChange)="onTabChange($event.index)"
         >
             <mat-tab label="albums">
-                <div class="container">
+                <div class="container results-container">
                     <div class="scroll-content">
                         @for (album of albums(); track album.id) {
                             <app-album-card [album]="album" />
@@ -47,7 +47,7 @@
                 </div>
             </mat-tab>
             <mat-tab label="popular tracks">
-                <div class="container">
+                <div class="container results-container">
                     <div class="scroll-content">
                         @for (track of popularTracks(); track track.number) {
                             <app-track-card [track]="track" />
