@@ -31,7 +31,6 @@ public class Artist {
     private String spotifyHref;
     private String name;
 
-    private String lastFMId;
     private long listeners;
 
     @Embedded

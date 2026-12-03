@@ -23,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.musicfever.music_fever.config.PostgresTestBase;
 import com.musicfever.music_fever.dto.api.iTunes.iTunesAlbumDTO;
-import com.musicfever.music_fever.dto.api.lastFM.LastFMArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.ItemsPage;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyAlbumDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
@@ -96,14 +95,9 @@ public class MusicIntegrationTest extends PostgresTestBase {
     }
 
     @Test
-    void shouldPersistArtistWithSpotifyAndLastFMData_whenArtistIsMissing() {
+    void shouldPersistArtistWithSpotifyData_whenArtistIsMissing() {
         // Given
-        LastFMArtistDTO lastFMArtist = new LastFMArtistDTO();
-        lastFMArtist.setMbid("lastfm-artist-1");
-        lastFMArtist.setListeners(1200L);
-
         when(apiService.getSpotifyArtist(ARTIST_ID)).thenReturn(spotifyArtistTest);
-        when(apiService.getLastFMArtist(spotifyArtistTest.getName())).thenReturn(lastFMArtist);
 
         // When
         List<Artist> result = this.service.loadArtists(List.of(spotifyArtistTest));
@@ -115,7 +109,6 @@ public class MusicIntegrationTest extends PostgresTestBase {
         assertEquals(1, result.size());
         assertEquals(stored.getId(), result.get(0).getId());
         assertEquals("Test Artist", stored.getName());
-        assertEquals("lastfm-artist-1", stored.getLastFMId());
         assertEquals(1200L, stored.getListeners());
     }
 

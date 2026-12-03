@@ -15,7 +15,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.musicfever.music_fever.dto.api.iTunes.iTunesAlbumDTO;
-import com.musicfever.music_fever.dto.api.lastFM.LastFMArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.ItemsPage;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyAlbumDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
@@ -47,7 +46,6 @@ public class MusicServiceTest {
     SpotifyArtistDTO spotifyArtistTest;
     SpotifyAlbumDTO spotifyAlbumTest;
     SpotifyTrackDTO spotifyTrackTest;
-    LastFMArtistDTO lastFMArtistTest;
     iTunesAlbumDTO iTunesAlbumTest;
 
     @BeforeEach
@@ -95,10 +93,6 @@ public class MusicServiceTest {
         spotifyTrackTest.setNumber(2);
         spotifyTrackTest.setAlbum(spotifyAlbumTest);
 
-        lastFMArtistTest = new LastFMArtistDTO();
-        lastFMArtistTest.setMbid("LastFM Artist 1");
-        lastFMArtistTest.setListeners(1200L);
-
         iTunesAlbumTest = new iTunesAlbumDTO();
         iTunesAlbumTest.setCollectionId("iTunes Album 1");
         iTunesAlbumTest.setPrimaryGenreName(albumTest.getGenre());
@@ -119,7 +113,6 @@ public class MusicServiceTest {
         when(artistRepository.findBySpotifyId(missingArtist.getId()))
             .thenReturn(Optional.empty());
         when(apiService.getSpotifyArtist(missingArtist.getId())).thenReturn(missingArtist);
-        when(apiService.getLastFMArtist(missingArtist.getName())).thenReturn(lastFMArtistTest);
         when(artistRepository.save(any(Artist.class)))
             .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -138,7 +131,6 @@ public class MusicServiceTest {
     void loadArtist_givenABasicArtist() {
         // When
         when(apiService.getSpotifyArtist(spotifyArtistTest.getId())).thenReturn(spotifyArtistTest);
-        when(apiService.getLastFMArtist(spotifyArtistTest.getName())).thenReturn(lastFMArtistTest);
         when(artistRepository.save(any(Artist.class)))
             .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -147,8 +139,6 @@ public class MusicServiceTest {
         // Then
         assertEquals(spotifyArtistTest.getId(), result.getSpotifyId());
         assertEquals(spotifyArtistTest.getName(), result.getName());
-        assertEquals(lastFMArtistTest.getMbid(), result.getLastFMId());
-        assertEquals(lastFMArtistTest.getListeners(), result.getListeners());
         verify(artistRepository).save(result);
     }
 
