@@ -82,9 +82,33 @@ public class RoomController {
 
         return this.service.getRoomForUser(username, guestToken, code);
     }
-    
+
+    @PostMapping("/leave-room")
+    public ResponseEntity<Void> leaveRoom(Authentication auth, 
+        @CookieValue(name = "guestToken", required = false) String guestToken, @RequestBody ExitRoomDTO dto) {
+        String username = null;
+
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
+        this.service.leaveRoom(username, guestToken, dto.code());
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/close-room")
+    public ResponseEntity<Void> closeRoom(Authentication auth, 
+        @CookieValue(name = "guestToken", required = false) String guestToken, @RequestBody ExitRoomDTO dto) {
+        String username = null;
+
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
+        this.service.closeRoom(username, guestToken, dto.code());
+        return ResponseEntity.ok().build();
+    }
     
     // DTOs
     public record JoinRoomDTO(String code, String username) {}
     public record CreateRoomDTO(@NotNull Long playlistId) {}
+    public record ExitRoomDTO(@NotNull String code){}
 }

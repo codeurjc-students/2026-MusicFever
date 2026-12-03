@@ -1,6 +1,7 @@
 package com.musicfever.music_fever.service;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -69,7 +70,23 @@ public class RoomService {
 
     private void addUserToRoom(Room room, RoomUser newUser) {
         newUser.setRoom(room);
+        newUser.setConnected(true);
         room.getParticipants().add(newUser);
+    }
+
+    private RoomUser getRoomUser(String username, String guestToken, Room room){
+        for (RoomUser participant : room.getParticipants()) {
+            if (username != null){
+                if (username.equals(participant.getUsername())) {
+                    return participant;
+                }
+            } else if (guestToken != null){
+                if (guestToken.equals(participant.getGuestToken())) {
+                    return participant;
+                }
+            } 
+        }
+        throw new UserNotInRoomException();
     }
 
     @Transactional 
@@ -80,33 +97,57 @@ public class RoomService {
         }
         Room room = this.findActiveRoomByCode(code);
 
-        RoomUser newUser = new RoomUser(user);
-        addUserToRoom(room, newUser);
+        RoomUser newUser;
+        try{
+            newUser = this.getRoomUser(username, null, room);
+            newUser.setConnected(true);
+            newUser.setLeftAt(null);
+        } catch(UserNotInRoomException e){
+            newUser = new RoomUser(user);
+            addUserToRoom(room, newUser);
+        }
+        
         user.setActiveRoom(room);
     }
 
-    @Transactional 
+    @Transactional
     public String joinRoomAsGuest(String code, String username, String guestToken) {
         if (guestToken != null &&
-                this.repository.existsByParticipants_GuestTokenAndClosedAtIsNull(guestToken)) {
+            this.repository.existsByParticipants_GuestTokenAndParticipants_ConnectedIsTrueAndClosedAtIsNull(guestToken)) {
             throw new UserAlreadyInRoomException();
         }
 
         Room room = this.findActiveRoomByCode(code);
-        if (username != null && !username.isBlank() &&
-            this.repository.existsByIdAndParticipants_UsernameIgnoreCase(room.getId(), username)) {
-                throw new UserAlreadyExistsException("This username already exists in the room");
+
+        RoomUser newUser;
+        boolean isNewUser = false;
+
+        try {
+            newUser = this.getRoomUser(null, guestToken, room);
+        } catch (UserNotInRoomException e) {
+            newUser = new RoomUser();
+            isNewUser = true;
+
+            if (username != null && !username.isBlank()) {
+                newUser.setUsername("_" + username);
+            }
         }
 
-        RoomUser newUser = new RoomUser();
-        if (username != null && !username.isBlank()){
-            newUser.setUsername(username);
+        // Check if the final username is available
+        if (this.repository.existsByIdAndParticipants_UsernameIgnoreCaseAndParticipants_ConnectedIsTrue(
+                room.getId(), newUser.getUsername())) {
+            throw new UserAlreadyExistsException("This username already exists in the room");
+        }
+
+        if (isNewUser) {
+            addUserToRoom(room, newUser);
+        } else {
+            newUser.setConnected(true);
+            newUser.setLeftAt(null);
         }
 
         String token = UUID.randomUUID().toString();
         newUser.setGuestToken(token);
-        
-        addUserToRoom(room, newUser);
 
         return token;
     }
@@ -142,43 +183,80 @@ public class RoomService {
 
         if (guestToken != null) {
             return this.repository
-                    .findByParticipants_GuestTokenAndState(guestToken, RoomState.ACTIVE)
-                    .map(Room::getCode);
+                .findByParticipants_GuestTokenAndParticipants_ConnectedIsTrueAndState(
+                    guestToken, RoomState.ACTIVE
+                )
+    .map(Room::getCode);
         }
 
         return Optional.empty();
     }
 
+    @Transactional
     public RoomDTO getRoomForUser(String name, String guestToken, String code) {
-        boolean isParticipant;
+        Room room = this.findActiveRoomByCode(code);
+        RoomUser participant = this.getRoomUser(name, guestToken, room);
+
+        if (!participant.isConnected()) {
+            throw new UserNotInRoomException();
+        }
+
         RoomUserRole role = RoomUserRole.PARTICIPANT;
 
-        System.out.println("Username: " + name);
-        System.out.println("Guest token received: " + (guestToken != null));
-
-        if (name != null) {
-            // Auth User -> check if username is on the participants list
-            isParticipant = this.repository.existsByCodeAndParticipants_Username(code, name);
-
-        } else if (guestToken != null) {
-            // Guest User -> check if guestToken is on the participants list
-            isParticipant = this.repository.existsByCodeAndParticipants_GuestToken(code, guestToken);
-
-        } else {
-            throw new UserNotInRoomException();
-        }
-
-        if (!isParticipant) {
-            throw new UserNotInRoomException();
-        }
-
-        Room room = this.findActiveRoomByCode(code);
-        if (room.getHost().getUsername().equals(name)){
+        if (room.getHost().getUsername().equals(name)) {
             role = RoomUserRole.HOST;
         }
 
-        return this.mapper.toDTO(room, role, room.getHost().getUsername(), room.getParticipants().size() - 1);
+        int connectedParticipants = 0;
+
+        for (RoomUser user : room.getParticipants()) {
+            if (user.isConnected()) {
+                connectedParticipants++;
+            }
+        }
+
+        return this.mapper.toDTO(room, role, room.getHost().getUsername(), connectedParticipants - 1);
     }
 
-    
+    private void exitRoom(RoomUser user){
+        if (user.isConnected()){
+            user.setConnected(false);
+            user.setLeftAt(LocalDateTime.now());
+            if (user.getUser() != null){
+                user.getUser().setActiveRoom(null);
+            }
+        }
+    }
+
+    @Transactional 
+    public void leaveRoom(String username, String guestToken, String code) {
+        Room room = this.findActiveRoomByCode(code);
+        RoomUser user = this.getRoomUser(username, guestToken, room);
+
+        if (user.isConnected()){
+            if (room.getHost().getUsername().equals(user.getUsername())) {
+                throw new IllegalStateException("The host must close the room");
+            }
+
+            this.exitRoom(user);
+        } else {
+            throw new UserNotInRoomException();
+        }
+    }
+
+    @Transactional 
+    public void closeRoom(String username, String guestToken, String code) {
+        Room room = this.findActiveRoomByCode(code);
+        RoomUser user = this.getRoomUser(username, guestToken, room);
+
+        if (room.getHost().getUsername().equals(user.getUsername())){
+            for(RoomUser participant: room.getParticipants()){
+                this.exitRoom(participant);
+            }
+            room.setClosedAt(LocalDateTime.now());
+            room.setState(RoomState.CLOSED);
+        } else {
+            throw new IllegalStateException("The participants must leave the room");
+        }
+    }
 }

@@ -30,6 +30,11 @@
                                 @if (username.hasError('userAlreadyExists')) {
                                     <mat-error>This username already exists in the room</mat-error>
                                 }
+
+                                @if (username.hasError('pattern')) {
+                                    <mat-error>Username cannot start with an underscore</mat-error>
+                                }
+
                             </mat-form-field>
                             <p class="addition">Everyone will see your name (it is optional)
                                 or <a class="login-link" (click)="login()">Log in</a>
@@ -38,7 +43,7 @@
                     }
                     <button mat-button class="purple-btn"
                         (click)="joinRoom()"
-                        [disabled]="roomCode.value.trim().length !== 6">
+                        [disabled]="roomCode.value.trim().length !== 6 || username.invalid">
                         <mat-icon>login</mat-icon>
                         Join Room
                     </button>

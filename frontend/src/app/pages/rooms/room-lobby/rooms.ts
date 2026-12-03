@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule, Validators  } from '@angular/forms';
 
 import { AuthService } from '../../../services/auth.services';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -29,7 +29,10 @@ export class Rooms {
   selectedOption = signal<'JOIN' | 'CREATE' | null>(null);
 
   roomCode = new FormControl('', { nonNullable: true });
-  username = new FormControl('', { nonNullable: true });
+  username = new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.pattern(/^[^_].*$/)]
+  });
 
   ngOnInit(): void {
     const code = this.route.snapshot.queryParamMap.get('code');

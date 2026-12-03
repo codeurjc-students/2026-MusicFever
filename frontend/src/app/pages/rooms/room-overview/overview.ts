@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { SafeUrl } from '@angular/platform-browser';
 
 import { RoomService } from '../../../services/room.services';
 import { Room } from '../../../model/room.model';
@@ -20,8 +21,10 @@ export class Overview {
   private readonly route = inject(ActivatedRoute);
   private readonly roomService = inject(RoomService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
 
   room = signal<Room | undefined>(undefined);
+  qrDownloadUrl = signal<SafeUrl>('');
 
   ngOnInit(): void {
     const code = this.route.snapshot.paramMap.get('code');
@@ -46,5 +49,25 @@ export class Overview {
 
   addTrackToQueue(track: Track): void {
     console.log(track);
+  }
+
+  leaveRoom(): void {
+    const room = this.room();
+    if (!room) return;
+
+    this.roomService.leaveRoom(room.code).subscribe({
+        next: () => this.router.navigate(['/rooms']),
+        error: (error) => console.error(error)
+    });
+  }
+
+  closeRoom(): void {
+      const room = this.room();
+      if (!room) return;
+
+      this.roomService.closeRoom(room.code).subscribe({
+          next: () => this.router.navigate(['/rooms']),
+          error: (error) => console.error(error)
+      });
   }
 }

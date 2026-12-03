@@ -20,22 +20,28 @@ export class MainLayout {
   hideFooter = signal(false);
 
   ngOnInit(): void {
+    this.updateLayout();
+
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
+        filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
-      let currentRoute = this.route;
-
-      while (currentRoute.firstChild) {
-        currentRoute = currentRoute.firstChild;
-      }
-
-      this.hideTopHeader.set(
-        currentRoute.snapshot.data['hideTopHeader'] === true
-      );
-
-      this.hideFooter.set(
-        currentRoute.snapshot.data['hideFooter'] === true
-      );
+        this.updateLayout();
     });
+}
+
+private updateLayout(): void {
+    let currentRoute = this.route;
+
+    while (currentRoute.firstChild) {
+        currentRoute = currentRoute.firstChild;
+    }
+
+    this.hideTopHeader.set(
+        currentRoute.snapshot.data['hideTopHeader'] === true
+    );
+
+    this.hideFooter.set(
+        currentRoute.snapshot.data['hideFooter'] === true
+    );
   }
 }

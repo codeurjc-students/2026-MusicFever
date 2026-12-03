@@ -40,9 +40,9 @@ export class AuthService {
   }
 
   getCurrentUser() {
-    return this.http.get<ActiveUser>(
-      `${this.apiUrl}/me`,
-      { withCredentials: true }
+    return this.http.get<ActiveUser | null>(
+        `${this.apiUrl}/me`,
+        { withCredentials: true }
     );
   }
 

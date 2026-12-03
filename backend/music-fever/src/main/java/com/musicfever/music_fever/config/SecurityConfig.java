@@ -97,9 +97,11 @@ public class SecurityConfig {
                     "/api/v1/artists/**",
                     "/api/v1/albums/**",
                     "/api/v1/playlists/global",
-                    "/api/v1/rooms/join"
+                    "/api/v1/rooms/join",
+                    "/api/v1/rooms/leave-room"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/rooms/active/code", "/api/v1/rooms/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").permitAll()
                 .anyRequest().authenticated();
             })
 

@@ -30,6 +30,8 @@ public class RoomUser {
     private LocalDateTime joinedAt;
     private LocalDateTime leftAt;
 
+    private boolean connected;
+
     @Column(unique = true)
     private String guestToken;
 
@@ -38,11 +40,13 @@ public class RoomUser {
         this.username = user.getUsername();
         this.type = RoomUserType.REGISTERED;
         this.joinedAt = LocalDateTime.now();
+        this.connected = true;
     }
 
     public RoomUser(){
         this.joinedAt = LocalDateTime.now();
         this.username = ".anon" + this.joinedAt.toString();
         this.type = RoomUserType.INVITED;
+        this.connected = true;
     }
 }

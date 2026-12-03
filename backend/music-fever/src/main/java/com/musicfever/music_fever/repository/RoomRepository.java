@@ -10,10 +10,11 @@ import com.musicfever.music_fever.model.Room;
 public interface RoomRepository extends JpaRepository<Room, Long> {
     boolean existsByCodeIgnoringCase(String code);
     Optional<Room> findByCodeIgnoringCaseAndState(String code, RoomState state);
-    boolean existsByIdAndParticipants_UsernameIgnoreCase(Long id, String username);
-    boolean existsByParticipants_GuestTokenAndClosedAtIsNull(String guestToken);
+    boolean existsByIdAndParticipants_UsernameIgnoreCaseAndParticipants_ConnectedIsTrue(Long id, String username);
+    boolean existsByParticipants_GuestTokenAndParticipants_ConnectedIsTrueAndClosedAtIsNull(String guestToken);
     Optional<Room> findByParticipants_GuestTokenAndClosedAtIsNull(String guestToken);
     Optional<Room> findByParticipants_GuestTokenAndState(String guestToken, RoomState state);
     boolean existsByCodeAndParticipants_Username(String code, String username);
     boolean existsByCodeAndParticipants_GuestToken(String code, String guestToken);
+    Optional<Room> findByParticipants_GuestTokenAndParticipants_ConnectedIsTrueAndState(String guestToken, RoomState state);
 }

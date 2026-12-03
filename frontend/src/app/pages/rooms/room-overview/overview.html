@@ -1,6 +1,22 @@
 @if(room(); as room){
     <div class="room-header">
-        <h2>Room {{ room.code }}</h2>
+        <div class="header">
+            <h2>Room {{ room.code }}</h2>
+
+            @if(room.role === 'HOST'){
+                <button matFab extended class="red-btn" (click)="closeRoom()">
+                    <mat-icon>cancel</mat-icon>
+                    Close Room
+                </button>
+            }@else {
+                <button mat-button class="red-btn"
+                    (click)="leaveRoom()">
+                    <mat-icon>logout</mat-icon>
+                    Leave Room
+                </button>
+            }
+        </div>
+        
         <div class="row-display">
             <p class="description">Host</p>
             <mat-icon class="icon">person_outline</mat-icon>
@@ -30,9 +46,18 @@
                         [qrdata]="'http://localhost:4200/rooms/' + room.code"
                         [width]="170"
                         [colorDark]="'#48217A'"
-                        [errorCorrectionLevel]="'M'">
+                        [errorCorrectionLevel]="'M'"
+                        (qrCodeURL)="qrDownloadUrl.set($event)">
                     </qrcode>
-                    <p class="description center">Scan to join</p>
+                    <div class="qr-actions">
+                        <p class="description center">Scan to join</p>
+
+                        <a mat-icon-button
+                            [href]="qrDownloadUrl()"
+                            [download]="'room-' + room.code + '.png'">
+                            <mat-icon>download</mat-icon>
+                        </a>
+                    </div>
                     <hr>
                     <div class="left">
                         <p class="description">Room Code</p>
@@ -67,6 +92,7 @@
         }
         
         <app-player-component
+            [mode]="2"
             [showControls]="room.role === 'HOST'" />
 
         <div class="container">

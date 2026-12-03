@@ -40,4 +40,20 @@ export class RoomService {
             withCredentials: true
         });
     }
+
+    leaveRoom(code: string): Observable<void> {
+        return this.http.post<void>(
+            `${this.apiUrl}/leave-room`,
+            { code },
+            { withCredentials: true }
+        );
+    }
+
+    closeRoom(code: string): Observable<void> {
+        return this.http.post<void>(
+            `${this.apiUrl}/close-room`,
+            { code },
+            { withCredentials: true }
+        );
+    }
 }
