@@ -253,3 +253,51 @@ button.red-btn:focus-visible,
 button.red-btn:active {
     box-shadow: none;
 }
+
+.search-layout {
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.search-layout app-search-component {
+    flex: 1;
+    min-width: 0;
+}
+
+.add-mode-container {
+    padding: 8px 12px;
+    flex-shrink: 0;
+    width: fit-content;
+}
+
+.add-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.add-mode mat-radio-button {
+    transform: scale(0.85);
+    transform-origin: left center;
+    margin: -4px 0;
+}
+.empty-queue {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.empty-queue mat-icon {
+    color: #7c3aed;
+    background-color: #F3E8FF;
+    padding: 1%;
+    border-radius: 50%;
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+}

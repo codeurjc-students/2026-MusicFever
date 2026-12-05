@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SafeUrl } from '@angular/platform-browser';
+import { MatRadioModule } from '@angular/material/radio';
 
 import { RoomService } from '../../../services/room.services';
 import { Room } from '../../../model/room.model';
@@ -10,9 +11,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { PlayerComponent } from '../../../components/player-component/player-component';
 import { SearchComponent } from '../../../components/search-component/search-component';
 import { Track } from '../../../model/track.model';
+import { TrackCard } from '../../../components/cards/track-card/track-card';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-  imports: [MatIconModule, QRCodeComponent, PlayerComponent, SearchComponent],
+  imports: [MatIconModule, QRCodeComponent, PlayerComponent, SearchComponent, TrackCard, MatButtonModule, MatRadioModule],
   selector: 'app-overview',
   styleUrl: './overview.css',
   templateUrl: './overview.html',
@@ -22,16 +25,23 @@ export class Overview {
   private readonly roomService = inject(RoomService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
+  private readonly player = viewChild(PlayerComponent);
 
   room = signal<Room | undefined>(undefined);
   qrDownloadUrl = signal<SafeUrl>('');
+
+  queue = signal<Track[]>([]);
+  addMode = signal<'HOST' | 'PARTICIPANT'>('HOST');
 
   ngOnInit(): void {
     const code = this.route.snapshot.paramMap.get('code');
 
     if (code !== null) {
       this.roomService.getRoom(code).subscribe({
-        next: (response) => this.room.set(response),
+        next: (response) => {
+          this.room.set(response);
+          this.loadQueue();
+        },
         error: (error) => console.error(error)
       });
     }
@@ -47,9 +57,32 @@ export class Overview {
     });
   }
 
-  addTrackToQueue(track: Track): void {
-    console.log(track);
+  loadQueue(): void {
+    const room = this.room();
+    if (!room) return;
+
+    this.roomService.getRoomQueue(room.id).subscribe({
+      next: (response) => this.queue.set(response),
+      error: (error) => console.error(error)
+    });
   }
+
+  addTrackToQueue(track: Track): void {
+    const room = this.room();
+    if (!room) return;
+
+    const request = room.role === 'HOST' && this.addMode() === 'HOST'
+        ? this.roomService.addTrackAsHost(room.id, track)
+        : this.roomService.addTrackAsParticipant(room.id, track);
+
+    request.subscribe({
+        next: () => {
+            this.loadQueue();
+            this.player()?.refreshRoomControls();
+        },
+        error: (error) => console.error(error)
+    });
+ }
 
   leaveRoom(): void {
     const room = this.room();
@@ -69,5 +102,11 @@ export class Overview {
           next: () => this.router.navigate(['/rooms']),
           error: (error) => console.error(error)
       });
+  }
+
+  refreshRoom(): void {
+    this.loadQueue();
+    this.player()?.loadRoomCurrentTrack();
+    this.player()?.refreshRoomControls();
   }
 }

@@ -93,23 +93,64 @@
         
         <app-player-component
             [mode]="2"
-            [showControls]="room.role === 'HOST'" />
+            [roomId]="room.id"
+            [showControls]="room.role === 'HOST'"
+            (queueChanged)="loadQueue()" />
 
-        <div class="container">
+        <div class="container" [style.max-height.px]="room.role === 'PARTICIPANT' ? 371 : 437">
             <div class="row-display queue-header">
                 <h4>Queue</h4>
-                <div clas="gap"></div>
+                <div class="gap"></div>
+                <button mat-icon-button (click)="refreshRoom()">
+                    <mat-icon>refresh</mat-icon>
+                </button>
                 <div class="tab">
-                    <p id="tab-name">songs</p>
+                    <p id="tab-name">{{ queue().length }} songs</p>
                 </div>
             </div>
+
             <div class="sep"></div>
             <hr>
+            <div class="sep"></div>
+
+            <div class="scroll-content">
+                @for (track of queue(); track $index) {
+                    <app-track-card [track]="track" [mode]="3"/>
+                } @empty {
+                    <div class="empty-queue">
+                        <mat-icon>playlist_add</mat-icon>
+                        <p class="title">Empty queue!</p>
+                        <p class="description center">Music has been not added yet</p>
+                        <p class="description center">Default playlist playing until someone in the room adds music</p>
+                    </div>
+                }
+            </div>
         </div>
     </div>
 
     <div class="sep"></div>
 
-    <app-search-component
-        (trackSelected)="addTrackToQueue($event)" />
+    <div class="row-display search-layout">
+        <app-search-component
+            (trackSelected)="addTrackToQueue($event)" />
+
+        @if (room.role === 'HOST') {
+            <div class="container add-mode-container">
+                <mat-radio-group
+                    [value]="addMode()"
+                    (change)="addMode.set($event.value)"
+                    class="add-mode">
+
+                    <mat-radio-button value="HOST">
+                        As host
+                    </mat-radio-button>
+
+                    <mat-radio-button value="PARTICIPANT">
+                        As participant
+                    </mat-radio-button>
+
+                </mat-radio-group>
+            </div>
+        }
+    </div>
 }

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Playlist } from '../model/playlist.model';
 import { Room } from '../model/room.model';
 import { Observable } from 'rxjs';
+import { Track, TrackPlayer } from '../model/track.model';
 
 @Injectable({
     providedIn: 'root'
@@ -53,6 +54,64 @@ export class RoomService {
         return this.http.post<void>(
             `${this.apiUrl}/close-room`,
             { code },
+            { withCredentials: true }
+        );
+    }
+
+    getRoomQueue(id: number): Observable<Track[]> {
+        return this.http.get<Track[]>(
+            `${this.apiUrl}/${id}/queue`,
+            { withCredentials: true }
+        );
+    }
+
+    addTrackAsParticipant(id: number, track: Track): Observable<void> {
+        return this.http.post<void>(
+            `${this.apiUrl}/${id}/add-as-participant`,
+            track,
+            { withCredentials: true }
+        );
+    }
+
+    addTrackAsHost(id: number, track: Track): Observable<void> {
+        return this.http.post<void>(
+            `${this.apiUrl}/${id}/add-as-host`,
+            track,
+            { withCredentials: true }
+        );
+    }
+
+    getNextRoomTrack(id: number): Observable<TrackPlayer> {
+        return this.http.get<TrackPlayer>(
+            `${this.apiUrl}/${id}/next`,
+            { withCredentials: true }
+        );
+    }
+
+    getPreviousRoomTrack(id: number): Observable<TrackPlayer> {
+        return this.http.get<TrackPlayer>(
+            `${this.apiUrl}/${id}/previous`,
+            { withCredentials: true }
+        );
+    }
+
+    queueHasNext(id: number): Observable<boolean> {
+        return this.http.get<boolean>(
+            `${this.apiUrl}/${id}/has-next`,
+            { withCredentials: true }
+        );
+    }
+
+    queueHasPrevious(id: number): Observable<boolean> {
+        return this.http.get<boolean>(
+            `${this.apiUrl}/${id}/has-previous`,
+            { withCredentials: true }
+        );
+    }
+
+    getRoomPlayingTrack(id: number): Observable<TrackPlayer | null> {
+        return this.http.get<TrackPlayer | null>(
+            `${this.apiUrl}/${id}/playing`,
             { withCredentials: true }
         );
     }

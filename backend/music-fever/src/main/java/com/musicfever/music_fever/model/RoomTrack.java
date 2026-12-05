@@ -16,13 +16,13 @@ public class RoomTrack {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     private RoomUser user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Track track;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     private Room room;
 
     @Enumerated(EnumType.STRING)
@@ -36,6 +36,13 @@ public class RoomTrack {
         this.room = user.getRoom();
         this.track = track;
         this.user = user;
+        this.state = RoomTrackState.NOT_PLAYED;
+    }
+
+    public RoomTrack(Track track){
+        this.room = null;
+        this.track = track;
+        this.user = null;
         this.state = RoomTrackState.NOT_PLAYED;
     }
 }

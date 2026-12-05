@@ -2,12 +2,17 @@ package com.musicfever.music_fever.service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
+import com.musicfever.music_fever.dto.track.TrackDTO;
+import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.enums.RoomState;
 import com.musicfever.music_fever.enums.RoomUserRole;
 import com.musicfever.music_fever.exception.RoomNotFoundException;
@@ -17,6 +22,7 @@ import com.musicfever.music_fever.exception.UserNotInRoomException;
 import com.musicfever.music_fever.mapper.model.RoomMapper;
 import com.musicfever.music_fever.model.Playlist;
 import com.musicfever.music_fever.model.Room;
+import com.musicfever.music_fever.model.RoomTrack;
 import com.musicfever.music_fever.model.RoomUser;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.RoomRepository;
@@ -29,16 +35,19 @@ public class RoomService {
     private final RoomMapper mapper;
     private final UserService userService;
     private final PlaylistService playlistService;
+    private final TrackService trackService;
 
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final int CODE_LENGTH = 6;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public RoomService(RoomRepository roomRepository, RoomMapper mapper, UserService userService, PlaylistService playlistService){
+    public RoomService(RoomRepository roomRepository, RoomMapper mapper, UserService userService, 
+        PlaylistService playlistService, TrackService trackService){
         this.repository = roomRepository;
         this.mapper = mapper;
         this.userService = userService;
         this.playlistService = playlistService;
+        this.trackService = trackService;
     }
 
     private String generateRoomCode() {
@@ -87,6 +96,20 @@ public class RoomService {
             } 
         }
         throw new UserNotInRoomException();
+    }
+
+    private Room getRoomFromId(long id){
+        Optional<Room> op = this.repository.findById(id);
+        if(op.isEmpty()){
+            throw new RoomNotFoundException();
+        }
+        return op.get();
+    }
+
+    private void checkIfUserIsHost(Room room, RoomUser user){
+        if (!user.getUsername().equals(room.getHost().getUsername())){
+            throw new AccessDeniedException("Only the room host can perform this action");
+        }
     }
 
     @Transactional 
@@ -258,5 +281,79 @@ public class RoomService {
         } else {
             throw new IllegalStateException("The participants must leave the room");
         }
+    }
+
+    @Transactional 
+    public List<TrackDTO> getRoomQueue(String username, String guestToken, Long id) {
+        Room room = this.getRoomFromId(id);
+        this.getRoomUser(username, guestToken, room); // if works, user exists
+        List<Long> trackIds = new ArrayList<>();
+        for (RoomTrack track: room.getQueue().getQueue()){
+            trackIds.addLast(track.getTrack().getId());
+        }
+        return this.trackService.getTrackDTOsByIds(trackIds);
+    }
+
+    @Transactional 
+    public void addTrackAsParticipant(String username, String guestToken, Long id, TrackDTO dto) {
+        Room room = this.getRoomFromId(id);
+        RoomUser user = this.getRoomUser(username, guestToken, room);
+        
+        RoomTrack track = new RoomTrack(user, this.trackService.getTrackById(dto.id()));
+        room.getQueue().addAsParticipant(track, user);
+    }
+
+    @Transactional 
+    public void addTrackAsHost(String name, Long id, TrackDTO dto) {
+        Room room = this.getRoomFromId(id);
+        RoomUser user = this.getRoomUser(name, null, room);
+        checkIfUserIsHost(room, user);
+
+        RoomTrack track = new RoomTrack(user, this.trackService.getTrackById(dto.id()));
+        room.getQueue().addAsHost(track);
+    }
+
+    @Transactional 
+    public TrackDisplayDTO getNextTrackFromQueue(String username, Long id) {
+        Room room = this.getRoomFromId(id);
+        RoomUser user = this.getRoomUser(username, null, room);
+        checkIfUserIsHost(room, user);
+
+        return this.trackService.getTrackDTOById(room.getQueue().next().getTrack().getId());
+    }
+
+    @Transactional 
+    public TrackDisplayDTO getPreviousTrackFromQueue(String username, Long id) {
+        Room room = this.getRoomFromId(id);
+        RoomUser user = this.getRoomUser(username, null, room);
+        checkIfUserIsHost(room, user);
+
+        return this.trackService.getTrackDTOById(room.getQueue().previous().getTrack().getId());
+    }
+
+    @Transactional 
+    public boolean queueHasNext(String name, Long id) {
+        Room room = this.getRoomFromId(id);
+        RoomUser user = this.getRoomUser(name, null, room);
+        checkIfUserIsHost(room, user);
+
+        return room.getQueue().hasNext();
+    }
+
+    @Transactional 
+    public boolean queueHasPrevious(String name, Long id) {
+        Room room = this.getRoomFromId(id);
+        RoomUser user = this.getRoomUser(name, null, room);
+        checkIfUserIsHost(room, user);
+
+        return room.getQueue().hasPrevious();
+    }
+
+    @Transactional
+    public TrackDisplayDTO getCurrentPlaying(String username, String guestToken, Long id) {
+        Room room = this.getRoomFromId(id);
+        this.getRoomUser(username, guestToken, room);
+
+        return this.trackService.getTrackDTOById(room.getQueue().getCurrentTrack().getTrack().getId());
     }
 }

@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
+import com.musicfever.music_fever.dto.track.TrackDTO;
+import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.service.RoomService;
 
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
@@ -105,6 +108,76 @@ public class RoomController {
         }
         this.service.closeRoom(username, guestToken, dto.code());
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/queue")
+    public List<TrackDTO> getRoomQueue(Authentication auth, 
+        @CookieValue(name = "guestToken", required = false) String guestToken, @PathVariable Long id) {
+        String username = null;
+
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
+
+        return this.service.getRoomQueue(username, guestToken, id);
+    }
+
+    @GetMapping("/{id}/playing")
+    public TrackDisplayDTO getCurrentTrack(Authentication auth, 
+        @CookieValue(name = "guestToken", required = false) String guestToken, @PathVariable Long id){
+        String username = null;
+
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
+
+        return this.service.getCurrentPlaying(username, guestToken, id);
+    }
+    
+
+    @PostMapping("/{id}/add-as-participant")
+    public ResponseEntity<Void> addTrackAsAParticipant(Authentication auth, 
+        @CookieValue(name = "guestToken", required = false) String guestToken, @PathVariable Long id, @RequestBody TrackDTO dto) {
+        String username = null;
+
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
+
+        this.service.addTrackAsParticipant(username, guestToken, id, dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{id}/add-as-host")
+    public ResponseEntity<Void> addTrackAsHost(Authentication auth, @PathVariable Long id, @RequestBody TrackDTO dto) {
+        this.service.addTrackAsHost(auth.getName(), id, dto);
+        return ResponseEntity.ok().build();
+    }
+    
+    @GetMapping("/{id}/next")
+    public TrackDisplayDTO getNextRoomTrack(Authentication auth, @PathVariable Long id) {
+        String username = null;
+
+        if (auth != null && auth.isAuthenticated()) {
+            username = auth.getName();
+        }
+
+        return this.service.getNextTrackFromQueue(username, id);
+    }
+
+    @GetMapping("/{id}/previous")
+    public TrackDisplayDTO getPreviousRoomTrack(Authentication auth, @PathVariable Long id) {
+        return this.service.getPreviousTrackFromQueue(auth.getName(), id);
+    }
+
+    @GetMapping("/{id}/has-next")
+    public ResponseEntity<Boolean> queueHasNext(Authentication auth, @PathVariable Long id) {
+        return ResponseEntity.ok(this.service.queueHasNext(auth.getName(), id));
+    }
+    
+    @GetMapping("/{id}/has-previous")
+    public ResponseEntity<Boolean> queueHasPrevious(Authentication auth, @PathVariable Long id) {
+        return ResponseEntity.ok( this.service.queueHasPrevious(auth.getName(), id));
     }
     
     // DTOs
