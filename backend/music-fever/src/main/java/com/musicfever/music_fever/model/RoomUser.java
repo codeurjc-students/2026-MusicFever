@@ -2,6 +2,7 @@ package com.musicfever.music_fever.model;
 
 import java.time.LocalDateTime;
 
+import com.musicfever.music_fever.enums.RoomUserRole;
 import com.musicfever.music_fever.enums.RoomUserType;
 
 import jakarta.persistence.*;
@@ -26,6 +27,9 @@ public class RoomUser {
 
     @Enumerated(EnumType.STRING)
     private RoomUserType type;
+
+    @Enumerated(EnumType.STRING)
+    private RoomUserRole role;
 
     private LocalDateTime joinedAt;
     private LocalDateTime leftAt;

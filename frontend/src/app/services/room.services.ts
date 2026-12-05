@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Playlist } from '../model/playlist.model';
-import { Room } from '../model/room.model';
+import { Room, RoomTrack, RoomUserPage } from '../model/room.model';
 import { Observable } from 'rxjs';
 import { Track, TrackPlayer } from '../model/track.model';
 
@@ -112,6 +112,30 @@ export class RoomService {
     getRoomPlayingTrack(id: number): Observable<TrackPlayer | null> {
         return this.http.get<TrackPlayer | null>(
             `${this.apiUrl}/${id}/playing`,
+            { withCredentials: true }
+        );
+    }
+
+    getParticipants(id: number, page: number, size: number): Observable<RoomUserPage> {
+        return this.http.get<RoomUserPage>(
+            `${this.apiUrl}/${id}/participants`,
+            {
+                params: { page, size },
+                withCredentials: true
+            }
+        );
+    }
+
+    getPlayedSongs(id: number): Observable<RoomTrack[]> {
+        return this.http.get<RoomTrack[]>(
+            `${this.apiUrl}/${id}/played-songs`,
+            { withCredentials: true }
+        );
+    }
+
+    getMyAddedSongs(id: number): Observable<RoomTrack[]> {
+        return this.http.get<RoomTrack[]>(
+            `${this.apiUrl}/${id}/my-songs`,
             { withCredentials: true }
         );
     }

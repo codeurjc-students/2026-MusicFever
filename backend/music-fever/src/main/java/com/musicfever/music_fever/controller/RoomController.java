@@ -7,8 +7,12 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
+import com.musicfever.music_fever.dto.room.RoomTrackDTO;
+import com.musicfever.music_fever.dto.room.RoomUserDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.service.RoomService;
@@ -178,6 +182,21 @@ public class RoomController {
     @GetMapping("/{id}/has-previous")
     public ResponseEntity<Boolean> queueHasPrevious(Authentication auth, @PathVariable Long id) {
         return ResponseEntity.ok( this.service.queueHasPrevious(auth.getName(), id));
+    }
+
+    @GetMapping("/{id}/participants")
+    public Page<RoomUserDTO> getParticipants(Authentication auth, @PathVariable Long id, Pageable pageable) {
+        return this.service.getRoomParticipants(auth.getName(), id, pageable);
+    }
+
+    @GetMapping("/{id}/played-songs")
+    public ResponseEntity<List<RoomTrackDTO>> getPlayedSongs(Authentication auth, @PathVariable Long id) {
+        return ResponseEntity.ok(this.service.getRoomPlayedSongs(auth.getName(), id));
+    }
+    
+    @GetMapping("/{id}/my-songs")
+    public ResponseEntity<List<RoomTrackDTO>> getMyAddedSongs(Authentication auth, @PathVariable Long id) {
+        return ResponseEntity.ok(this.service.getUserAddedSongs(auth.getName(), id));
     }
     
     // DTOs

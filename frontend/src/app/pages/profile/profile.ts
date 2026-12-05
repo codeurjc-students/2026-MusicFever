@@ -1,16 +1,21 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import {MatTabsModule} from '@angular/material/tabs';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import { FormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
 import { UserService } from '../../services/user.services';
 import { UserDisplay } from '../../model/user.model';
 import { AuthService } from '../../services/auth.services';
 import { Router } from '@angular/router';
+import { Room } from '../../model/room.model';
+import { RoomCard } from '../../components/cards/room-card/room-card';
+import { RoomOverview } from '../../components/room-overview/room-overview';
 
 @Component({
-  imports: [MatTabsModule, MatIconModule, MatButtonModule, FormsModule],
+  imports: [MatTabsModule, MatIconModule, MatButtonModule, FormsModule, MatPaginatorModule, NgTemplateOutlet, RoomCard, RoomOverview],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
@@ -76,6 +81,7 @@ export class Profile {
     this.userService.getProfile().subscribe({
       next: (profile) => this.userProfile.set(profile),
     });
+    this.loadRooms();
   }
 
   onPhotoSelected(event: Event) {
@@ -93,5 +99,68 @@ export class Profile {
 
   stats(){
     this.router.navigate(['/stats']);
+  }
+
+  /* Rooms */
+  rooms = signal<Room[]>([]);
+  selectedRoomTab = signal(0);
+
+  pageIndex = signal(0);
+  pageSize = signal(5);
+
+  hostedRooms = computed(() =>
+      this.rooms().filter(room => room.role === 'HOST')
+  );
+
+  joinedRooms = computed(() =>
+      this.rooms().filter(room => room.role === 'PARTICIPANT')
+  );
+
+  filteredRooms = computed(() => {
+      switch (this.selectedRoomTab()) {
+          case 1:
+              return this.hostedRooms();
+          case 2:
+              return this.joinedRooms();
+          default:
+              return this.rooms();
+      }
+  });
+
+  paginatedRooms = computed(() => {
+      const start = this.pageIndex() * this.pageSize();
+      return this.filteredRooms().slice(start, start + this.pageSize());
+  });
+
+loadRooms(): void {
+    this.userService.getUserRooms().subscribe({
+        next: rooms => {
+            console.log('Rooms received:', rooms);
+            this.rooms.set(rooms);
+        },
+        error: error => {
+            console.error('Error loading rooms:', error);
+        }
+    });
+  }
+
+  onRoomTabChange(index: number): void {
+      this.selectedRoomTab.set(index);
+      this.pageIndex.set(0);
+  }
+
+  onPageChange(event: PageEvent): void {
+      this.pageIndex.set(event.pageIndex);
+      this.pageSize.set(event.pageSize);
+  }
+
+  selectedRoom = signal<Room | null>(null);
+
+  openOverview(room: Room): void {
+      this.selectedRoom.set(room);
+  }
+
+  closeOverview(): void {
+      this.selectedRoom.set(null);
   }
 }

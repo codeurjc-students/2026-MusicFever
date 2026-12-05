@@ -9,8 +9,13 @@ import java.util.UUID;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
+import com.musicfever.music_fever.dto.room.RoomTrackDTO;
+import com.musicfever.music_fever.dto.room.RoomUserDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.enums.RoomState;
@@ -107,7 +112,7 @@ public class RoomService {
     }
 
     private void checkIfUserIsHost(Room room, RoomUser user){
-        if (!user.getUsername().equals(room.getHost().getUsername())){
+        if (!user.getUsername().equals(room.getHost().getUsername()) || user.getRole() == RoomUserRole.PARTICIPANT){
             throw new AccessDeniedException("Only the room host can perform this action");
         }
     }
@@ -127,6 +132,7 @@ public class RoomService {
             newUser.setLeftAt(null);
         } catch(UserNotInRoomException e){
             newUser = new RoomUser(user);
+            newUser.setRole(RoomUserRole.PARTICIPANT);
             addUserToRoom(room, newUser);
         }
         
@@ -163,6 +169,7 @@ public class RoomService {
         }
 
         if (isNewUser) {
+            newUser.setRole(RoomUserRole.PARTICIPANT);
             addUserToRoom(room, newUser);
         } else {
             newUser.setConnected(true);
@@ -186,11 +193,14 @@ public class RoomService {
 
         Room room = new Room(user, playlist);
         room.setCode(this.generateRoomCode());
-        room = this.repository.save(room);
-        
+
         RoomUser newUser = new RoomUser(user);
+        newUser.setRole(RoomUserRole.HOST);
         addUserToRoom(room, newUser);
+
+        room = this.repository.save(room);
         user.setActiveRoom(room);
+
         return this.mapper.toDTO(room, RoomUserRole.HOST, room.getHost().getUsername(), 0);
     }
 
@@ -353,7 +363,75 @@ public class RoomService {
     public TrackDisplayDTO getCurrentPlaying(String username, String guestToken, Long id) {
         Room room = this.getRoomFromId(id);
         this.getRoomUser(username, guestToken, room);
-
+        if (room.getQueue().getCurrentTrack() == null) {
+            return null;
+        }
         return this.trackService.getTrackDTOById(room.getQueue().getCurrentTrack().getTrack().getId());
+    }
+
+    @Transactional
+    public List<RoomDTO> getUsersRooms(String name) {
+        List<Room> rooms = this.repository.findByParticipants_UsernameOrderByCreatedAt(name);
+        List<RoomDTO> dtos = new ArrayList<>();
+
+        System.out.println("Username: " + name);
+        System.out.println("Rooms found: " + rooms.size());
+
+        for (Room room: rooms){
+            RoomUser user = this.getRoomUser(name, null, room);
+            String hostName;
+            if (user.getRole() == RoomUserRole.HOST){
+                hostName = "You"; 
+            } else {
+                hostName = room.getHost().getUsername();
+            }
+            dtos.add(this.mapper.toDTO(room, user.getRole(), hostName, room.getParticipants().size() - 1));
+        }
+        return dtos;
+    }
+
+    @Transactional 
+    public Page<RoomUserDTO> getRoomParticipants(String name, Long id, Pageable pageable) {
+        Room room =  this.getRoomFromId(id);
+        RoomUser user = getRoomUser(name, null, room);
+        checkIfUserIsHost(room, user);
+        
+        List<RoomUserDTO> participants = this.mapper.usersToDTOs(room.getParticipants());
+        int start = (int) Math.min(pageable.getOffset(), participants.size());
+        int end = Math.min(start + pageable.getPageSize(), participants.size());
+
+        return new PageImpl<>(participants.subList(start, end), pageable, participants.size());
+    }
+
+    @Transactional 
+    public List<RoomTrackDTO> getRoomPlayedSongs(String name, Long id) {
+        Room room =  this.getRoomFromId(id);
+        getRoomUser(name, null, room);
+
+        return this.mapper.tracksToDTOs(room.getQueue().getPlaybackHistory());
+    }
+
+    @Transactional
+    public List<RoomTrackDTO> getUserAddedSongs(String name, Long id) {
+        Room room = this.getRoomFromId(id);
+        getRoomUser(name, null, room);
+
+        List<RoomTrack> tracks = new ArrayList<>();
+
+        for (RoomTrack track : room.getQueue().getPlaybackHistory()) {
+            if (track.getUser() == null
+                    || name.equals(track.getUser().getUsername())) {
+                tracks.add(track);
+            }
+        }
+
+        for (RoomTrack track : room.getQueue().getQueue()) {
+            if (track.getUser() == null
+                    || name.equals(track.getUser().getUsername())) {
+                tracks.add(track);
+            }
+        }
+
+        return this.mapper.tracksToDTOs(tracks);
     }
 }

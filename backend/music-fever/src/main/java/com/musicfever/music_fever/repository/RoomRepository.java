@@ -1,5 +1,6 @@
 package com.musicfever.music_fever.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,4 +18,5 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     boolean existsByCodeAndParticipants_Username(String code, String username);
     boolean existsByCodeAndParticipants_GuestToken(String code, String guestToken);
     Optional<Room> findByParticipants_GuestTokenAndParticipants_ConnectedIsTrueAndState(String guestToken, RoomState state);
+    List<Room> findByParticipants_UsernameOrderByCreatedAt(String username);
 }

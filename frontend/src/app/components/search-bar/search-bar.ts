@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,6 +20,14 @@ export class SearchBar {
   searchQuery = output<string>();
 
   searchText = '';
+
+  constructor() {
+    effect(() => {
+        if (this.navigateOnSearch()) {
+            this.searchText = this.searchService.searchQuery();
+        }
+    });
+  }
 
   search(): void {
     const query = this.searchText.trim();

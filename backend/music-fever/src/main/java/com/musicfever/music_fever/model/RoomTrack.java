@@ -28,6 +28,7 @@ public class RoomTrack {
     @Enumerated(EnumType.STRING)
     private RoomTrackState state;
 
+    private LocalDateTime addedAt;
     private LocalDateTime playedAt;
 
     public RoomTrack(){}

@@ -1,10 +1,12 @@
 package com.musicfever.music_fever.model.queue;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.musicfever.music_fever.enums.RoomTrackState;
 import com.musicfever.music_fever.model.Playlist;
 import com.musicfever.music_fever.model.RoomTrack;
 import com.musicfever.music_fever.model.RoomUser;
@@ -74,11 +76,13 @@ public class RoomQueue {
     }
 
     public void addAsParticipant(RoomTrack track, RoomUser user){
+        track.setAddedAt(LocalDateTime.now());
         this.fairQueue.add(track, user.getUsername());
         this.syncFairQueue();
     }
 
     public void addAsHost(RoomTrack track){
+        track.setAddedAt(LocalDateTime.now());
         this.hostTracklist.addLast(track);
     }
 
@@ -88,6 +92,7 @@ public class RoomQueue {
 
     public RoomTrack next() {
         if (this.playbackPointer + 2 < this.playbackHistory.size()) {
+            this.currentTrack.setState(RoomTrackState.PLAYED);
             this.currentTrack = this.playbackHistory.get(this.playbackPointer + 2);
             this.playbackPointer++;
         } else {
@@ -114,6 +119,7 @@ public class RoomQueue {
             }
         }
 
+        this.currentTrack.setPlayedAt(LocalDateTime.now());
         return this.currentTrack;
     }
 
