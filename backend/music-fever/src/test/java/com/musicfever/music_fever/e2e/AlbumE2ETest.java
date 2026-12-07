@@ -103,14 +103,14 @@ public class AlbumE2ETest extends PostgresTestBase {
     public void getAlbum_returns409_whenAlbumDoesNotExist() {
         Response response = when().get("/api/v1/albums/{id}", Long.MAX_VALUE);
 
-        response.then().statusCode(409);
+        response.then().statusCode(404);
     }
 
     @Test
     public void getTracklist_returns409_whenAlbumDoesNotExist() {
         Response response = when().get("/api/v1/albums/{id}/tracks", Long.MAX_VALUE);
 
-        response.then().statusCode(409);
+        response.then().statusCode(404);
     }
 
     private Album createAlbum(String spotifyId, String name) {

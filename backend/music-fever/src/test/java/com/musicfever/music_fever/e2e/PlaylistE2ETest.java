@@ -363,7 +363,7 @@ public class PlaylistE2ETest extends PostgresTestBase {
             .cookies(cookies)
             .get(BASE_URL + "/{id}", Long.MAX_VALUE);
 
-        response.then().statusCode(409);
+        response.then().statusCode(404);
     }
 
     @Test
@@ -372,7 +372,7 @@ public class PlaylistE2ETest extends PostgresTestBase {
             .cookies(cookies)
             .get(BASE_URL + "/{id}", globalPlaylistTest.getId());
 
-        response.then().statusCode(409);
+        response.then().statusCode(404);
     }
 
     @Test

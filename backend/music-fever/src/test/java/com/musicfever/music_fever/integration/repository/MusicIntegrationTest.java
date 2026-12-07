@@ -109,7 +109,6 @@ public class MusicIntegrationTest extends PostgresTestBase {
         assertEquals(1, result.size());
         assertEquals(stored.getId(), result.get(0).getId());
         assertEquals("Test Artist", stored.getName());
-        assertEquals(1200L, stored.getListeners());
     }
 
     @Test

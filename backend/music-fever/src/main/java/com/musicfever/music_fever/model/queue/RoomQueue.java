@@ -98,6 +98,7 @@ public class RoomQueue {
         } else {
             if (this.currentTrack != null) {
                 if (this.playbackPointer + 1 == this.playbackHistory.size()) {
+                    this.currentTrack.setState(RoomTrackState.PLAYED);
                     this.playbackHistory.addLast(this.currentTrack);
                 }
                 this.playbackPointer++;
@@ -119,7 +120,9 @@ public class RoomQueue {
             }
         }
 
-        this.currentTrack.setPlayedAt(LocalDateTime.now());
+        if (this.currentTrack != null){
+            this.currentTrack.setPlayedAt(LocalDateTime.now());
+        }
         return this.currentTrack;
     }
 
