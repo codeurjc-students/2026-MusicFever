@@ -123,7 +123,7 @@ public class UserE2ETest {
                     "name", "Test Playlist",
                     "description", "Test Description",
                     "size", 0,
-                    "image", Map.of("url", "https://example.com/image.png"),
+                    "image", "https://example.com/image.png",
                     "tracks", java.util.List.of()
                 ))
                 .post("/api/v1/playlists")
