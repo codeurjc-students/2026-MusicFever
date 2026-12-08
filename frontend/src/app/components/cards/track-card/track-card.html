@@ -1,10 +1,10 @@
 <div class="container">
     <div class="column-display">
-        <img [src]="track().album.smallImage.url" alt="">
+        <img [src]="track().album.smallImage" alt="">
 
         <div class="info-container">
             <p id="main-name">
-                @if(mode() !== 6){
+                @if(mode() !== 6 && mode() !== 2){
                     {{ track().number }}.
                 }
                 {{ track().name }}
@@ -23,15 +23,15 @@
         @if(mode() === 1){
             @if(authService.currentUser()){
                 <div class="row-display">
-                    <button class="bubble" id="main-button" (click)="play()" matTooltip="play">
+                    <button class="bubble" id="main-button" (click)="play()" matTooltip="Play">
                         <mat-icon>play_arrow</mat-icon>
                     </button>
 
-                    <button class="bubble" (click)="playNext()" matTooltip="play next">
+                    <button class="bubble" (click)="playNext()" matTooltip="Play next">
                         <mat-icon>playlist_play</mat-icon>
                     </button>
 
-                    <button class="bubble" (click)="onQueue()" matTooltip="add to queue">
+                    <button class="bubble" (click)="onQueue()" matTooltip="Add to queue">
                         <mat-icon>queue_music</mat-icon>
                     </button>
 
@@ -51,7 +51,7 @@
                                     <button mat-menu-item
                                             class="playlist-option"
                                             (click)="addToPlaylist(playlist)"
-                                            matTooltip="add to playlist">
+                                            matTooltip="Add to playlist">
                                         {{ playlist.name }}
                                     </button>
                                 } @empty {
@@ -73,14 +73,13 @@
                     <p id="tab-name">Track</p>
                 </div>
             </div>
-        } @else if(mode() === 2){
-
-        } @else if(mode() === 3){
-            <button class="bubble" id="main-button" (click)="addToActualPlaylist()" matTooltip="add to playlist">
+        } @else if(mode() === 3 || mode() === 5){
+            <button class="bubble" id="main-button" (click)="emitTrack()" 
+                [matTooltip]="mode() === 3 ? 'Add to playlist' : mode() === 5 ? 'Add to room queue' : ''">
                 <mat-icon>library_add</mat-icon>
             </button>
         } @else if(mode() === 4){
-            <button class="bubble" id="main-button" (click)="deleteFromPlaylist()" matTooltip="delete to playlist">
+            <button class="bubble" id="main-button" (click)="deleteFromPlaylist()" matTooltip="Delete to playlist">
                 <mat-icon>delete</mat-icon>
             </button>
         } @else if(mode() === 6){

@@ -24,11 +24,7 @@ describe('ArtistService Integration', () => {
     const artist: ArtistDisplay = {
         id: 1,
         name: 'Test artist',
-        bigImage: {
-            width: 300,
-            height: 300,
-            url: 'test-artist.jpg'
-        },
+        bigImage: 'test-artist.jpg',
         genres: ['Pop', 'Rock'],
         listeners: 1000
     };
@@ -40,11 +36,7 @@ describe('ArtistService Integration', () => {
             artists: [],
             totalTracks: 12,
             releaseDate: '2026-01-01',
-            smallImage: {
-                width: 200,
-                height: 200,
-                url: 'test-album.jpg'
-            }
+            smallImage: 'test-album.jpg'
         }],
         totalElements: 15,
         totalPages: 2,

@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.musicfever.music_fever.model.Image;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -28,8 +27,8 @@ public class SpotifyAlbumDTO {
 
     private List<SpotifyArtistDTO> artists;
 
-    private Image smallImage;
-    private Image bigImage;
+    private String smallImage;
+    private String bigImage;
 
     @JsonProperty("release_date")
     private void setReleaseDate(String date) {
@@ -43,10 +42,10 @@ public class SpotifyAlbumDTO {
     }
 
     @JsonProperty("images")
-    private void stablishImage(List<Image> images) {
+    private void stablishImage(List<ImageDTO> images) {
         if (images != null && !images.isEmpty()) {
-            this.smallImage = images.getLast();
-            this.bigImage = images.getFirst();
+            this.smallImage = images.getLast().url();
+            this.bigImage = images.getFirst().url();
         }
     }
 }

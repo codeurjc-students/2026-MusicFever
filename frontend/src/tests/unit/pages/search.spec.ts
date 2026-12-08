@@ -20,11 +20,7 @@ describe('Search', () => {
     artists: [{
       id: 1,
       name: 'Test artist',
-      smallImage: {
-        width: 100,
-        height: 100,
-        url: 'test-artist.jpg'
-      }
+      smallImage: 'test-artist.jpg'
     }],
     albums: [{
       id: 2,
@@ -32,11 +28,7 @@ describe('Search', () => {
       artists: [],
       totalTracks: 12,
       releaseDate: '2026-01-01',
-      smallImage: {
-        width: 200,
-        height: 200,
-        url: 'test-album.jpg'
-      }
+      smallImage: 'test-album.jpg'
     }],
     tracks: [{
       id: 1,
@@ -49,11 +41,7 @@ describe('Search', () => {
         artists: [],
         totalTracks: 12,
         releaseDate: '2026-01-01',
-        smallImage: {
-          width: 200,
-          height: 200,
-          url: 'test-album.jpg'
-        }
+        smallImage: 'test-album.jpg'
       }
     }]
   };
@@ -151,7 +139,7 @@ describe('Search', () => {
     expect(component.loading()).toBe(true);
     expect(component.searchResult()).toBeNull();
     expect(fixture.nativeElement.textContent)
-      .toContain('Loading...');
+      .toContain('Fetching external data…');
 
     response$.next(searchResult);
     response$.complete();
@@ -231,7 +219,7 @@ describe('Search', () => {
 
     expect(component.loading()).toBe(true);
     expect(fixture.nativeElement.textContent)
-      .toContain('Loading...');
+      .toContain('Fetching external data…');
 
     response$.next(searchResult);
     response$.complete();

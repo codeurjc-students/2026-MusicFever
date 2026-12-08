@@ -7,9 +7,10 @@ import { ArtistCard } from '../../components/cards/artist-card/artist-card';
 import { AlbumCard } from '../../components/cards/album-card/album-card';
 import { TrackCard } from '../../components/cards/track-card/track-card';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
-  imports: [ArtistCard, AlbumCard, TrackCard],
+  imports: [ArtistCard, AlbumCard, TrackCard, MatProgressSpinnerModule],
   selector: 'app-search',
   styleUrl: './search.css',
   templateUrl: './search.html',

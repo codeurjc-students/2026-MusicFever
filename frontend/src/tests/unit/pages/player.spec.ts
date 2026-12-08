@@ -66,20 +66,12 @@ describe('Player', () => {
         {
           id: 1,
           name: 'Test artist',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist.jpg'
-          }
+          smallImage: 'test-artist.jpg'
         }
       ],
       totalTracks: 12,
       releaseDate: '2026-01-01',
-      smallImage: {
-        width: 200,
-        height: 200,
-        url: 'test-album.jpg'
-      }
+      smallImage:  'test-album.jpg'
     }
   };
 
@@ -93,18 +85,10 @@ describe('Player', () => {
   const authServiceMock = {
     currentUser: signal<{
       username: string;
-      profilePicture: {
-        width: number;
-        height: number;
-        url: string;
-      };
+      profilePicture: string;
     } | null>({
       username: 'Test user',
-      profilePicture: {
-        width: 100,
-        height: 100,
-        url: 'test-user.jpg'
-      }
+      profilePicture: 'test-user.jpg'
     })
   };
 
@@ -120,11 +104,7 @@ describe('Player', () => {
 
     authServiceMock.currentUser.set({
       username: 'Test user',
-      profilePicture: {
-        width: 100,
-        height: 100,
-        url: 'test-user.jpg'
-      }
+      profilePicture: 'test-user.jpg'
     });
 
     playerStateMock.queue.set([]);
@@ -255,11 +235,7 @@ describe('Player', () => {
 
     authServiceMock.currentUser.set({
       username: 'Test user',
-      profilePicture: {
-        width: 100,
-        height: 100,
-        url: 'test-user.jpg'
-      }
+      profilePicture: 'test-user.jpg'
     });
     fixture.detectChanges();
 

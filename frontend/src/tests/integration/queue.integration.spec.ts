@@ -230,11 +230,7 @@ describe('QueueService integration test', () => {
     // Enable the authenticated view
     authService.setCurrentUser({
       username: newUser.username,
-      profilePicture: {
-        width: 0,
-        height: 0,
-        url: ''
-      }
+      profilePicture: ''
     });
 
     // Create Player after authentication

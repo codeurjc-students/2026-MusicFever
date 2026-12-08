@@ -20,4 +20,5 @@ export interface TrackPlayer {
   name: string;
   album: AlbumPlayer;
   duration: number;
+  formatDuration: string;
 }

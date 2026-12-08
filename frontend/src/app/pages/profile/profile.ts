@@ -2,9 +2,10 @@ import { Component, inject, signal, computed } from '@angular/core';
 import {MatTabsModule} from '@angular/material/tabs';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
-import { FormsModule } from '@angular/forms';
+import { FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatInputModule } from '@angular/material/input';
 
 import { UserService } from '../../services/user.services';
 import { UserDisplay } from '../../model/user.model';
@@ -15,7 +16,8 @@ import { RoomCard } from '../../components/cards/room-card/room-card';
 import { RoomOverview } from '../../components/room-overview/room-overview';
 
 @Component({
-  imports: [MatTabsModule, MatIconModule, MatButtonModule, FormsModule, MatPaginatorModule, NgTemplateOutlet, RoomCard, RoomOverview],
+  imports: [MatTabsModule, MatIconModule, MatButtonModule, MatInputModule, 
+    MatPaginatorModule, NgTemplateOutlet, RoomCard, RoomOverview, ReactiveFormsModule],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
@@ -29,24 +31,32 @@ export class Profile {
   isEditing = false;
 
   draftImage = signal<string | null>(null);
-  draftEmail = signal<string | null>(null);
+  draftEmail = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.email]
+  });
 
   startEditing() {
-    this.draftEmail.set(this.userProfile()?.email ?? null);
+    this.draftEmail.reset(this.userProfile()?.email ?? '');
     this.isEditing = true;
   }
 
-  discard(){
+  discard() {
     this.isEditing = false;
     this.draftImage.set(null);
+    this.draftEmail.reset();
   }
 
   saveChanges() {
+    if (this.draftEmail.invalid) {
+      this.draftEmail.markAsTouched();
+      return;
+    }
     const user = this.userProfile();
     if (!user) return;
 
     const changes: { email?: string; image?: string } = {};
-    const email = this.draftEmail()?.trim();
+    const email = this.draftEmail.value.trim();
     const image = this.draftImage();
 
     if (email != null && email !== user.email) changes.email = email;

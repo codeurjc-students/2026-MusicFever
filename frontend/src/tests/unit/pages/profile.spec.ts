@@ -15,11 +15,7 @@ describe('Profile', () => {
   // Test user to display
   const user: UserDisplay = {
     username: 'Test user',
-    profilePicture: {
-      width: 100,
-      height: 100,
-      url: 'test-user.jpg'
-    },
+    profilePicture: 'test-user.jpg',
     email: 'test@example.com',
     accountCreatedDate: '2026-01-01',
     musicProvider: 'SPOTIFY'
@@ -167,7 +163,7 @@ describe('Profile', () => {
     const element = fixture.nativeElement;
 
     element.querySelector('.profile-container .purple-btn').click();
-    component.draftEmail.set('changed@example.com');
+    component.draftEmail.setValue('changed@example.com');
     component.draftImage.set('data:image/png;base64,dGVzdA==');
     fixture.detectChanges();
 
@@ -209,10 +205,7 @@ describe('Profile', () => {
     const updatedUser: UserDisplay = {
       ...user,
       email: 'changed@example.com',
-      profilePicture: {
-        ...user.profilePicture,
-        url: 'updated-user.jpg'
-      }
+      profilePicture: 'updated-user.jpg'
     };
 
     userServiceMock.updateProfile.mockReturnValue(of(updatedUser));
@@ -265,7 +258,7 @@ describe('Profile', () => {
 
     try {
       element.querySelector('.profile-container .purple-btn').click();
-      component.draftEmail.set('changed@example.com');
+      component.draftEmail.setValue('changed@example.com');
       fixture.detectChanges();
 
       element.querySelector('.save-btn').click();

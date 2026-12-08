@@ -17,4 +17,7 @@
   @if (usernameFormControl().hasError('maxlength')) {
     <mat-error>Username cannot exceed 30 characters</mat-error>
   }
+  @if (usernameFormControl().hasError('pattern')) {
+    <mat-error>Only letters, numbers and underscores are allowed</mat-error>
+  }
 </mat-form-field>

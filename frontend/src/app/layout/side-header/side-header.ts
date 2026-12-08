@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, NavigationEnd, isActive } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
-
+import { MatTooltipModule } from '@angular/material/tooltip';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 
 import { MenuItem } from '../../components/menu-item/menu-item';
@@ -12,7 +12,7 @@ import { SearchService } from '../../services/search.services';
 @Component({
   selector: 'app-side-header',
   standalone: true,
-  imports: [MenuItem, MatSlideToggle],
+  imports: [MenuItem, MatSlideToggle, MatTooltipModule],
   templateUrl: './side-header.html',
   styleUrl: './side-header.css'
 })
@@ -25,8 +25,14 @@ export class SideHeader {
   isSearchPage = toSignal(
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
-      map(() => this.router.url.split('?')[0] === '/search'),
-      startWith(this.router.url.split('?')[0] === '/search')
+      startWith(null),
+      map(() => {
+        const url = this.router.url.split('?')[0].split('#')[0];
+
+        return url === '/search' ||
+              url.startsWith('/artist/') ||
+              url.startsWith('/album/');
+      })
     ),
     { initialValue: false }
   );

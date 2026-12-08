@@ -5,7 +5,6 @@ import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
 import com.musicfever.music_fever.mapper.model.UserMapper;
-import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.model.queue.TrackQueue;
 import com.musicfever.music_fever.repository.TrackQueueRepository;
@@ -208,9 +207,9 @@ public class UserServiceTest {
         }
 
         String emailUpdate = email == null ? this.usersTest[index].getEmail() : email;
-        Image newImage = new Image();
-        newImage.setUrl(profilePicture);
-        Image pictureUpdate = profilePicture == null
+
+        String newImage = profilePicture;
+        String pictureUpdate = profilePicture == null
             ? this.usersTest[index].getProfilePicture() : newImage;
 
         UserEntity expectedResult = new UserEntity();

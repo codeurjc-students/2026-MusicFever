@@ -190,13 +190,13 @@ describe('PlayerStateService integration test', () => {
         .toContain(currentTrack!.name);
 
       expect(element.querySelector('img').getAttribute('src'))
-        .toBe(currentTrack!.album.bigImage.url);
+        .toBe(currentTrack!.album.bigImage);
 
       expect(element.querySelector('.info-frame .description').textContent)
         .toContain(currentTrack!.album.name);
 
-      expect(element.querySelector('.duration-frame .description').textContent)
-        .toContain(String(currentTrack!.duration));
+      expect(element.querySelector('.duration-labels span:last-child').textContent)
+        .toContain(currentTrack!.formatDuration);
 
       // Verify that the pause button is displayed
       const buttons = element.querySelectorAll('.player-button');

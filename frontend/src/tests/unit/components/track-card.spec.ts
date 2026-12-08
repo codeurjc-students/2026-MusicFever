@@ -37,29 +37,17 @@ describe('TrackCard', () => {
         {
           id: 1,
           name: 'Test artist 1',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist-1.jpg'
-          }
+          smallImage: 'test-artist-1.jpg'
         },
         {
           id: 2,
           name: 'Test artist 2',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist-2.jpg'
-          }
+          smallImage:'test-artist-2.jpg'
         }
       ],
       totalTracks: 12,
       releaseDate: '2026-01-01',
-      smallImage: {
-        width: 200,
-        height: 200,
-        url: 'test-album.jpg'
-      }
+      smallImage: 'test-album.jpg'
     }
   };
 
@@ -70,11 +58,7 @@ describe('TrackCard', () => {
     description: 'Test description',
     creationDate: '2026-01-01',
     size: 12,
-    image: {
-      width: 200,
-      height: 200,
-      url: 'test-playlist.jpg'
-    },
+    image: 'test-playlist.jpg',
     tracks: []
   };
 
@@ -91,11 +75,7 @@ describe('TrackCard', () => {
   // Test authenticated user
   const activeUser: ActiveUser = {
     username: 'Test user',
-    profilePicture: {
-      width: 100,
-      height: 100,
-      url: 'test-user.jpg'
-    }
+    profilePicture: 'test-user.jpg'
   };
 
   // RouterMock
@@ -531,7 +511,7 @@ describe('TrackCard', () => {
 
     expect(element.querySelector('#main-name').textContent
       .replace(/\s+/g, ' ').trim())
-      .toBe('3. Test track');
+      .toBe('Test track');
   });
 
   // Mode 3: Add to playlist

@@ -14,31 +14,20 @@ describe('MiniPlayer', () => {
   const track: TrackPlayer = {
     name: 'Test track',
     duration: 210,
+    formatDuration: "3:30",
     album: {
       name: 'Test album',
-      bigImage: {
-        width: 300,
-        height: 300,
-        url: 'test-album.jpg'
-      },
+      bigImage: 'test-album.jpg',
       artists: [
         {
           id: 1,
           name: 'Test artist 1',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist-1.jpg'
-          }
+          smallImage: 'test-artist-1.jpg',
         },
         {
           id: 2,
           name: 'Test artist 2',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist-2.jpg'
-          }
+          smallImage: 'test-artist-2.jpg'
         }
       ]
     }

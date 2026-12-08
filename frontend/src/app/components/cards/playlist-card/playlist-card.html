@@ -5,7 +5,7 @@
     (click)="mode() === 2 ? selectPlaylist() : null">
 
     <div class="column-display">
-        <img [src]="playlist().image?.url || '/image_not_found.png'" alt="">
+        <img [src]="playlist().image || '/image_not_found.png'" alt="">
 
         <div class="info-container">
             <p id="main-name">{{ playlist().name }}</p>

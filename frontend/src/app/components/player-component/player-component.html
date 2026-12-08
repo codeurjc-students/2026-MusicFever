@@ -1,6 +1,6 @@
 <div class="player">
     @if (currentTrack(); as track) {
-        <img [src]="track.album.bigImage.url" alt="">
+        <img [src]="track.album.bigImage" alt="">
     } @else {
         <img src="/image_not_found.png" alt="">
     }
@@ -27,11 +27,10 @@
             class="music-progress">
         </mat-progress-bar>
 
-        @if (currentTrack()) {
-            <p class="description">{{ currentTrack()?.duration }}</p>
-        } @else {
-            <p class="description">XX:XX</p>
-        }
+        <div class="duration-labels">
+            <span>0:00</span>
+            <span>{{ currentTrack()?.formatDuration ?? '0:00' }}</span>
+        </div>
     </div>
 
     @if (showControls()) {

@@ -1,5 +1,7 @@
 package com.musicfever.music_fever.model;
 
+import com.musicfever.music_fever.utils.FormatUtils;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,5 +36,8 @@ public class Track {
     private Album album;
 
     public Track(){}
-    
+
+    public String getFormatDuration(){
+        return FormatUtils.formatDuration(this.duration);
+    }
 }

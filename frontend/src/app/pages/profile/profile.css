@@ -267,10 +267,15 @@ img {
     box-sizing: border-box;
     padding: 0;
     border: 0;
+    outline: none;
     background: transparent;
     font: inherit;
     color: inherit;
     box-shadow: inset 0 -1px #7c3aed;
+  }
+
+  input.invalid-email {
+    box-shadow: inset 0 -1px #dc2626;
   }
 }
 

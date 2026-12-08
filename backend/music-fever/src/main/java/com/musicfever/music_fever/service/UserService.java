@@ -12,7 +12,6 @@ import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
 import com.musicfever.music_fever.mapper.model.UserMapper;
-import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.UserRepository;
 
@@ -87,9 +86,7 @@ public class UserService {
             user.setEmail(email);
         }
         if(profilePicture != null){
-            Image image = new Image();
-            image.setUrl(profilePicture);
-            user.setProfilePicture(image);
+            user.setProfilePicture(profilePicture);
         }
 
         user = this.repository.save(user);

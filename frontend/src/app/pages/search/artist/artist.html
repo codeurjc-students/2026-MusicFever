@@ -1,11 +1,12 @@
 @if (loading()) {
-    <div class="container">
-        <mat-spinner diameter="40"></mat-spinner>
+    <div class="loading-container">
+        <mat-spinner diameter="35"></mat-spinner>
+        <p>Fetching external data…</p>
     </div>
 } @else if (artist()) {
     <div class="container artist-container">
         <div class="row-display">
-            <img [src]="artist()?.bigImage.url" alt="Artist image">
+            <img [src]="artist()?.bigImage" alt="Artist image">
             <div class="column-display">
                 <h3>{{artist()?.name}}</h3>
                 <p class="description">Listeners: {{artist()?.listeners}}</p>

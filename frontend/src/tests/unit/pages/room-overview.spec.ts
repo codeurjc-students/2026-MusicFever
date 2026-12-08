@@ -33,7 +33,10 @@ class PlayerComponentStub {
 }
 
 @Component({ selector: 'app-search-component', standalone: true, template: '<p>Search music</p>' })
-class SearchComponentStub { trackSelected = output<Track>(); }
+class SearchComponentStub { 
+  trackSelected = output<Track>(); 
+  trackMode = input<number>(3);
+}
 
 @Component({ selector: 'app-track-card', standalone: true, template: '<p>{{ track().name }}</p>' })
 class TrackCardStub {
@@ -58,8 +61,8 @@ describe('Overview (room-overview page)', () => {
     id: 11, name: 'Test track', number: 1, explicit: false,
     album: {
       id: 2, name: 'Test album', totalTracks: 5, releaseDate: '2026-01-01',
-      artists: [{ id: 3, name: 'Test artist', smallImage: { width: 20, height: 20, url: 'artist.jpg' } }],
-      smallImage: { width: 100, height: 100, url: 'album.jpg' }
+      artists: [{ id: 3, name: 'Test artist', smallImage: 'artist.jpg'}],
+      smallImage: 'album.jpg' 
     }
   };
   const secondTrack: Track = { ...track, id: 12, name: 'Second track' };
@@ -69,7 +72,7 @@ describe('Overview (room-overview page)', () => {
     defaultPlaylist: {
       id: 1, name: 'Default test playlist', description: 'Description',
       creationDate: '2026-01-01', size: 2,
-      image: { width: 100, height: 100, url: 'playlist.jpg' }, tracks: []
+      image: 'playlist.jpg', tracks: []
     }
   };
   const guestRoom: Room = { ...room, role: 'PARTICIPANT' };
@@ -177,7 +180,7 @@ describe('Overview (room-overview page)', () => {
 
   it('should display the fallback image when default playlist image URL is empty', () => {
     component.room.set({ ...room, defaultPlaylist: {
-      ...room.defaultPlaylist, image: { ...room.defaultPlaylist.image, url: '' }
+      ...room.defaultPlaylist, image: ''
     } });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.playlist-image')?.getAttribute('src'))
@@ -245,11 +248,10 @@ describe('Overview (room-overview page)', () => {
     expect(queuePanel().style.maxHeight).toBe('371px');
   });
 
-  it('should render queued tracks as mode 3 cards', () => {
-    const card = fixture.debugElement.query(By.directive(TrackCardStub))
-      .componentInstance as TrackCardStub;
+  it('should render queued tracks as mode 2 cards', () => {
+    const card = fixture.debugElement.query(By.directive(TrackCardStub)).componentInstance as TrackCardStub;
     expect(card.track()).toEqual(track);
-    expect(card.mode()).toBe(3);
+    expect(card.mode()).toBe(2);
     expect(fixture.nativeElement.querySelector('#tab-name')?.textContent).toContain('1 songs');
   });
 
@@ -336,7 +338,6 @@ describe('Overview (room-overview page)', () => {
     expect(serviceMock.addTrackAsHost).toHaveBeenCalledWith(7, track);
     expect(serviceMock.addTrackAsParticipant).not.toHaveBeenCalled();
     expect(serviceMock.getRoomQueue).toHaveBeenCalledWith(7);
-    // The parent also attempts to refresh the child player controls.
   });
 
   it('should add a track as participant when the host selects that mode', () => {

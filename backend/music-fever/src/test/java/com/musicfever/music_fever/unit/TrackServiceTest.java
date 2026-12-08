@@ -231,7 +231,7 @@ public class TrackServiceTest {
 
         assertThrows(TrackNotFoundException.class, () -> {
             this.service.getTracksByDTOs(
-                List.of(new TrackDTO(4L, "Unknown Track", null, null, null, null))
+                List.of(new TrackDTO(4L, "Unknown Track", null, null, null, null, null))
             );
         });
     }

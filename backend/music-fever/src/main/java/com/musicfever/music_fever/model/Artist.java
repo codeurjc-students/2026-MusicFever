@@ -5,10 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -33,21 +30,11 @@ public class Artist {
 
     private long listeners;
 
-    @Embedded
-    @AttributeOverrides({
-        @AttributeOverride(name = "url", column = @Column(name = "small_image_url")),
-        @AttributeOverride(name = "width", column = @Column(name = "small_image_width")),
-        @AttributeOverride(name = "height", column = @Column(name = "small_image_height"))
-    })
-    private Image smallImage;
+    @Column(columnDefinition = "text")
+    private String smallImage;
 
-    @Embedded
-    @AttributeOverrides({
-        @AttributeOverride(name = "url", column = @Column(name = "big_image_url")),
-        @AttributeOverride(name = "width", column = @Column(name = "big_image_width")),
-        @AttributeOverride(name = "height", column = @Column(name = "big_image_height"))
-    })
-    private Image bigImage;
+    @Column(columnDefinition = "text")
+    private String bigImage;
 
     private boolean loaded = false; // if all albums have been loaded
 

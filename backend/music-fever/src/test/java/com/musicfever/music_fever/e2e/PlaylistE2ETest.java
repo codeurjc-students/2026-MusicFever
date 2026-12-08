@@ -25,7 +25,6 @@ import com.musicfever.music_fever.config.PostgresTestBase;
 import com.musicfever.music_fever.dto.playlist.PlaylistDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
-import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.Playlist;
 import com.musicfever.music_fever.model.Track;
 import com.musicfever.music_fever.model.UserEntity;
@@ -390,8 +389,7 @@ public class PlaylistE2ETest extends PostgresTestBase {
         playlist.setDescription("Test Description");
         playlist.setCreationDate(LocalDate.now());
 
-        Image image = new Image();
-        image.setUrl("https://example.com/image.png");
+        String image = "https://example.com/image.png";
 
         playlist.setImage(image);
         playlist.setTracks(tracks);
@@ -400,11 +398,8 @@ public class PlaylistE2ETest extends PostgresTestBase {
         return repository.save(playlist);
     }
 
-    private PlaylistDTO createDTO(
-            String name, String description, List<Track> tracks) {
-
-        Image image = new Image();
-        image.setUrl("https://example.com/updated.png");
+    private PlaylistDTO createDTO(String name, String description, List<Track> tracks) {
+        String image = "https://example.com/updated.png";
 
         List<TrackDTO> trackDTOs = tracks.stream()
             .map(trackMapper::toDTO)

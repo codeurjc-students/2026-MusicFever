@@ -15,7 +15,7 @@
               <mat-icon>close</mat-icon>
               Discard Changes
             </button>
-            <button matFab extended class="save-btn" (click)="saveChanges()">
+            <button matFab extended class="save-btn" (click)="saveChanges()" [disabled]="draftEmail.invalid">
               <mat-icon>edit</mat-icon>
               Save Changes
             </button>
@@ -32,7 +32,7 @@
 
         <div class="profile-info">
           <div class="column-display">
-            <img id="profile-picture" [src]="draftImage() ?? user.profilePicture?.url ?? '/image_not_found.png'">
+            <img id="profile-picture" [src]="draftImage() ?? user.profilePicture ?? '/image_not_found.png'">
             @if(!isEditing){
               <button matFab extended class="logout-btn" (click)="logout()">
                 <mat-icon>logout</mat-icon>
@@ -61,7 +61,12 @@
                   <span [class.email-hidden]="isEditing">{{ user.email }}</span>
 
                   @if (isEditing) {
-                    <input type="email" aria-label="Email" [(ngModel)]="draftEmail">
+                    <input
+                      matInput
+                      type="email"
+                      aria-label="Email"
+                      [formControl]="draftEmail"
+                      [class.invalid-email]="draftEmail.invalid && draftEmail.touched">
                   }
                 </span>
               </dd>

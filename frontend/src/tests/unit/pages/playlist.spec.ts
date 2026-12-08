@@ -50,11 +50,11 @@ describe('PlaylistEditor', () => {
       artists: [{
         id: 1,
         name: 'Test artist',
-        smallImage: { width: 100, height: 100, url: 'artist.jpg' }
+        smallImage: 'artist.jpg' 
       }],
       totalTracks: 12,
       releaseDate: '2026-01-01',
-      smallImage: { width: 200, height: 200, url: 'album.jpg' }
+      smallImage: 'album.jpg' 
     }
   };
 
@@ -66,13 +66,13 @@ describe('PlaylistEditor', () => {
     description: 'Test description',
     creationDate: '2026-01-01',
     size: 1,
-    image: { width: 200, height: 200, url: 'playlist.jpg' },
+    image: 'playlist.jpg',
     tracks: [track]
   };
 
   const activeUser = {
     username: 'Test user',
-    profilePicture: { width: 100, height: 100, url: 'user.jpg' }
+    profilePicture: 'user.jpg' 
   };
 
   const authServiceMock = {
@@ -326,7 +326,7 @@ describe('PlaylistEditor', () => {
       name: 'New playlist',
       description: 'Description',
       size: 2,
-      image: { width: 0, height: 0, url: '' },
+      image: '',
       tracks: [track, secondTrack]
     });
     expect(new Date(created.creationDate).toString()).not.toBe('Invalid Date');
@@ -361,7 +361,7 @@ describe('PlaylistEditor', () => {
       name: 'Updated playlist',
       description: 'Updated description',
       size: 2,
-      image: { width: 200, height: 200, url: 'new-cover.png' },
+      image: 'new-cover.png',
       tracks: [track, secondTrack]
     });
     expect(routerMock.navigate).toHaveBeenCalledWith(['/player']);
