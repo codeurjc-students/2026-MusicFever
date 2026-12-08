@@ -1,21 +1,26 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+
 import { Track, TrackPlayer } from '../model/track.model';
 import { QueueService } from './queue.services';
 import { PlaylistService } from './playlist.services';
+import { AuthService } from './auth.services';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PlayerStateService {
     readonly currentTrack = signal<TrackPlayer | null>(null);
+    private readonly authService = inject(AuthService);
     readonly isPlaying = signal<boolean>(false);
 
     private readonly queueService = inject(QueueService);
     private readonly playlistService = inject(PlaylistService);
 
     loadCurrentTrack(): void {
+        if (!this.authService.currentUser()) return;
+
         this.queueService.getTrackPlaying().subscribe({
-            next: (track) => this.currentTrack.set(track),
+            next: (track) => this.currentTrack.set(track)
         });
     }
 
@@ -53,12 +58,14 @@ export class PlayerStateService {
     readonly canGoNext = computed(() => this.currentTrack() !== null);
 
     refreshQueue(): void {
+        if (!this.authService.currentUser()) return;
+
         this.queueService.getUserQueue().subscribe({
-            next: (tracks) => this.queue.set(tracks),
+            next: (tracks) => this.queue.set(tracks)
         });
 
         this.queueService.hasPrevious().subscribe({
-            next: (value) => this.canGoPrevious.set(value),
+            next: (value) => this.canGoPrevious.set(value)
         });
     }
 
@@ -80,10 +87,7 @@ export class PlayerStateService {
     }
 
     loadPlayer(): void {
-        this.queueService.getTrackPlaying().subscribe({
-            next: (track) => this.currentTrack.set(track),
-        });
-
+        this.loadCurrentTrack();
         this.refreshQueue();
     }
 

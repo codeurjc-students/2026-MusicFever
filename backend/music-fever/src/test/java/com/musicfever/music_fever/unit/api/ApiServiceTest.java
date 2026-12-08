@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.musicfever.music_fever.dto.api.iTunes.iTunesAlbumDTO;
-import com.musicfever.music_fever.dto.api.lastFM.LastFMArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.ItemsPage;
 import com.musicfever.music_fever.dto.api.spotify.SearchResponse;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyAlbumDTO;
@@ -19,7 +18,6 @@ import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.api.spotify.TracksResponse;
 import com.musicfever.music_fever.service.api.ApiService;
-import com.musicfever.music_fever.service.api.LastFMService;
 import com.musicfever.music_fever.service.api.SpotifyService;
 import com.musicfever.music_fever.service.api.iTunesService;
 
@@ -30,16 +28,14 @@ public class ApiServiceTest {
     ApiService service;
     SpotifyService spotify;
     iTunesService iTunes;
-    LastFMService lastFM;
 
     @BeforeEach
     void setup() {
         // Given
         spotify = mock(SpotifyService.class);
         iTunes = mock(iTunesService.class);
-        lastFM = mock(LastFMService.class);
 
-        service = new ApiService(spotify, iTunes, lastFM);
+        service = new ApiService(spotify, iTunes);
     }
 
     @Test
@@ -198,22 +194,5 @@ public class ApiServiceTest {
         // Then
         assertSame(tracksTest, result);
         verify(spotify).getArtistsTopTracks(id);
-    }
-
-    @Test
-    @DisplayName("Get a Last.fm artist by name")
-    void getLastFMArtist_givenAnArtistName() {
-        // Given
-        String name = "Test Artist";
-        LastFMArtistDTO artistTest = new LastFMArtistDTO();
-
-        // When
-        when(lastFM.getArtist(name)).thenReturn(artistTest);
-
-        LastFMArtistDTO result = this.service.getLastFMArtist(name);
-
-        // Then
-        assertSame(artistTest, result);
-        verify(lastFM).getArtist(name);
     }
 }

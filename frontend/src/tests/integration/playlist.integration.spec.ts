@@ -1,15 +1,12 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, Input, input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  provideHttpClient,
-  withInterceptors,
-  HttpInterceptorFn,
-  HttpResponse
-} from '@angular/common/http';
+import { provideHttpClient, withInterceptors, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { firstValueFrom, from, of } from 'rxjs';
+import { firstValueFrom, from } from 'rxjs';
 import { vi } from 'vitest';
+import { By } from '@angular/platform-browser';
 
+import { PlaylistSelector } from '../../app/components/playlist-selector/playlist-selector';
 import { Player } from '../../app/pages/player/player';
 import { PlayerComponent } from '../../app/components/player-component/player-component';
 import { PlaylistCard } from '../../app/components/cards/playlist-card/playlist-card';
@@ -35,6 +32,8 @@ class PlayerComponentStub {}
 })
 class PlaylistCardStub {
   playlist = input.required<Playlist>();
+  @Input() selected = false;
+  @Input() mode = 0;
 }
 
 @Component({
@@ -140,14 +139,21 @@ describe('PlaylistService integration test', () => {
     })
     .overrideComponent(Player, {
       remove: {
-        imports: [PlayerComponent, PlaylistCard, TrackCard]
+        imports: [PlayerComponent, TrackCard]
       },
       add: {
         imports: [
           PlayerComponentStub,
-          PlaylistCardStub,
           TrackCardStub
         ]
+      }
+    })
+    .overrideComponent(PlaylistSelector, {
+      remove: {
+        imports: [PlaylistCard]
+      },
+      add: {
+        imports: [PlaylistCardStub]
       }
     })
     .compileComponents();
@@ -255,14 +261,25 @@ describe('PlaylistService integration test', () => {
     fixture = TestBed.createComponent(Player);
 
     try {
-      // Initialize Player and load personal playlists from the real API
+      // Initialize Player and PlaylistSelector
       fixture.detectChanges();
 
+      // Retrieve the PlaylistSelector child component
+      const playlistSelectorElement = fixture.debugElement.query(
+        By.directive(PlaylistSelector)
+      );
+
+      expect(playlistSelectorElement).not.toBeNull();
+
+      const playlistSelector: PlaylistSelector =
+        playlistSelectorElement.componentInstance;
+
+      // Verify that personal playlists are loaded from the real API
       await vi.waitFor(() => {
         fixture.detectChanges();
 
         expect(
-          fixture.componentInstance.personalPlaylists().some(
+          playlistSelector.personalPlaylists().some(
             item => item.id === savedPlaylist.id
           )
         ).toBe(true);
@@ -304,14 +321,14 @@ describe('PlaylistService integration test', () => {
         )
       ).toBe(false);
 
-      // Reload playlists in Player
-      fixture.componentInstance.getPersonalPlaylists();
+      // Reload playlists in PlaylistSelector
+      playlistSelector.getPersonalPlaylists();
 
       await vi.waitFor(() => {
         fixture.detectChanges();
 
         expect(
-          fixture.componentInstance.personalPlaylists().some(
+          playlistSelector.personalPlaylists().some(
             item => item.id === savedPlaylist.id
           )
         ).toBe(false);

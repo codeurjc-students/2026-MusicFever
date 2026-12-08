@@ -127,4 +127,13 @@ public class PlaylistService {
         playlist.addTrack(track);
         this.repository.save(playlist);
     }
+
+    public Playlist getPlaylistIfAuthorized(Long id, String username) {
+        Optional<Playlist> op = this.repository.findByIdAndOwnerOrAdmin(id, username);
+
+        if (op.isEmpty()){
+            throw new PlaylistNotFoundException();
+        }
+        return op.get();
+    }
 }

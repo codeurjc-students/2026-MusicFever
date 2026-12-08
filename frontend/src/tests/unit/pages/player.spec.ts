@@ -1,63 +1,57 @@
+
 import { Component, input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 
 import { Player } from '../../../app/pages/player/player';
 import { PlayerComponent } from '../../../app/components/player-component/player-component';
-import { PlaylistCard } from '../../../app/components/cards/playlist-card/playlist-card';
+import { PlaylistSelector } from '../../../app/components/playlist-selector/playlist-selector';
 import { TrackCard } from '../../../app/components/cards/track-card/track-card';
+import { RestrictedAccess } from '../../../app/components/restricted-access/restricted-access';
 
-import { Playlist } from '../../../app/model/playlist.model';
 import { Track } from '../../../app/model/track.model';
-
 import { AuthService } from '../../../app/services/auth.services';
 import { PlayerStateService } from '../../../app/services/player-state.services';
-import { PlaylistService } from '../../../app/services/playlist.services';
 
 // Child component stubs
+
 @Component({
   selector: 'app-player-component',
-  template: ''
+  standalone: true,
+  template: '<p>Music Player</p>'
 })
 class PlayerComponentStub {}
 
 @Component({
-  selector: 'app-playlist-card',
-  template: '<p>{{ playlist().name }}</p>'
+  selector: 'app-playlist-selector',
+  standalone: true,
+  template: '<p>Playlist Selector</p>'
 })
-class PlaylistCardStub {
-  playlist = input.required<Playlist>();
+class PlaylistSelectorStub {
+  mode = input.required<number>();
 }
 
 @Component({
   selector: 'app-track-card',
+  standalone: true,
   template: '<p>{{ track().name }}</p>'
 })
 class TrackCardStub {
   track = input.required<Track>();
-  mode = input(1);
+  mode = input<number>(1);
 }
+
+@Component({
+  selector: 'app-restricted-access',
+  standalone: true,
+  template: '<p>Unlock this feature</p>'
+})
+class RestrictedAccessStub {}
 
 describe('Player', () => {
   let fixture: ComponentFixture<Player>;
   let component: Player;
-
-  // Test playlist
-  const playlist: Playlist = {
-    id: 1,
-    name: 'Test playlist',
-    description: 'Test description',
-    creationDate: '2026-01-01',
-    size: 12,
-    image: {
-      width: 200,
-      height: 200,
-      url: 'test-playlist.jpg'
-    },
-    tracks: []
-  };
 
   // Test track
   const track: Track = {
@@ -89,29 +83,29 @@ describe('Player', () => {
     }
   };
 
-  // RouterMock
-  const routerMock = {
-    url: '/player',
-    navigate: vi.fn()
+  const secondTrack: Track = {
+    ...track,
+    id: 2,
+    name: 'Second test track'
   };
 
   // AuthServiceMock
   const authServiceMock = {
-    currentUser: signal({
-      username: 'Test user',
-      profilePicture: {
-        width: 100,
-        height: 100,
-        url: 'test-user.jpg'
-      }
-    } as {
+    currentUser: signal<{
       username: string;
       profilePicture: {
         width: number;
         height: number;
         url: string;
       };
-    } | null)
+    } | null>({
+      username: 'Test user',
+      profilePicture: {
+        width: 100,
+        height: 100,
+        url: 'test-user.jpg'
+      }
+    })
   };
 
   // PlayerStateServiceMock
@@ -119,12 +113,6 @@ describe('Player', () => {
     queue: signal<Track[]>([]),
     loadPlayer: vi.fn(),
     clearQueue: vi.fn()
-  };
-
-  // PlaylistServiceMock
-  const playlistServiceMock = {
-    getUserPlaylists: vi.fn(),
-    getGlobalPlaylists: vi.fn()
   };
 
   beforeEach(async () => {
@@ -141,29 +129,9 @@ describe('Player', () => {
 
     playerStateMock.queue.set([]);
 
-    playlistServiceMock.getUserPlaylists.mockReturnValue(of({
-      content: [playlist],
-      totalElements: 1,
-      totalPages: 1,
-      number: 0,
-      size: 10
-    }));
-
-    playlistServiceMock.getGlobalPlaylists.mockReturnValue(of({
-      content: [playlist],
-      totalElements: 1,
-      totalPages: 1,
-      number: 0,
-      size: 10
-    }));
-
     await TestBed.configureTestingModule({
       imports: [Player],
       providers: [
-        {
-          provide: Router,
-          useValue: routerMock
-        },
         {
           provide: AuthService,
           useValue: authServiceMock
@@ -171,22 +139,24 @@ describe('Player', () => {
         {
           provide: PlayerStateService,
           useValue: playerStateMock
-        },
-        {
-          provide: PlaylistService,
-          useValue: playlistServiceMock
         }
       ]
     })
     .overrideComponent(Player, {
       remove: {
-        imports: [PlayerComponent, PlaylistCard, TrackCard]
+        imports: [
+          PlayerComponent,
+          PlaylistSelector,
+          TrackCard,
+          RestrictedAccess
+        ]
       },
       add: {
         imports: [
           PlayerComponentStub,
-          PlaylistCardStub,
-          TrackCardStub
+          PlaylistSelectorStub,
+          TrackCardStub,
+          RestrictedAccessStub
         ]
       }
     })
@@ -198,275 +168,61 @@ describe('Player', () => {
     fixture.detectChanges();
   });
 
-  it('should initialize the player and load personal playlists', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // Initialization
+
+  it('should initialize the player', () => {
     expect(playerStateMock.loadPlayer)
       .toHaveBeenCalledTimes(1);
 
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledWith(0, 10);
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledTimes(1);
-
-    expect(component.selectedTab)
-      .toBe('personal');
+    expect(component.queue())
+      .toEqual([]);
   });
 
-  it('should display the personal playlists when authenticated', () => {
+  it('should use the queue from PlayerStateService', () => {
+    playerStateMock.queue.set([track]);
+
+    expect(component.queue())
+      .toEqual([track]);
+
+    expect(component.queue)
+      .toBe(playerStateMock.queue);
+  });
+
+  // Authenticated display
+
+  it('should display the player and playlist selector when authenticated', () => {
     const element = fixture.nativeElement;
 
     expect(element.querySelector('app-player-component'))
       .not.toBeNull();
 
-    expect(element.querySelector('app-playlist-card').textContent)
-      .toContain('Test playlist');
-
-    expect(element.querySelector('mat-paginator'))
+    expect(element.querySelector('app-playlist-selector'))
       .not.toBeNull();
 
-    expect(component.personalTotalElements)
-      .toBe(1);
-  });
-
-  it('should display the empty message when no personal playlists exist', () => {
-    component.personalPlaylists.set([]);
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement;
-
-    expect(element.textContent)
-      .toContain("You haven't created any playlists yet");
-
-    expect(element.querySelector('app-playlist-card'))
+    expect(element.querySelector('app-restricted-access'))
       .toBeNull();
 
-    expect(element.querySelector('mat-paginator'))
-      .toBeNull();
-  });
-
-  it('should load global playlists when the global tab is selected', () => {
-    const tabs = fixture.nativeElement.querySelectorAll('a[mat-tab-link]');
-
-    tabs[0].click();
-    fixture.detectChanges();
-
-    expect(component.selectedTab)
-      .toBe('global');
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .toHaveBeenCalledWith(0, 10);
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .toHaveBeenCalledTimes(1);
-
-    expect(component.globalPlaylists())
-      .toEqual([playlist]);
-
-    expect(fixture.nativeElement.querySelector('app-playlist-card').textContent)
-      .toContain('Test playlist');
-  });
-
-  it('should display the empty message when no global playlists exist', () => {
-    component.onTabChange('global');
-    component.globalPlaylists.set([]);
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement;
-
-    expect(element.textContent)
-      .toContain('No playlists available');
-
-    expect(element.querySelector('app-playlist-card'))
-      .toBeNull();
-  });
-
-  it('should load personal playlists when returning to the personal tab', () => {
-    component.onTabChange('global');
-
-    component.onTabChange('personal');
-    fixture.detectChanges();
-
-    expect(component.selectedTab)
-      .toBe('personal');
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledTimes(2);
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenLastCalledWith(0, 10);
-  });
-
-  it('should not reload playlists when selecting the current tab', () => {
-    component.onTabChange('personal');
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledTimes(1);
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .not.toHaveBeenCalled();
-  });
-
-  it('should update pagination when browsing personal playlists', () => {
-    playlistServiceMock.getUserPlaylists.mockReturnValue(of({
-      content: [playlist],
-      totalElements: 25,
-      totalPages: 3,
-      number: 1,
-      size: 10
-    }));
-
-    component.onPersonalPageChange({
-      pageIndex: 1,
-      pageSize: 10,
-      length: 25
-    });
-    fixture.detectChanges();
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledWith(1, 10);
-
-    expect(component.personalPageIndex)
-      .toBe(1);
-
-    expect(component.personalTotalElements)
-      .toBe(25);
-
-    expect(component.personalPlaylists())
-      .toEqual([playlist]);
-  });
-
-  it('should update pagination when browsing global playlists', () => {
-    component.onTabChange('global');
-
-    playlistServiceMock.getGlobalPlaylists.mockReturnValue(of({
-      content: [playlist],
-      totalElements: 25,
-      totalPages: 3,
-      number: 1,
-      size: 10
-    }));
-
-    component.onGlobalPageChange({
-      pageIndex: 1,
-      pageSize: 10,
-      length: 25
-    });
-    fixture.detectChanges();
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .toHaveBeenCalledWith(1, 10);
-
-    expect(component.globalPageIndex)
-      .toBe(1);
-
-    expect(component.globalTotalElements)
-      .toBe(25);
-
-    expect(component.globalPlaylists())
-      .toEqual([playlist]);
-  });
-
-  it('should update the page size when pagination changes', () => {
-    component.onPersonalPageChange({
-      pageIndex: 0,
-      pageSize: 20,
-      length: 25
-    });
-
-    expect(component.personalPageSize)
-      .toBe(20);
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledWith(0, 20);
-  });
-
-  it('should display the empty queue message when no tracks exist', () => {
-    const element = fixture.nativeElement;
-
-    expect(element.querySelector('.empty-queue').textContent)
-      .toContain('Empty queue!');
-
-    expect(element.querySelector('app-track-card'))
-      .toBeNull();
-
-    expect(element.querySelector('.clear-queue-button'))
-      .toBeNull();
-  });
-
-  it('should display queued tracks', () => {
-    playerStateMock.queue.set([track]);
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement;
-
-    expect(element.querySelector('app-track-card').textContent)
-      .toContain('Test track');
-
-    expect(element.querySelector('app-track-card').getAttribute('ng-reflect-mode'))
-      .toBeNull();
-
-    expect(element.querySelector('.empty-queue'))
-      .toBeNull();
-
-    expect(element.querySelector('.clear-queue-button'))
+    expect(element.querySelector('.row-display'))
       .not.toBeNull();
   });
 
-  it('should clear the queue when confirmed', () => {
-    playerStateMock.queue.set([track]);
-    fixture.detectChanges();
+  it('should configure the playlist selector in mode 1', () => {
+    const selector = fixture.debugElement.query(
+      By.directive(PlaylistSelectorStub)
+    ).componentInstance as PlaylistSelectorStub;
 
-    const confirmMock = vi.fn().mockReturnValue(true);
-    vi.stubGlobal('confirm', confirmMock);
+    expect(selector.mode())
+      .toBe(1);
 
-    try {
-      const button = fixture.nativeElement.querySelector('.clear-queue-button');
-
-      button.click();
-
-      expect(confirmMock)
-        .toHaveBeenCalledWith('Are you sure you want to clear the queue?');
-
-      expect(playerStateMock.clearQueue)
-        .toHaveBeenCalledTimes(1);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(fixture.nativeElement.querySelector('app-playlist-selector').textContent)
+      .toContain('Playlist Selector');
   });
 
-  it('should not clear the queue when cancelled', () => {
-    playerStateMock.queue.set([track]);
-    fixture.detectChanges();
-
-    const confirmMock = vi.fn().mockReturnValue(false);
-    vi.stubGlobal('confirm', confirmMock);
-
-    try {
-      const button = fixture.nativeElement.querySelector('.clear-queue-button');
-
-      button.click();
-
-      expect(confirmMock)
-        .toHaveBeenCalledTimes(1);
-
-      expect(playerStateMock.clearQueue)
-        .not.toHaveBeenCalled();
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('should navigate to the playlist creation page when clicked', () => {
-    const button = fixture.nativeElement.querySelector('.purple-btn');
-
-    button.click();
-
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/create-playlist']);
-
-    expect(routerMock.navigate)
-      .toHaveBeenCalledTimes(1);
-  });
+  // Unauthenticated display
 
   it('should display restricted access when unauthenticated', () => {
     authServiceMock.currentUser.set(null);
@@ -474,80 +230,318 @@ describe('Player', () => {
 
     const element = fixture.nativeElement;
 
-    expect(element.querySelector('.restricted-access').textContent)
+    expect(element.querySelector('app-restricted-access'))
+      .not.toBeNull();
+
+    expect(element.querySelector('app-restricted-access').textContent)
       .toContain('Unlock this feature');
 
     expect(element.querySelector('app-player-component'))
       .toBeNull();
 
-    expect(element.querySelector('app-playlist-card'))
+    expect(element.querySelector('app-playlist-selector'))
       .toBeNull();
 
     expect(element.querySelector('app-track-card'))
       .toBeNull();
   });
 
-  it('should navigate to login when clicked', () => {
+  it('should update the displayed content when authentication changes', () => {
     authServiceMock.currentUser.set(null);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelectorAll(
-      '.restricted-access button'
-    )[0];
+    expect(fixture.nativeElement.querySelector('app-restricted-access'))
+      .not.toBeNull();
 
-    button.click();
-
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/login'], {
-        queryParams: {
-          returnUrl: '/player'
-        }
-      });
-
-    expect(routerMock.navigate)
-      .toHaveBeenCalledTimes(1);
-  });
-
-  it('should navigate to registration when clicked', () => {
-    authServiceMock.currentUser.set(null);
+    authServiceMock.currentUser.set({
+      username: 'Test user',
+      profilePicture: {
+        width: 100,
+        height: 100,
+        url: 'test-user.jpg'
+      }
+    });
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelectorAll(
-      '.restricted-access button'
-    )[1];
+    expect(fixture.nativeElement.querySelector('app-player-component'))
+      .not.toBeNull();
 
-    button.click();
+    expect(fixture.nativeElement.querySelector('app-playlist-selector'))
+      .not.toBeNull();
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/register'], {
-        queryParams: {
-          returnUrl: '/player'
-        }
-      });
-
-    expect(routerMock.navigate)
-      .toHaveBeenCalledTimes(1);
+    expect(fixture.nativeElement.querySelector('app-restricted-access'))
+      .toBeNull();
   });
 
-  it('should handle an error when loading personal playlists', () => {
-    const error = new Error('Playlist error');
-    const consoleErrorMock = vi.spyOn(console, 'error')
-      .mockImplementation(() => {});
+  // Empty queue
 
-    try {
-      playlistServiceMock.getUserPlaylists.mockReturnValue(
-        throwError(() => error)
+  it('should display the empty queue message', () => {
+    const element = fixture.nativeElement;
+
+    expect(element.querySelector('.empty-queue'))
+      .not.toBeNull();
+
+    expect(element.querySelector('.empty-queue .title').textContent)
+      .toContain('Empty queue!');
+
+    expect(element.querySelector('.empty-queue .description').textContent)
+      .toContain(
+        'Add music to queue through the search option or choose a playlist.'
       );
 
-      component.getPersonalPlaylists();
+    expect(element.querySelector('.empty-queue mat-icon').textContent)
+      .toContain('playlist_add');
+  });
 
-      expect(consoleErrorMock)
-        .toHaveBeenCalledWith(error);
+  it('should hide the clear queue button when the queue is empty', () => {
+    const element = fixture.nativeElement;
 
-      expect(component.personalPlaylists())
-        .toEqual([playlist]);
-    } finally {
-      consoleErrorMock.mockRestore();
-    }
+    expect(element.querySelector('.clear-queue-button'))
+      .toBeNull();
+
+    expect(element.querySelector('app-track-card'))
+      .toBeNull();
+
+    expect(element.querySelector('.scroll-content'))
+      .toBeNull();
+  });
+
+  // Queue display
+
+  it('should display the queued tracks', () => {
+    playerStateMock.queue.set([track, secondTrack]);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+    const cards = element.querySelectorAll('app-track-card');
+
+    expect(cards.length)
+      .toBe(2);
+
+    expect(cards[0].textContent)
+      .toContain('Test track');
+
+    expect(cards[1].textContent)
+      .toContain('Second test track');
+
+    expect(element.querySelector('.empty-queue'))
+      .toBeNull();
+
+    expect(element.querySelector('.scroll-content'))
+      .not.toBeNull();
+  });
+
+  it('should configure queued track cards in mode 2', () => {
+    playerStateMock.queue.set([track, secondTrack]);
+    fixture.detectChanges();
+
+    const cards = fixture.debugElement.queryAll(
+      By.directive(TrackCardStub)
+    );
+
+    expect(cards.length)
+      .toBe(2);
+
+    expect(cards[0].componentInstance.track())
+      .toEqual(track);
+
+    expect(cards[0].componentInstance.mode())
+      .toBe(2);
+
+    expect(cards[1].componentInstance.track())
+      .toEqual(secondTrack);
+
+    expect(cards[1].componentInstance.mode())
+      .toBe(2);
+  });
+
+  it('should update the displayed queue when tracks are added', () => {
+    playerStateMock.queue.set([track]);
+    fixture.detectChanges();
+
+    let cards = fixture.nativeElement.querySelectorAll('app-track-card');
+
+    expect(cards.length)
+      .toBe(1);
+
+    playerStateMock.queue.set([track, secondTrack]);
+    fixture.detectChanges();
+
+    cards = fixture.nativeElement.querySelectorAll('app-track-card');
+
+    expect(cards.length)
+      .toBe(2);
+
+    expect(cards[1].textContent)
+      .toContain('Second test track');
+  });
+
+  it('should update the displayed queue when tracks are removed', () => {
+    playerStateMock.queue.set([track, secondTrack]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('app-track-card').length)
+      .toBe(2);
+
+    playerStateMock.queue.set([secondTrack]);
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelectorAll('app-track-card');
+
+    expect(cards.length)
+      .toBe(1);
+
+    expect(cards[0].textContent)
+      .toContain('Second test track');
+  });
+
+  it('should display the empty queue message when the queue becomes empty', () => {
+    playerStateMock.queue.set([track]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.empty-queue'))
+      .toBeNull();
+
+    playerStateMock.queue.set([]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.empty-queue'))
+      .not.toBeNull();
+
+    expect(fixture.nativeElement.querySelector('app-track-card'))
+      .toBeNull();
+
+    expect(fixture.nativeElement.querySelector('.clear-queue-button'))
+      .toBeNull();
+  });
+
+  // Clear queue
+
+  it('should display the clear queue button when tracks exist', () => {
+    playerStateMock.queue.set([track]);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+    const button = element.querySelector('.clear-queue-button');
+
+    expect(button)
+      .not.toBeNull();
+
+    expect(button.textContent)
+      .toContain('delete_sweep');
+  });
+
+  it('should clear the queue when the user confirms', () => {
+    playerStateMock.queue.set([track]);
+    fixture.detectChanges();
+
+    const confirmMock = vi.fn().mockReturnValue(true);
+    vi.stubGlobal('confirm', confirmMock);
+
+    const button = fixture.nativeElement.querySelector('.clear-queue-button');
+
+    button.click();
+
+    expect(confirmMock)
+      .toHaveBeenCalledWith(
+        'Are you sure you want to clear the queue?'
+      );
+
+    expect(confirmMock)
+      .toHaveBeenCalledTimes(1);
+
+    expect(playerStateMock.clearQueue)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should not clear the queue when the user cancels', () => {
+    playerStateMock.queue.set([track]);
+    fixture.detectChanges();
+
+    const confirmMock = vi.fn().mockReturnValue(false);
+    vi.stubGlobal('confirm', confirmMock);
+
+    const button = fixture.nativeElement.querySelector('.clear-queue-button');
+
+    button.click();
+
+    expect(confirmMock)
+      .toHaveBeenCalledWith(
+        'Are you sure you want to clear the queue?'
+      );
+
+    expect(playerStateMock.clearQueue)
+      .not.toHaveBeenCalled();
+
+    expect(component.queue())
+      .toEqual([track]);
+  });
+
+  it('should call the player state service only after confirmation', () => {
+    const confirmMock = vi.fn()
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true);
+
+    vi.stubGlobal('confirm', confirmMock);
+
+    component.clearQueue();
+
+    expect(playerStateMock.clearQueue)
+      .not.toHaveBeenCalled();
+
+    component.clearQueue();
+
+    expect(confirmMock)
+      .toHaveBeenCalledTimes(2);
+
+    expect(playerStateMock.clearQueue)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep displaying tracks when clearing the queue is cancelled', () => {
+    playerStateMock.queue.set([track, secondTrack]);
+    fixture.detectChanges();
+
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(false));
+
+    fixture.nativeElement.querySelector('.clear-queue-button').click();
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelectorAll('app-track-card');
+
+    expect(cards.length)
+      .toBe(2);
+
+    expect(fixture.nativeElement.querySelector('.clear-queue-button'))
+      .not.toBeNull();
+
+    expect(playerStateMock.clearQueue)
+      .not.toHaveBeenCalled();
+  });
+
+  it('should display the empty queue after the service updates its state', () => {
+    playerStateMock.queue.set([track]);
+    fixture.detectChanges();
+
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+
+    playerStateMock.clearQueue.mockImplementation(() => {
+      playerStateMock.queue.set([]);
+    });
+
+    fixture.nativeElement.querySelector('.clear-queue-button').click();
+    fixture.detectChanges();
+
+    expect(playerStateMock.clearQueue)
+      .toHaveBeenCalledTimes(1);
+
+    expect(component.queue())
+      .toEqual([]);
+
+    expect(fixture.nativeElement.querySelector('.empty-queue'))
+      .not.toBeNull();
+
+    expect(fixture.nativeElement.querySelector('app-track-card'))
+      .toBeNull();
   });
 });

@@ -3,7 +3,7 @@
 }
 
 .sep {
-    margin: 2%;
+    margin: 0.5%;
 }
 
 .logo {
@@ -18,6 +18,22 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+
+#page-layout > :not(router-outlet) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}
+
+.row-display {
+    /* Layout */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
 }
 
 .tab-layout {
@@ -123,6 +139,11 @@
     line-height: 130%;
 }
 
+.description.justify {
+    padding-left: 1%;
+    text-align: left;
+}
+
 /* TBD Display */
 .tbd-container {
   display: flex;
@@ -181,38 +202,14 @@ button:disabled {
     opacity: 0.4;
 }
 
-/* Restricted Access */
-.restricted-access {
+.left {
     display: flex;
+    width: 100%;
+    height: 100%;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 16px;
-    min-height: calc(100dvh - 250px);
-}
-
-mat-icon.lock-icon {
-    color: #7c3aed;
-    background: #f0e7ff;
-    border-radius: 50%;
-    padding: 20px;
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
-}
-
-.restricted-access h3,
-.restricted-access p {
-    margin: 0;
-}
-
-.restricted-access button[mat-flat-button] {
-    background-color: #7c3aed;
-    color: white;
-}
-
-.restricted-access button[mat-stroked-button] {
-    color: #7c3aed;
-    border-color: #7c3aed;
+    margin-top: 10px;
+    justify-content: left;
+    align-content: left;
+    text-align: left;
+    gap: 20px;
 }

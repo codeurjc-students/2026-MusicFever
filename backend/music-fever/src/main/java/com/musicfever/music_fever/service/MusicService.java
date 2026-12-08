@@ -9,13 +9,11 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.api.iTunes.iTunesAlbumDTO;
-import com.musicfever.music_fever.dto.api.lastFM.LastFMArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.ItemsPage;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyAlbumDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.api.spotify.TracksResponse;
-import com.musicfever.music_fever.mapper.api.LastFMArtistMapper;
 import com.musicfever.music_fever.mapper.api.SpotifyAlbumMapper;
 import com.musicfever.music_fever.mapper.api.SpotifyArtistMapper;
 import com.musicfever.music_fever.mapper.api.SpotifyTrackMapper;
@@ -59,10 +57,8 @@ public class MusicService {
 
     public synchronized Artist loadArtist(SpotifyArtistDTO basicArtist){
         SpotifyArtistDTO spotifyArtist = this.apiService.getSpotifyArtist(basicArtist.getId());
-        LastFMArtistDTO lastFMArtist = this.apiService.getLastFMArtist(basicArtist.getName());
         Artist newArtist = new Artist();
         SpotifyArtistMapper.updateEntity(spotifyArtist, newArtist);
-        LastFMArtistMapper.updateEntity(lastFMArtist, newArtist);
         return this.artistRepository.save(newArtist);
     }
 

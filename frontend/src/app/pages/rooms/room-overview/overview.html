@@ -1,0 +1,156 @@
+@if(room(); as room){
+    <div class="room-header">
+        <div class="header">
+            <h2>Room {{ room.code }}</h2>
+
+            @if(room.role === 'HOST'){
+                <button matFab extended class="red-btn" (click)="closeRoom()">
+                    <mat-icon>cancel</mat-icon>
+                    Close Room
+                </button>
+            }@else {
+                <button mat-button class="red-btn"
+                    (click)="leaveRoom()">
+                    <mat-icon>logout</mat-icon>
+                    Leave Room
+                </button>
+            }
+        </div>
+        
+        <div class="row-display">
+            <p class="description">Host</p>
+            <mat-icon class="icon">person_outline</mat-icon>
+            <p class="description"><span class="purple">
+                @if(room.role === 'HOST'){
+                    You
+                } @else {
+                    {{ room.hostName }}
+                }
+            </span></p>
+            <div class="vertical-divider"></div>
+            <p class="description">Participants</p>
+            <mat-icon class="icon">people_outline</mat-icon>
+            <p class="description"><span>{{ room.numberOfParticipants }}</span> connected</p>
+        </div>
+    </div>
+
+    <div class="sep"></div>
+    <hr>
+    <div class="sep"></div>
+
+    <div class="row-display room-layout">
+        @if(room.role === 'HOST'){
+            <div class="column-display room-sidebar">
+                <div class="container">
+                    <qrcode
+                        [qrdata]="'http://localhost:4200/rooms/' + room.code"
+                        [width]="170"
+                        [colorDark]="'#48217A'"
+                        [errorCorrectionLevel]="'M'"
+                        (qrCodeURL)="qrDownloadUrl.set($event)">
+                    </qrcode>
+                    <div class="qr-actions">
+                        <p class="description center">Scan to join</p>
+
+                        <a mat-icon-button
+                            [href]="qrDownloadUrl()"
+                            [download]="'room-' + room.code + '.png'">
+                            <mat-icon>download</mat-icon>
+                        </a>
+                    </div>
+                    <hr>
+                    <div class="left">
+                        <p class="description">Room Code</p>
+                        <div class="room-code">
+                            <span>{{ room.code }}</span>
+
+                            <button class="copy-btn" (click)="copyCode(room.code)">
+                                <mat-icon>content_copy</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container default-playlist">
+                    <div class="row-display playlist-header">
+                        <mat-icon>queue_music</mat-icon>
+                        <h3>Default Playlist</h3>
+                    </div>
+
+                    <div class="row-display">
+                        <img class="playlist-image" [src]="room.defaultPlaylist.image.url || '/image_not_found.png'">
+                        
+                        <div class="playlist-info">
+                            <h4>{{ room.defaultPlaylist.name }}</h4>
+                            <p class="description">
+                                {{ room.defaultPlaylist.size }} songs
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        <app-player-component
+            [mode]="2"
+            [roomId]="room.id"
+            [showControls]="room.role === 'HOST'"
+            (queueChanged)="loadQueue()" />
+
+        <div class="container" [style.max-height.px]="room.role === 'PARTICIPANT' ? 371 : 437">
+            <div class="row-display queue-header">
+                <h4>Queue</h4>
+                <div class="gap"></div>
+                <button mat-icon-button (click)="refreshRoom()">
+                    <mat-icon>refresh</mat-icon>
+                </button>
+                <div class="tab">
+                    <p id="tab-name">{{ queue().length }} songs</p>
+                </div>
+            </div>
+
+            <div class="sep"></div>
+            <hr>
+            <div class="sep"></div>
+
+            <div class="scroll-content">
+                @for (track of queue(); track $index) {
+                    <app-track-card [track]="track" [mode]="3"/>
+                } @empty {
+                    <div class="empty-queue">
+                        <mat-icon>playlist_add</mat-icon>
+                        <p class="title">Empty queue!</p>
+                        <p class="description center">Music has been not added yet</p>
+                        <p class="description center">Default playlist playing until someone in the room adds music</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="row-display search-layout">
+        <app-search-component
+            (trackSelected)="addTrackToQueue($event)" />
+
+        @if (room.role === 'HOST') {
+            <div class="container add-mode-container">
+                <mat-radio-group
+                    [value]="addMode()"
+                    (change)="addMode.set($event.value)"
+                    class="add-mode">
+
+                    <mat-radio-button value="HOST">
+                        As host
+                    </mat-radio-button>
+
+                    <mat-radio-button value="PARTICIPANT">
+                        As participant
+                    </mat-radio-button>
+
+                </mat-radio-group>
+            </div>
+        }
+    </div>
+}

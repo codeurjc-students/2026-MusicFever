@@ -1,0 +1,91 @@
+<div class="fill-container">
+    <div class="row-display">
+        @if (selectedOption() === "JOIN"){
+            <div class="room-selector display">
+                <mat-icon>person_add</mat-icon>
+                <p class="title">Join Room</p>
+                <p class="description">Join a friend's room entering its code</p>
+                <hr>
+                <div class="left">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Insert Room code *</mat-label>
+                        <input matInput
+                            [formControl]="roomCode"
+                            maxlength="6"
+                            autocomplete="off">
+                        
+                        @if (roomCode.hasError('invalidCode')) {
+                            <mat-error>Invalid room code</mat-error>
+                        }
+                    </mat-form-field>
+
+                    @if(!authService.currentUser()){
+                        <div class="anonymous-display">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Insert Username</mat-label>
+                                <input matInput
+                                    [formControl]="username"
+                                    autocomplete="off">
+                                
+                                @if (username.hasError('userAlreadyExists')) {
+                                    <mat-error>This username already exists in the room</mat-error>
+                                }
+
+                                @if (username.hasError('pattern')) {
+                                    <mat-error>Username cannot start with an underscore</mat-error>
+                                }
+
+                            </mat-form-field>
+                            <p class="addition">Everyone will see your name (it is optional)
+                                or <a class="login-link" (click)="login()">Log in</a>
+                            </p>
+                        </div>
+                    }
+                    <button mat-button class="purple-btn"
+                        (click)="joinRoom()"
+                        [disabled]="roomCode.value.trim().length !== 6 || username.invalid">
+                        <mat-icon>login</mat-icon>
+                        Join Room
+                    </button>
+                </div>
+            </div>
+        }@else {
+            <button class="btn-room-selector" (click)="tabJoinRoom()">
+                <mat-icon>person_add</mat-icon>
+                <p class="title">Join Room</p>
+                <p class="description">Join a friend's room entering its code</p>
+            </button>
+        }
+        
+        @if (selectedOption() === "CREATE"){
+            <div class="room-selector display">
+                <mat-icon>library_music</mat-icon>
+                <p class="title">Create Room</p>
+                <p class="description">Create a room and start listening to music with your friends</p>
+                <hr>
+                <div class="left">
+                    @if(authService.currentUser()){
+                        <app-playlist-selector
+                            [mode]="2"
+                            (playlistSelected)="onPlaylistSelected($event)" />
+                        <button mat-button class="purple-btn"
+                            (click)="createRoom()"
+                            [disabled]="!selectedPlaylist()">
+                            <mat-icon>add</mat-icon>
+                            Create Room
+                        </button>
+                    } @else {
+                        <app-restricted-access />
+                    }
+                </div>
+            </div>
+        } @else {
+            <button class="btn-room-selector" (click)="tabCreateRoom()">
+                <mat-icon>library_music</mat-icon>
+                <p class="title">Create Room</p>
+                <p class="description">Create a room and start listening to music with your friends</p>
+            </button>
+        }
+        
+    </div>
+</div>

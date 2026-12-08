@@ -1,0 +1,20 @@
+<div class="container">
+    <div class="column-display">
+        <div class="info-container">
+            <p id="main-name">Room {{ room().code }}</p>
+            <p id="secondary-text">
+                    {{ room().hostName }} · {{room().createdAt }}
+            </p>
+        </div>
+        <div class="tab-layout">
+            <div class="tab">
+                <p id="tab-name">{{ room().role }}</p>
+            </div>
+        </div>
+        <button mat-button class="purple-btn"
+            (click)="goToOverview()">
+            View Details
+            <mat-icon iconPositionEnd>login</mat-icon>
+        </button>
+    </div>
+</div>

@@ -3,7 +3,7 @@
         <mat-spinner diameter="40"></mat-spinner>
     </div>
 } @else if (album()) {
-    <div class="container">
+    <div class="container album-container">
         <div class="row-display">
             <img [src]="album()?.bigImage.url" alt="Album image">
             <div class="column-display">
@@ -28,7 +28,7 @@
 
         <div id="tracklist">
             <p class="description">tracklist</p>
-            <div class="container">
+            <div class="container results-container">
                 <div class="scroll-content">
                     @for (track of tracklist(); track track.number) {
                         <app-track-card [track]="track" />

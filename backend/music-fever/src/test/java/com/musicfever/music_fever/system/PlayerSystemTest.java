@@ -96,9 +96,24 @@ public class PlayerSystemTest {
         WebElement searchInput = wait.until(ExpectedConditions.elementToBeClickable(
             By.cssSelector("app-top-header #search-input")
         ));
+
         searchInput.clear();
         searchInput.sendKeys("raye");
         driver.findElement(By.cssSelector("app-top-header #submit-search")).click();
+
+        // Wait for the search results
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.id("results")
+        ));
+
+        // Expand the search if no artists are found
+        if (driver.findElements(By.cssSelector(
+            ".scroll-content app-artist-card"
+        )).isEmpty()) {
+            wait.until(ExpectedConditions.elementToBeClickable(
+                By.id("forceExternal")
+            )).click();
+        }
 
         // Select the first artist displayed
         try {
@@ -111,8 +126,6 @@ public class PlayerSystemTest {
             artistCard.click();
 
         } catch (TimeoutException e) {
-            System.out.println("URL: " + driver.getCurrentUrl());
-            System.out.println("BODY: " + driver.findElement(By.tagName("body")).getText());
             throw e;
         }
 
@@ -120,6 +133,7 @@ public class PlayerSystemTest {
         WebElement popularTracksTab = wait.until(ExpectedConditions.elementToBeClickable(
             By.xpath("//*[@role='tab' and normalize-space(.)='popular tracks']")
         ));
+
         popularTracksTab.click();
 
         // Get the tracks displayed in the active tab

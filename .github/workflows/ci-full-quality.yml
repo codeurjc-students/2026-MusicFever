@@ -98,7 +98,6 @@ jobs:
           SSL_KEY_PASSWORD: ${{ secrets.SSL_KEY_PASSWORD }}
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
 
       - name: Wait for backend
         run: |

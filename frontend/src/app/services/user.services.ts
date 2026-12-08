@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { UserDisplay } from '../model/user.model';
+import { Room } from '../model/room.model';
 
 @Injectable({
   providedIn: 'root',
@@ -24,5 +25,11 @@ export class UserService {
       { email, profilePicture },
       { withCredentials: true },
     );
+  }
+
+  getUserRooms(): Observable<Room[]> {
+    return this.http.get<Room[]>(`${this.apiUrl}/rooms`, {
+        withCredentials: true
+    });
   }
 }

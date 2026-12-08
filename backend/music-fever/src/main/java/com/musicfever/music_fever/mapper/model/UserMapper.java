@@ -23,6 +23,7 @@ public interface UserMapper {
     @Mapping(target = "musicProvider", ignore = true)
     @Mapping(target = "accountCreatedDate", ignore = true)
     @Mapping(target = "userQueue", ignore = true)
+    @Mapping(target = "activeRoom", ignore = true)
     UserEntity toDomain(ActiveUserDTO userDTO);
 
     UserDTO toDTO(UserEntity user);

@@ -183,3 +183,133 @@ button:hover {
     font-size: 13px;
     color: #8A8192;
 }
+
+.container.selectable {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.container.selectable:hover {
+    background-color: #F3E8FF;
+}
+
+/* Compact Card - Mode 2 */
+.container.compact {
+    padding: 6px 10px;
+    gap: 10px;
+    border-radius: 10px;
+    border-width: 1px;
+}
+
+.compact .column-display {
+    gap: 12px;
+    justify-content: flex-start;
+}
+
+.compact img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.compact .info-container {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    gap: 0;
+}
+
+.compact #main-name {
+    font-size: 14px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.container.compact.selected {
+    background-color: #F3E8FF;
+    border-color: #7C3AED;
+}
+
+/* Purple Btn */
+button.purple-btn {
+  background-color: #7c3aed;
+  color: #fff;
+  box-shadow: none;
+  padding: 6px 15px;
+  height: auto;
+}
+
+button.purple-btn:hover,
+button.purple-btn:focus-visible,
+button.purple-btn:active {
+  box-shadow: none;
+}
+
+button.purple-btn mat-icon {
+  color: inherit;
+  margin-inline-end: 4px;
+}
+
+.participant-picture {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background-color: #e5e5e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.participant-picture mat-icon {
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+    color: #999;
+}
+
+.room-track-details {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-left: auto;
+}
+
+.track-dates {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    color: #a39bad;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.room-track-details .tab {
+    min-width: 90px;
+    text-align: center;
+}
+
+.room-track-details .bubble {
+    flex-shrink: 0;
+}
+
+.room-track-details .tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: 0;
+    padding: 4px 10px;
+    align-self: center;
+    white-space: nowrap;
+}
+.room-track-details #tab-name {
+    margin: 0;
+    text-align: center;
+}

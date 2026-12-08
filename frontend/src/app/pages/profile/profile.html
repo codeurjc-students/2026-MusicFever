@@ -143,50 +143,73 @@
     </mat-tab>
 
     <mat-tab>
-      <ng-template mat-tab-label>
-        <mat-icon>headphones</mat-icon>
-        <span class="tab-section">My Rooms</span>
-      </ng-template>
+        <ng-template mat-tab-label>
+            <mat-icon>headphones</mat-icon>
+            <span class="tab-section">My Rooms</span>
+        </ng-template>
 
-      <div class="sep"></div>
-      <div class="sep"></div>
-      <div class="container">
-        <mat-tab-group class="profile-room-filter" [mat-stretch-tabs]="false">
-          <mat-tab label="All">
-            <div class="sep"></div>
-            <div class="container" id="min-height">
-              <div class="tbd-container">
-                <span class="tbd-icon" aria-hidden="true">✦</span>
-                <h2>Coming soon</h2>
-                <p>We're working on this feature. Stay tuned!</p>
-              </div>
-            </div>
-          </mat-tab>
+        <div class="sep"></div>
 
-          <mat-tab label="Hosted">
-            <div class="sep"></div>
-            <div class="container" id="min-height">
-              <div class="tbd-container">
-                <span class="tbd-icon" aria-hidden="true">✦</span>
-                <h2>Coming soon</h2>
-                <p>We're working on this feature. Stay tuned!</p>
-              </div>
-            </div>
-          </mat-tab>
+        <div class="container">
+            @if (selectedRoom(); as room) {
+                <app-room-overview
+                    [room]="room"
+                    (back)="closeOverview()" />
+            } @else {
+                <mat-tab-group
+                    class="profile-room-filter"
+                    [mat-stretch-tabs]="false"
+                    [selectedIndex]="selectedRoomTab()"
+                    (selectedIndexChange)="onRoomTabChange($event)">
 
-          <mat-tab label="Joined">
-            <div class="sep"></div>
-            <div class="container" id="min-height">
-              <div class="tbd-container">
-                <span class="tbd-icon" aria-hidden="true">✦</span>
-                <h2>Coming soon</h2>
-                <p>We're working on this feature. Stay tuned!</p>
-              </div>
-            </div>
-          </mat-tab>
-        </mat-tab-group>
-      </div>
+                    <mat-tab [label]="'All (' + rooms().length + ')'">
+                        <ng-container *ngTemplateOutlet="roomList" />
+                    </mat-tab>
 
+                    <mat-tab [label]="'Hosted (' + hostedRooms().length + ')'">
+                        <ng-container *ngTemplateOutlet="roomList" />
+                    </mat-tab>
+
+                    <mat-tab [label]="'Joined (' + joinedRooms().length + ')'">
+                        <ng-container *ngTemplateOutlet="roomList" />
+                    </mat-tab>
+
+                </mat-tab-group>
+
+                <ng-template #roomList>
+                    <div class="sep"></div>
+
+                    <div class="container" id="min-height">
+                        <div class="scroll-content">
+                            @for (room of paginatedRooms(); track room.id) {
+                                <app-room-card
+                                    [room]="room"
+                                    (viewDetails)="openOverview($event)" />
+                            } @empty {
+                                <div class="empty-rooms">
+                                    <mat-icon>playlist_add</mat-icon>
+                                    <p class="title">No rooms yet!</p>
+                                    <p class="description">
+                                        Host or join a room to see them here!
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (filteredRooms().length > 0) {
+                        <mat-paginator
+                            [length]="filteredRooms().length"
+                            [pageIndex]="pageIndex()"
+                            [pageSize]="pageSize()"
+                            [pageSizeOptions]="[5, 10, 20]"
+                            (page)="onPageChange($event)"
+                            showFirstLastButtons>
+                        </mat-paginator>
+                    }
+                </ng-template>
+            }
+        </div>
     </mat-tab>
   </mat-tab-group>
 }

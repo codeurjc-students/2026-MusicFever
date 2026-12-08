@@ -1,0 +1,121 @@
+<div class="room-overview">
+    <button mat-button class="back-btn" (click)="back.emit()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to my rooms
+    </button>
+
+    <div class="overview-header">
+        <img class="room-cover" src="/image_not_found.png">
+        <div class="overview-info">
+            <h4>Overview</h4>
+
+            <div class="overview-details">
+                <dl>
+                    <dt>Room Code</dt>
+                    <dd>{{ room().code }}</dd>
+                </dl>
+
+                <dl>
+                    <dt>Session Date</dt>
+                    <dd>{{ room().createdAt }}</dd>
+                </dl>
+
+                <dl>
+                    <dt>Host</dt>
+                    <dd class="row-display">
+                        <mat-icon>account_circle</mat-icon>
+                        {{ room().hostName }}
+                    </dd>
+                </dl>
+
+                <dl>
+                    <dt>Participants</dt>
+                    <dd class="row-display">
+                        <mat-icon>groups</mat-icon>
+                        {{ participantCount() }}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <mat-tab-group class="overview-tabs" [mat-stretch-tabs]="false">
+        <mat-tab label="Participants">
+            <div class="overview-content">
+                @for (participant of participants(); track participant.id) {
+                    <app-participant-card [participant]="participant" />
+                } @empty {
+                    <p class="description">No participants found</p>
+                }
+            </div>
+
+            <mat-paginator
+                [length]="participantsTotal()"
+                [pageIndex]="participantsPage()"
+                [pageSize]="pageSize"
+                [hidePageSize]="true"
+                (page)="onParticipantsPageChange($event)"
+                showFirstLastButtons>
+            </mat-paginator>
+        </mat-tab>
+
+        @if (room().role === 'HOST') {
+            <mat-tab label="Played Songs">
+                <div class="overview-content">
+                    @for (song of paginatedPlayedSongs(); track song.id) {
+                        <app-track-card
+                            [track]="song.track"
+                            [roomTrack]="song"
+                            [mode]="6" />
+                    } @empty {
+                        <p class="description">No songs played yet</p>
+                    }
+                </div>
+
+                <mat-paginator
+                    [length]="playedSongs().length"
+                    [pageIndex]="playedSongsPage()"
+                    [pageSize]="pageSize"
+                    [hidePageSize]="true"
+                    (page)="onPlayedSongsPageChange($event)"
+                    showFirstLastButtons>
+                </mat-paginator>
+            </mat-tab>
+        }
+
+        <mat-tab label="Your Songs">
+            <div class="overview-content">
+                @for (song of paginatedMySongs(); track song.id) {
+                    <app-track-card
+                        [track]="song.track"
+                        [roomTrack]="song"
+                        [mode]="6" />
+                } @empty {
+                    <p class="description">You haven't added any songs</p>
+                }
+            </div>
+
+            <mat-paginator
+                [length]="mySongs().length"
+                [pageIndex]="mySongsPage()"
+                [pageSize]="pageSize"
+                [hidePageSize]="true"
+                (page)="onMySongsPageChange($event)"
+                showFirstLastButtons>
+            </mat-paginator>
+        </mat-tab>
+
+        @if (room().role === 'HOST') {
+            <mat-tab label="Stats">
+                <div class="overview-content">
+                    <div class="tbd-container">
+                        <span class="tbd-icon" aria-hidden="true">✦</span>
+                        <h2>Coming soon</h2>
+                        <p>We're working on this feature. Stay tuned!</p>
+                    </div>
+                </div>
+            </mat-tab>
+        }
+
+    </mat-tab-group>
+</div>

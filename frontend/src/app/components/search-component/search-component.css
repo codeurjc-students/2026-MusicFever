@@ -24,10 +24,6 @@
     padding: 32px;
 }
 
-.little-sep {
-    margin: 0.5%;
-}
-
 .scroll-content {
     min-height: 0;
     overflow-y: auto;

@@ -49,6 +49,10 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<ActiveUserDTO> getActiveUser(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.noContent().build();
+        }
+
         String username = auth.getName();
         Optional<UserEntity> user = userService.findByUsername(username);
 

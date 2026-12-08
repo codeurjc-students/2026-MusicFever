@@ -1,7 +1,7 @@
 package com.musicfever.music_fever.e2e;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.*;
 
 import java.util.Map;
 import java.util.UUID;
@@ -38,18 +38,18 @@ public class UserE2ETest {
         String password = "test1234";
 
         given()
-            .contentType(ContentType.JSON)
-            .body(Map.of("username", username, "email", email, "password", password))
-            .when()
-            .post("/api/v1/auth/register")
-            .then()
-            .statusCode(200);
+                .contentType(ContentType.JSON)
+                .body(Map.of("username", username, "email", email, "password", password))
+                .when()
+                .post("/api/v1/auth/register")
+                .then()
+                .statusCode(200);
 
         Response loginResponse = given()
-            .contentType(ContentType.JSON)
-            .body(Map.of("username", username, "password", password))
-            .when()
-            .post("/api/v1/auth/login");
+                .contentType(ContentType.JSON)
+                .body(Map.of("username", username, "password", password))
+                .when()
+                .post("/api/v1/auth/login");
 
         loginResponse.then().statusCode(200);
         cookies = loginResponse.getCookies();
@@ -58,22 +58,22 @@ public class UserE2ETest {
     @Test
     public void getActiveUser_returns200_withExpectedUsername() {
         Response response = given()
-            .cookies(cookies)
-            .get("/api/v1/me");
+                .cookies(cookies)
+                .get("/api/v1/me");
 
         response.then().statusCode(200)
-            .body("username", is(username));
+                .body("username", is(username));
     }
 
     @Test
     public void getUserProfile_returns200_withExpectedData() {
         Response response = given()
-            .cookies(cookies)
-            .get("/api/v1/me/profile");
+                .cookies(cookies)
+                .get("/api/v1/me/profile");
 
         response.then().statusCode(200)
-            .body("username", is(username))
-            .body("email", is(email));
+                .body("username", is(username))
+                .body("email", is(email));
     }
 
     @Test
@@ -82,23 +82,82 @@ public class UserE2ETest {
         String pictureUrl = "https://example.com/profile.png";
 
         Response response = given()
-            .cookies(cookies)
-            .contentType(ContentType.JSON)
-            .body(Map.of("email", updatedEmail, "profilePicture", pictureUrl))
-            .when()
-            .patch("/api/v1/me");
+                .cookies(cookies)
+                .contentType(ContentType.JSON)
+                .body(Map.of("email", updatedEmail, "profilePicture", pictureUrl))
+                .when()
+                .patch("/api/v1/me");
 
         response.then().statusCode(200)
-            .body("username", is(username))
-            .body("email", is(updatedEmail))
-            .body("profilePicture.url", is(pictureUrl));
+                .body("username", is(username))
+                .body("email", is(updatedEmail))
+                .body("profilePicture.url", is(pictureUrl));
 
         Response profileResponse = given()
-            .cookies(cookies)
-            .get("/api/v1/me/profile");
+                .cookies(cookies)
+                .get("/api/v1/me/profile");
 
         profileResponse.then().statusCode(200)
-            .body("email", is(updatedEmail))
-            .body("profilePicture.url", is(pictureUrl));
+                .body("email", is(updatedEmail))
+                .body("profilePicture.url", is(pictureUrl));
+    }
+
+    @Test
+    public void getUserRooms_returns200_withEmptyList() {
+        Response response = given()
+                .cookies(cookies)
+                .get("/api/v1/me/rooms");
+
+        response.then().statusCode(200)
+                .body("$", hasSize(0));
+    }
+
+    @Test
+    public void getUserRooms_returns200_withExpectedRooms() {
+        // Given
+        // Create a playlist for the registered user
+        given()
+                .cookies(cookies)
+                .contentType(ContentType.JSON)
+                .body(Map.of(
+                    "name", "Test Playlist",
+                    "description", "Test Description",
+                    "size", 0,
+                    "image", Map.of("url", "https://example.com/image.png"),
+                    "tracks", java.util.List.of()
+                ))
+                .post("/api/v1/playlists")
+                .then().statusCode(201);
+
+        Response playlistsResponse = given()
+                .cookies(cookies)
+                .get("/api/v1/playlists/me");
+
+        Long playlistId = playlistsResponse.jsonPath()
+                .getLong("content[0].id");
+
+        Response createResponse = given()
+                .cookies(cookies)
+                .contentType(ContentType.JSON)
+                .body(Map.of("playlistId", playlistId))
+                .post("/api/v1/rooms/create");
+
+        createResponse.then().statusCode(200);
+
+        String roomCode = createResponse.jsonPath().getString("code");
+
+        // When
+        Response response = given()
+                .cookies(cookies)
+                .get("/api/v1/me/rooms");
+
+        // Then
+        response.then().statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].code", is(roomCode))
+                .body("[0].hostName", is("You"))
+                .body("[0].role", is("HOST"))
+                .body("[0].numberOfParticipants", is(0))
+                .body("[0].defaultPlaylist.name", is("Test Playlist"));
     }
 }

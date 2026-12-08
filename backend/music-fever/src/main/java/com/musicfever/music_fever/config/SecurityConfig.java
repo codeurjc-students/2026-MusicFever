@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
@@ -95,8 +96,15 @@ public class SecurityConfig {
                     "/api/v1/search/**",
                     "/api/v1/artists/**",
                     "/api/v1/albums/**",
-                    "/api/v1/playlists/global"
+                    "/api/v1/playlists/global",
+                    "/api/v1/rooms/join",
+                    "/api/v1/rooms/leave-room",
+                    "/api/v1/rooms/*/queue",
+                    "/api/v1/rooms/*/add-as-participant"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/rooms/active/code", "/api/v1/rooms/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/rooms/*/playing").permitAll()
                 .anyRequest().authenticated();
             })
 

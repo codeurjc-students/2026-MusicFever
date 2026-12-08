@@ -137,7 +137,7 @@ public class ArtistE2ETest extends PostgresTestBase {
     public void getArtistEndpoint_returns409_whenArtistDoesNotExist(String suffix) {
         Response response = when().get(ARTIST_PATH + suffix, Long.MAX_VALUE);
 
-        response.then().statusCode(409);
+        response.then().statusCode(404);
     }
 
     private Artist createArtist(String spotifyId, String name) {

@@ -34,23 +34,25 @@
         }
     </div>
 
-    <div class="row-display center">
-        <button mat-icon-button class="player-button"
-                [disabled]="!canGoPrevious()"
-                (click)="previousTrack()">
-            <mat-icon>skip_previous</mat-icon>
-        </button>
+    @if (showControls()) {
+        <div class="row-display center">
+            <button mat-icon-button class="player-button"
+                    [disabled]="!canGoPrevious()"
+                    (click)="previousTrack()">
+                <mat-icon>skip_previous</mat-icon>
+            </button>
 
-        <button mat-icon-button class="player-button"
-                [disabled]="!currentTrack()"
-                (click)="togglePlay()">
-            <mat-icon>{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
-        </button>
+            <button mat-icon-button class="player-button"
+                    [disabled]="!currentTrack()"
+                    (click)="togglePlay()">
+                <mat-icon>{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+            </button>
 
-        <button mat-icon-button class="player-button"
-                [disabled]="!canGoNext()"
-                (click)="nextTrack()">
-            <mat-icon>skip_next</mat-icon>
-        </button>
-    </div>
+            <button mat-icon-button class="player-button"
+                    [disabled]="!canGoNext()"
+                    (click)="nextTrack()">
+                <mat-icon>skip_next</mat-icon>
+            </button>
+        </div>
+    }
 </div>

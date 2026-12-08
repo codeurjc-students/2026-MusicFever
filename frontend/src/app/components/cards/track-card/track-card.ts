@@ -11,9 +11,12 @@ import { PlayerStateService } from '../../../services/player-state.services';
 import { Playlist } from '../../../model/playlist.model';
 import { PlaylistService } from '../../../services/playlist.services';
 import { AuthService } from '../../../services/auth.services';
+import { RoomTrack } from '../../../model/room.model';
+import { DatePipe } from '@angular/common';
+import { SearchService } from '../../../services/search.services';
 
 @Component({
-  imports: [MatIconModule, MatMenuModule, MatTooltipModule],
+  imports: [MatIconModule, MatMenuModule, MatTooltipModule, DatePipe],
   selector: 'app-track-card',
   styleUrl: '../cards.css',
   templateUrl: './track-card.html',
@@ -21,10 +24,12 @@ import { AuthService } from '../../../services/auth.services';
 export class TrackCard {
   private readonly snackBar = inject(MatSnackBar);
   private readonly playerState = inject(PlayerStateService);
+  private readonly searchService = inject(SearchService);
   private readonly router = inject(Router);
   authService = inject(AuthService);
 
   track = input.required<Track>();
+  roomTrack = input<RoomTrack | null>(null);
   addTrack = output<Track>();
   deleteTrack = output<Track>();
 
@@ -33,6 +38,7 @@ export class TrackCard {
     Mode 2: queue display
     Mode 3: add to playlist display
     Mode 4: delete from playlist
+    Mode 6: room history display
   */
   mode = input<number>(1);
 
@@ -115,6 +121,16 @@ export class TrackCard {
   goToLogin(): void {
     this.router.navigate(['/login'], {
       queryParams: { returnUrl: this.router.url }
+    });
+  }
+
+  goToSearch(): void {
+    const query = this.track().name;
+
+    this.searchService.searchQuery.set(query);
+
+    this.router.navigate(['/search'], {
+        queryParams: { search: query }
     });
   }
 }

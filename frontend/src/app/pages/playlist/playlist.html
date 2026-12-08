@@ -56,7 +56,7 @@
                 @for (track of tracks(); track track.id) {
                     <app-track-card [mode]="4" [track]="track" (deleteTrack)="deleteFromPlaylist($event)" />
                 } @empty {
-                    <p>No tracks added yet.</p>
+                    <p class="description">No tracks added yet</p>
                 }
             </div>
         </div>

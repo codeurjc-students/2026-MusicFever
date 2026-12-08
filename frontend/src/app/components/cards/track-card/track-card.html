@@ -3,7 +3,12 @@
         <img [src]="track().album.smallImage.url" alt="">
 
         <div class="info-container">
-            <p id="main-name">{{ track().number }}. {{ track().name }}</p>
+            <p id="main-name">
+                @if(mode() !== 6){
+                    {{ track().number }}.
+                }
+                {{ track().name }}
+            </p>
             <div class="row-display">
                 <p id="secondary-text"> {{ track().album.name }}</p>
                 <p id="secondary-text"> · </p>
@@ -78,6 +83,35 @@
             <button class="bubble" id="main-button" (click)="deleteFromPlaylist()" matTooltip="delete to playlist">
                 <mat-icon>delete</mat-icon>
             </button>
+        } @else if(mode() === 6){
+            @if(roomTrack(); as song){
+                <div class="room-track-details">
+
+                    <div class="track-dates">
+                        @if(song.addedAt){
+                            <span>Added at {{ song.addedAt | date:'HH:mm' }}</span>
+                        }
+
+                        @if(song.playedAt){
+                            <span> · </span>
+                            <span>Played at {{ song.playedAt | date:'HH:mm' }}</span>
+                        }
+                    </div>
+
+                    <button class="bubble"
+                            (click)="goToSearch()"
+                            matTooltip="Search track">
+                        <mat-icon>search</mat-icon>
+                    </button>
+
+                    <div class="tab">
+                        <p id="tab-name">
+                            {{ song.playedAt ? 'Played' : 'Not Played' }}
+                        </p>
+                    </div>
+
+                </div>
+            }
         }
     </div>
 </div>

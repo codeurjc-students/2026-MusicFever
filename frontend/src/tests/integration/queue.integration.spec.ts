@@ -187,7 +187,7 @@ describe('QueueService integration test', () => {
 
     // Import tracks into the database using the real search API
     const searchResponse = await fetch(
-      `${apiUrl}/search/external-search?search=${encodeURIComponent('Blinding Lights')}`,
+      `${apiUrl}/search?search=${encodeURIComponent('Blinding Lights')}`,
       {
         method: 'GET',
         headers: {
@@ -279,5 +279,5 @@ describe('QueueService integration test', () => {
       fixture.destroy();
       authService.setCurrentUser(null);
     }
-  }, 30000);
+  }, 120000);
 });

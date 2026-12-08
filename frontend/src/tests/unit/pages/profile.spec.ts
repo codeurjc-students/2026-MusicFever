@@ -33,7 +33,8 @@ describe('Profile', () => {
   // UserServiceMock
   const userServiceMock = {
     getProfile: vi.fn(),
-    updateProfile: vi.fn()
+    updateProfile: vi.fn(),
+    getUserRooms: vi.fn().mockReturnValue(of([]))
   };
 
   // AuthServiceMock

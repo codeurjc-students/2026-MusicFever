@@ -1,0 +1,21 @@
+<div class="container">
+    <div class="column-display">
+        <div class="participant-picture">
+            <mat-icon>person</mat-icon>
+        </div>
+
+        <div class="info-container">
+            <p id="main-name">{{ participant().username }}</p>
+        </div>
+
+        <div class="tab-layout">
+            <div class="tab">
+                <p id="tab-name">
+                    {{ participant().userType === 'REGISTERED'
+                        ? 'Registered User'
+                        : 'Guest' }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
