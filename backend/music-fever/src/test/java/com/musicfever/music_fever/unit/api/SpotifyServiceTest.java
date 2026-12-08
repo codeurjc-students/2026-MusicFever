@@ -25,7 +25,7 @@ import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.api.spotify.TracksResponse;
 import com.musicfever.music_fever.service.api.SpotifyService;
-import com.musicfever.music_fever.service.api.TokenService;
+import com.musicfever.music_fever.service.api.AppTokenService;
 
 @ActiveProfiles("unit")
 public class SpotifyServiceTest {
@@ -33,7 +33,7 @@ public class SpotifyServiceTest {
     // Mocks and tools
     SpotifyService service;
     RestTemplate restTemplate;
-    TokenService tokenService;
+    AppTokenService tokenService;
 
     // Test Objects
     private static final String BASE_URL = "https://api.spotify.com/v1";
@@ -50,7 +50,7 @@ public class SpotifyServiceTest {
     void setup() {
         // Given
         restTemplate = mock(RestTemplate.class);
-        tokenService = mock(TokenService.class);
+        tokenService = mock(AppTokenService.class);
 
         when(tokenService.getTokenType()).thenReturn("Bearer");
         when(tokenService.getAccessToken()).thenReturn("test-token");

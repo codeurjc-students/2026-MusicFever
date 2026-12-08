@@ -1,6 +1,5 @@
 package com.musicfever.music_fever.unit;
 
-import com.musicfever.music_fever.config.jwt.LoginRequest;
 import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
@@ -9,6 +8,7 @@ import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.model.queue.TrackQueue;
 import com.musicfever.music_fever.repository.TrackQueueRepository;
 import com.musicfever.music_fever.repository.UserRepository;
+import com.musicfever.music_fever.security.jwt.LoginRequest;
 import com.musicfever.music_fever.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -7,13 +7,13 @@ import com.musicfever.music_fever.repository.TrackQueueRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.musicfever.music_fever.config.jwt.LoginRequest;
 import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
 import com.musicfever.music_fever.mapper.model.UserMapper;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.UserRepository;
+import com.musicfever.music_fever.security.jwt.LoginRequest;
 
 @Service 
 public class UserService {

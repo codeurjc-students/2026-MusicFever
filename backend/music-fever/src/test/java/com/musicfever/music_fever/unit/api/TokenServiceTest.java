@@ -1,10 +1,8 @@
 package com.musicfever.music_fever.unit.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -25,7 +23,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import com.musicfever.music_fever.dto.api.spotify.TokenResponse;
-import com.musicfever.music_fever.service.api.TokenService;
+import com.musicfever.music_fever.service.api.AppTokenService;
 
 import static org.mockito.Mockito.mock;
 
@@ -33,15 +31,13 @@ import static org.mockito.Mockito.mock;
 public class TokenServiceTest {
 
     // Mocks and tools
-    TokenService service;
+    AppTokenService service;
     RestTemplate restTemplate;
 
     // Test Objects
     private static final String TOKEN_URL = "https://accounts.spotify.com/api/token";
     private static final String CLIENT_ID = "test+client";
     private static final String CLIENT_SECRET = "test-secret";
-    private static final String REDIRECT_URI = "http://127.0.0.1:8080/spotify/callback";
-    private static final String AUTHORIZATION_CODE = "test-code";
     private static final String REFRESH_TOKEN = "test-refresh-token";
 
     HttpHeaders headers;
@@ -52,7 +48,7 @@ public class TokenServiceTest {
     void setup() {
         // Given
         restTemplate = mock(RestTemplate.class);
-        service = new TokenService(restTemplate);
+        service = new AppTokenService(restTemplate);
         ReflectionTestUtils.setField(service, "clientId", CLIENT_ID);
         ReflectionTestUtils.setField(service, "clientSecret", CLIENT_SECRET);
 
@@ -115,111 +111,6 @@ public class TokenServiceTest {
         verifyNoMoreInteractions(restTemplate);
     }
 
-    @Test
-    @DisplayName("Build the Spotify authorization URL with encoded parameters")
-    void buildUserAuthorizationUrl_givenAClientId() {
-        // Given
-        String expected = "https://accounts.spotify.com/authorize?"
-            + "response_type=code"
-            + "&client_id=test%2Bclient"
-            + "&scope=streaming+user-read-playback-state+user-modify-playback-state"
-            + "&redirect_uri=http%3A%2F%2F127.0.0.1%3A8080%2Fspotify%2Fcallback";
-
-        // When
-        String result = this.service.buildUserAuthorizationUrl();
-
-        // Then
-        assertEquals(expected, result);
-        verifyNoInteractions(restTemplate);
-    }
-
-    @Test
-    @DisplayName("Exchange an authorization code and reuse the valid user token")
-    void exchangeCodeForUserTokens_givenAnAuthorizationCode() {
-        // Given
-        HttpEntity<MultiValueMap<String, String>> request = authorizationCodeRequest();
-
-        // When
-        when(restTemplate.exchange(TOKEN_URL, HttpMethod.POST, request, TokenResponse.class))
-            .thenReturn(ResponseEntity.ok(userTokenTest));
-
-        this.service.exchangeCodeForUserTokens(AUTHORIZATION_CODE);
-
-        // Then
-        assertEquals("user-token", this.service.getUserAccessToken());
-        assertEquals("Bearer", this.service.getUserTokenType());
-        verify(restTemplate).exchange(TOKEN_URL, HttpMethod.POST, request, TokenResponse.class);
-        verifyNoMoreInteractions(restTemplate);
-    }
-
-    @Test
-    @DisplayName("Reject user token requests before Spotify login")
-    void getUserTokens_givenNoLogin() {
-        // When / Then
-        assertThrows(IllegalStateException.class, service::getUserAccessToken);
-        assertThrows(IllegalStateException.class, service::getUserTokenType);
-        verifyNoInteractions(restTemplate);
-    }
-
-    @ParameterizedTest(name = "Read token type first: {0}")
-    @ValueSource(booleans = {false, true})
-    @DisplayName("Refresh an expired user token from either getter")
-    void getUserToken_givenAnExpiredToken(boolean readTypeFirst) {
-        // Given
-        HttpEntity<MultiValueMap<String, String>> loginRequest = authorizationCodeRequest();
-
-        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add("grant_type", "refresh_token");
-        body.add("refresh_token", REFRESH_TOKEN);
-        HttpEntity<MultiValueMap<String, String>> refreshRequest = new HttpEntity<>(body, headers);
-
-        TokenResponse renewedToken = createToken("new-user-token", "NewType", null);
-
-        // When
-        when(restTemplate.exchange(TOKEN_URL, HttpMethod.POST, loginRequest, TokenResponse.class))
-            .thenReturn(ResponseEntity.ok(userTokenTest));
-        when(restTemplate.exchange(TOKEN_URL, HttpMethod.POST, refreshRequest, TokenResponse.class))
-            .thenReturn(ResponseEntity.ok(renewedToken));
-
-        this.service.exchangeCodeForUserTokens(AUTHORIZATION_CODE);
-        ReflectionTestUtils.setField(service, "userExpiresAt", 0L);
-
-        String firstResult = readTypeFirst
-            ? this.service.getUserTokenType()
-            : this.service.getUserAccessToken();
-
-        // Then
-        assertEquals(readTypeFirst ? "NewType" : "new-user-token", firstResult);
-        assertEquals("new-user-token", this.service.getUserAccessToken());
-        assertEquals("NewType", this.service.getUserTokenType());
-        verify(restTemplate).exchange(TOKEN_URL, HttpMethod.POST, loginRequest, TokenResponse.class);
-        verify(restTemplate).exchange(TOKEN_URL, HttpMethod.POST, refreshRequest, TokenResponse.class);
-        verifyNoMoreInteractions(restTemplate);
-    }
-
-    @Test
-    @DisplayName("Reject renewal when the user has no refresh token")
-    void getUserAccessToken_givenNoRefreshToken() {
-        // Given
-        HttpEntity<MultiValueMap<String, String>> request = authorizationCodeRequest();
-        userTokenTest.setRefreshToken(null);
-
-        // When
-        when(restTemplate.exchange(TOKEN_URL, HttpMethod.POST, request, TokenResponse.class))
-            .thenReturn(ResponseEntity.ok(userTokenTest));
-
-        this.service.exchangeCodeForUserTokens(AUTHORIZATION_CODE);
-        ReflectionTestUtils.setField(service, "userExpiresAt", 0L);
-
-        // Then
-        IllegalStateException result =
-            assertThrows(IllegalStateException.class, service::getUserAccessToken);
-
-        assertEquals("No existe refresh token de usuario", result.getMessage());
-        verify(restTemplate).exchange(TOKEN_URL, HttpMethod.POST, request, TokenResponse.class);
-        verifyNoMoreInteractions(restTemplate);
-    }
-
     private TokenResponse createToken(String accessToken, String tokenType, String refreshToken) {
         TokenResponse token = new TokenResponse();
         token.setAccessToken(accessToken);
@@ -232,14 +123,6 @@ public class TokenServiceTest {
     private HttpEntity<MultiValueMap<String, String>> appTokenRequest() {
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
         body.add("grant_type", "client_credentials");
-        return new HttpEntity<>(body, headers);
-    }
-
-    private HttpEntity<MultiValueMap<String, String>> authorizationCodeRequest() {
-        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add("grant_type", "authorization_code");
-        body.add("code", AUTHORIZATION_CODE);
-        body.add("redirect_uri", REDIRECT_URI);
         return new HttpEntity<>(body, headers);
     }
 }

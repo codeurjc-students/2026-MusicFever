@@ -32,7 +32,7 @@ import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.api.spotify.TracksResponse;
 import com.musicfever.music_fever.service.api.SpotifyService;
-import com.musicfever.music_fever.service.api.TokenService;
+import com.musicfever.music_fever.service.api.AppTokenService;
 
 @ActiveProfiles("test")
 @SpringBootTest(
@@ -268,8 +268,8 @@ public class SpotifyIntegrationTest {
         }
 
         @Bean
-        TokenService tokenService() {
-            TokenService tokenService = mock(TokenService.class);
+        AppTokenService tokenService() {
+            AppTokenService tokenService = mock(AppTokenService.class);
             when(tokenService.getTokenType()).thenReturn("Bearer");
             when(tokenService.getAccessToken()).thenReturn("test-token");
             return tokenService;
