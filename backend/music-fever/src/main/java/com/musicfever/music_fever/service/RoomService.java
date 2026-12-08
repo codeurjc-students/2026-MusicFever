@@ -374,9 +374,6 @@ public class RoomService {
         List<Room> rooms = this.repository.findByParticipants_UsernameOrderByCreatedAt(name);
         List<RoomDTO> dtos = new ArrayList<>();
 
-        System.out.println("Username: " + name);
-        System.out.println("Rooms found: " + rooms.size());
-
         for (Room room: rooms){
             RoomUser user = this.getRoomUser(name, null, room);
             String hostName;

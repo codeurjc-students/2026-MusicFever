@@ -13,7 +13,6 @@ export class RoomService {
     private readonly apiUrl = 'https://localhost:8443/api/v1/rooms';
 
     createRoom(playlist: Playlist) {
-        console.log('Playlist ID:', playlist.id);
         return this.http.post<Room>(
             `${this.apiUrl}/create`,
             { playlistId: playlist.id },

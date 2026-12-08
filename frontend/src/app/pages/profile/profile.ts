@@ -135,7 +135,6 @@ export class Profile {
 loadRooms(): void {
     this.userService.getUserRooms().subscribe({
         next: rooms => {
-            console.log('Rooms received:', rooms);
             this.rooms.set(rooms);
         },
         error: error => {

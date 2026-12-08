@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 
@@ -28,8 +28,12 @@ export class Player {
 
   queue = this.playerState.queue;
 
-  ngOnInit(): void {
-    this.playerState.loadPlayer();
+  constructor() {
+    effect(() => {
+      if (this.authService.currentUser()) {
+        this.playerState.loadPlayer();
+      }
+    });
   }
 
   clearQueue(): void {
