@@ -1,4 +1,4 @@
-package com.musicfever.music_fever.config.jwt;
+package com.musicfever.music_fever.security.jwt;
 
 import java.io.IOException;
 

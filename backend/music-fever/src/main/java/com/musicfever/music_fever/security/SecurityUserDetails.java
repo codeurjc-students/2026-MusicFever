@@ -1,4 +1,4 @@
-package com.musicfever.music_fever.config;
+package com.musicfever.music_fever.security;
 
 import java.util.ArrayList;
 import java.util.List;

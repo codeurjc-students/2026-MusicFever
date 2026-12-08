@@ -1,4 +1,4 @@
-package com.musicfever.music_fever.config.jwt;
+package com.musicfever.music_fever.security.jwt;
 
 import java.util.Date;
 
@@ -27,7 +27,7 @@ public class JwtTokenProvider {
 			throw new IllegalArgumentException("Missing Authorization header");
 		}
 		if(!bearerToken.startsWith("Bearer ")){
-			throw new IllegalArgumentException("Authorization header does not start with Bearer: " + bearerToken);
+			throw new IllegalArgumentException("Invalid Authorization header");
 		}
 		return bearerToken.substring(7);
 	}
@@ -60,7 +60,13 @@ public class JwtTokenProvider {
 			return null;
 		}
 
-		return validateToken(token);
+		Claims claims = validateToken(token);
+
+		if (!TokenType.ACCESS.name().equals(claims.get("type", String.class))) {
+			throw new IllegalArgumentException("Invalid token type");
+		}
+
+		return claims;
 	}
 
 	public Claims validateToken(String token) {

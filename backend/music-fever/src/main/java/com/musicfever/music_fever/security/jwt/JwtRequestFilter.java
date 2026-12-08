@@ -1,4 +1,4 @@
-package com.musicfever.music_fever.config.jwt;
+package com.musicfever.music_fever.security.jwt;
 
 import java.io.IOException;
 
@@ -18,11 +18,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class JwtRequestFilter extends OncePerRequestFilter {
-	
 	private static final Logger log = LoggerFactory.getLogger(JwtRequestFilter.class);
-
 	private final UserDetailsService userDetailsService;
-
 	private final JwtTokenProvider jwtTokenProvider;
 
 	public JwtRequestFilter(UserDetailsService userDetailsService, JwtTokenProvider jwtTokenProvider) {
@@ -36,6 +33,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
 		return path.equals("/api/v1/auth/login")
 			|| path.equals("/api/v1/auth/register")
+			|| path.equals("/api/v1/auth/csrf")
 			|| path.equals("/api/v1/search")
 			|| path.startsWith("/api/v1/artists/")
 			|| path.startsWith("/api/v1/albums/")
@@ -53,17 +51,15 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 				var userDetails = userDetailsService.loadUserByUsername(claims.getSubject());
 
 				UsernamePasswordAuthenticationToken authentication =
-						new UsernamePasswordAuthenticationToken(
-								userDetails, null, userDetails.getAuthorities());
+					new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-				authentication.setDetails(
-						new WebAuthenticationDetailsSource().buildDetails(request));
-
+				authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 				SecurityContextHolder.getContext().setAuthentication(authentication);
 			}
 
 		} catch (Exception ex) {
-			log.error("Exception processing JWT Token: ", ex);
+			SecurityContextHolder.clearContext();
+			log.debug("JWT authentication failed");
 		}
 
 		filterChain.doFilter(request, response);
