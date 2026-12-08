@@ -1,21 +1,28 @@
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { of, throwError } from 'rxjs';
+import { OverlayContainer } from '@angular/cdk/overlay';
+import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { signal } from '@angular/core';
 
 import { TrackCard } from '../../../app/components/cards/track-card/track-card';
 import { Track } from '../../../app/model/track.model';
 import { Playlist } from '../../../app/model/playlist.model';
+import { RoomTrack } from '../../../app/model/room.model';
+import { ActiveUser } from '../../../app/model/user.model';
+
 import { QueueService } from '../../../app/services/queue.services';
 import { PlayerStateService } from '../../../app/services/player-state.services';
 import { PlaylistService } from '../../../app/services/playlist.services';
 import { AuthService } from '../../../app/services/auth.services';
+import { SearchService } from '../../../app/services/search.services';
 
 describe('TrackCard', () => {
   let fixture: ComponentFixture<TrackCard>;
   let component: TrackCard;
+  let overlayContainer: OverlayContainer;
 
   // Test track to display
   const track: Track = {
@@ -71,6 +78,26 @@ describe('TrackCard', () => {
     tracks: []
   };
 
+  // Test room track
+  const roomTrack: RoomTrack = {
+    id: 1,
+    track,
+    user: null,
+    addedAt: '2026-01-01T10:30:00',
+    playedAt: '2026-01-01T10:45:00',
+    state: 'PLAYED'
+  };
+
+  // Test authenticated user
+  const activeUser: ActiveUser = {
+    username: 'Test user',
+    profilePicture: {
+      width: 100,
+      height: 100,
+      url: 'test-user.jpg'
+    }
+  };
+
   // RouterMock
   const routerMock = {
     url: '/search',
@@ -79,7 +106,7 @@ describe('TrackCard', () => {
 
   // AuthServiceMock
   const authServiceMock = {
-    currentUser: signal<any>(null)
+    currentUser: signal<ActiveUser | null>(activeUser)
   };
 
   // PlayerStateServiceMock
@@ -99,6 +126,11 @@ describe('TrackCard', () => {
     addSongToPlaylist: vi.fn()
   };
 
+  // SearchServiceMock
+  const searchServiceMock = {
+    searchQuery: signal('')
+  };
+
   // MatSnackBarMock
   const snackBarMock = {
     open: vi.fn()
@@ -107,14 +139,9 @@ describe('TrackCard', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
 
-    authServiceMock.currentUser.set({
-      username: 'Test user',
-      profilePicture: {
-        width: 100,
-        height: 100,
-        url: 'test-user.jpg'
-      }
-    });
+    authServiceMock.currentUser.set(activeUser);
+    searchServiceMock.searchQuery.set('');
+    routerMock.url = '/search';
 
     queueServiceMock.addNextTrackToQueue.mockReturnValue(of({}));
     queueServiceMock.addTrackToQueue.mockReturnValue(of({}));
@@ -153,6 +180,10 @@ describe('TrackCard', () => {
           useValue: playlistServiceMock
         },
         {
+          provide: SearchService,
+          useValue: searchServiceMock
+        },
+        {
           provide: MatSnackBar,
           useValue: snackBarMock
         }
@@ -161,16 +192,20 @@ describe('TrackCard', () => {
 
     fixture = TestBed.createComponent(TrackCard);
     component = fixture.componentInstance;
+    overlayContainer = TestBed.inject(OverlayContainer);
 
     fixture.componentRef.setInput('track', track);
     fixture.detectChanges();
   });
 
+  // General display
+
   it('should display the track information', () => {
     const element = fixture.nativeElement;
 
-    expect(element.querySelector('#main-name').textContent)
-      .toContain('3. Test track');
+    expect(element.querySelector('#main-name').textContent
+      .replace(/\s+/g, ' ').trim())
+      .toBe('3. Test track');
 
     expect(element.querySelector('img').getAttribute('src'))
       .toBe('test-album.jpg');
@@ -184,6 +219,8 @@ describe('TrackCard', () => {
     expect(element.querySelector('#tab-name').textContent)
       .toContain('Track');
   });
+
+  // Mode 1: Search display
 
   it('should display the playback options in mode 1 when authenticated', () => {
     const element = fixture.nativeElement;
@@ -353,9 +390,44 @@ describe('TrackCard', () => {
     expect(component.loadingPlaylists())
       .toBe(false);
 
-    const menu = document.querySelector('.playlist-menu');
+    expect(overlayContainer.getContainerElement().textContent)
+      .toContain('Test playlist');
+  });
 
-    expect(menu?.textContent)
+  it('should display the loading message while fetching playlists', async () => {
+    const response = new Subject<any>();
+
+    playlistServiceMock.getUserPlaylists.mockReturnValue(
+      response.asObservable()
+    );
+
+    const button = fixture.nativeElement.querySelectorAll('button.bubble')[3];
+
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.loadingPlaylists())
+      .toBe(true);
+
+    expect(overlayContainer.getContainerElement().textContent)
+      .toContain('Loading...');
+
+    response.next({
+      content: [playlist],
+      totalElements: 1,
+      totalPages: 1,
+      number: 0,
+      size: 100
+    });
+    response.complete();
+
+    fixture.detectChanges();
+
+    expect(component.loadingPlaylists())
+      .toBe(false);
+
+    expect(overlayContainer.getContainerElement().textContent)
       .toContain('Test playlist');
   });
 
@@ -377,7 +449,7 @@ describe('TrackCard', () => {
     expect(component.playlists())
       .toEqual([]);
 
-    expect(document.querySelector('.playlist-menu')?.textContent)
+    expect(overlayContainer.getContainerElement().textContent)
       .toContain('No playlists yet');
   });
 
@@ -443,6 +515,8 @@ describe('TrackCard', () => {
     }
   });
 
+  // Mode 2: Queue display
+
   it('should hide all action buttons in mode 2', () => {
     fixture.componentRef.setInput('mode', 2);
     fixture.detectChanges();
@@ -455,9 +529,12 @@ describe('TrackCard', () => {
     expect(element.querySelector('#tab-name'))
       .toBeNull();
 
-    expect(element.querySelector('#main-name').textContent)
-      .toContain('Test track');
+    expect(element.querySelector('#main-name').textContent
+      .replace(/\s+/g, ' ').trim())
+      .toBe('3. Test track');
   });
+
+  // Mode 3: Add to playlist
 
   it('should display the add button in mode 3', () => {
     fixture.componentRef.setInput('mode', 3);
@@ -493,6 +570,8 @@ describe('TrackCard', () => {
       .toHaveBeenCalledTimes(1);
   });
 
+  // Mode 4: Delete from playlist
+
   it('should display the delete button in mode 4', () => {
     fixture.componentRef.setInput('mode', 4);
     fixture.detectChanges();
@@ -525,5 +604,179 @@ describe('TrackCard', () => {
 
     expect(deleteTrackMock)
       .toHaveBeenCalledTimes(1);
+  });
+
+  // Mode 6: Room history display
+
+  it('should display room track information without the track number', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', roomTrack);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+
+    expect(element.querySelector('#main-name').textContent.trim())
+      .toBe('Test track');
+
+    expect(element.querySelector('#main-name').textContent)
+      .not.toContain('3.');
+
+    expect(element.querySelector('img').getAttribute('src'))
+      .toBe('test-album.jpg');
+
+    expect(element.querySelector('.info-container').textContent)
+      .toContain('Test album');
+
+    expect(element.querySelector('.info-container').textContent.replace(/\s+/g, ' '))
+      .toContain('Test artist 1, Test artist 2');
+  });
+
+  it('should display the added and played dates in mode 6', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', roomTrack);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+
+    expect(element.querySelector('.track-dates').textContent)
+      .toContain('Added at 10:30');
+
+    expect(element.querySelector('.track-dates').textContent)
+      .toContain('Played at 10:45');
+
+    expect(element.querySelector('#tab-name').textContent)
+      .toContain('Played');
+  });
+
+  it('should display Not Played when the room track has not been played', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', {
+      ...roomTrack,
+      playedAt: null,
+      state: 'PENDING'
+    });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+
+    expect(element.querySelector('#tab-name').textContent)
+      .toContain('Not Played');
+
+    expect(element.querySelector('.track-dates').textContent)
+      .toContain('Added at 10:30');
+
+    expect(element.querySelector('.track-dates').textContent)
+      .not.toContain('Played at');
+  });
+
+  it('should display the search button in mode 6', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', roomTrack);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+
+    expect(element.querySelectorAll('button.bubble').length)
+      .toBe(1);
+
+    expect(element.querySelector('button.bubble').textContent)
+      .toContain('search');
+
+    expect(element.querySelector('#main-button'))
+      .toBeNull();
+  });
+
+  it('should navigate to search when clicked in mode 6', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', roomTrack);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('button.bubble');
+
+    button.click();
+
+    expect(searchServiceMock.searchQuery())
+      .toBe('Test track');
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledWith(['/search'], {
+        queryParams: {
+          search: 'Test track'
+        }
+      });
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should update the search query when selecting a different track', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', roomTrack);
+    fixture.componentRef.setInput('track', {
+      ...track,
+      id: 2,
+      name: 'Second test track'
+    });
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('button.bubble');
+
+    button.click();
+
+    expect(searchServiceMock.searchQuery())
+      .toBe('Second test track');
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledWith(['/search'], {
+        queryParams: {
+          search: 'Second test track'
+        }
+      });
+  });
+
+  it('should hide room history details when roomTrack is null', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', null);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+
+    expect(element.querySelector('.room-track-details'))
+      .toBeNull();
+
+    expect(element.querySelector('.track-dates'))
+      .toBeNull();
+
+    expect(element.querySelector('#tab-name'))
+      .toBeNull();
+
+    expect(element.querySelectorAll('button').length)
+      .toBe(0);
+
+    expect(element.querySelector('#main-name').textContent.trim())
+      .toBe('Test track');
+  });
+
+  it('should not display playback actions in mode 6', () => {
+    fixture.componentRef.setInput('mode', 6);
+    fixture.componentRef.setInput('roomTrack', roomTrack);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement;
+
+    expect(element.querySelector('#main-button'))
+      .toBeNull();
+
+    expect(element.textContent)
+      .not.toContain('playlist_play');
+
+    expect(element.textContent)
+      .not.toContain('queue_music');
+
+    expect(element.textContent)
+      .not.toContain('playlist_add');
+
+    expect(element.querySelector('.login-button'))
+      .toBeNull();
   });
 });

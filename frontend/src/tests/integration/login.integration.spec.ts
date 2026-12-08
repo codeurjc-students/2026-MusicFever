@@ -251,7 +251,7 @@ describe('Login integration test', () => {
     const user = await firstValueFrom(authService.getCurrentUser());
 
     expect(user).not.toBeNull();
-    expect(user.username).toBe(credentials.username);
+    expect(user!.username).toBe(credentials.username);
 
     // Create Home after authentication
     const homeFixture = TestBed.createComponent(Home);

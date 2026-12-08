@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, Input, input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -32,6 +32,8 @@ class PlayerComponentStub {}
 })
 class PlaylistCardStub {
   playlist = input.required<Playlist>();
+  @Input() selected = false;
+  @Input() mode = 0;
 }
 
 @Component({
