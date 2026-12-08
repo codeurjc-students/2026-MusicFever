@@ -1075,7 +1075,7 @@ public class RoomSystemTest {
         // Check the Hosted filter
         clickRoomFilter("Hosted (1)");
 
-        WebElement hostedRoomName = wait.until(d -> {
+        wait.until(d -> {
             WebElement element = d.findElement(
                     By.cssSelector(".profile-room-filter "
                             + ".mat-mdc-tab-body-active app-room-card #main-name"));
@@ -1094,8 +1094,18 @@ public class RoomSystemTest {
 
         assertThat(rooms).hasSize(1);
 
-        assertThat(hostedRoomName.getText())
-                .isEqualTo("Room " + code);
+        String hostedRoomText = wait.until(d -> {
+            WebElement roomName = d.findElement(
+                By.cssSelector(".profile-room-filter "
+                    + ".mat-mdc-tab-body-active app-room-card #main-name")
+            );
+
+            String name = roomName.getText();
+
+            return name.equals("Room " + code) ? name : null;
+        });
+
+        assertThat(hostedRoomText).isEqualTo("Room " + code);
 
         // Check the Joined filter
         clickRoomFilter("Joined (0)");

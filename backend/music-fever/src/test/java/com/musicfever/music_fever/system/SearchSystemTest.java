@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class SearchSystemTest {
     private static final String BASE_URL = "http://localhost:4200";
-    private static final String SEARCH = "Taylor Swift";
+    private static final String SEARCH = "RAYE";
 
     protected WebDriver driver;
     protected WebDriverWait wait;
@@ -70,9 +70,16 @@ public class SearchSystemTest {
         }
 
         // Navigate to the artist page
-        correctCard.click();
+        WebElement artistButton = correctCard.findElement(By.tagName("button"));
+        wait.until(ExpectedConditions.elementToBeClickable(artistButton)).click();
+        wait.until(ExpectedConditions.urlContains("/artist/"));
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("h3"), SEARCH));
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.tagName("h3")));
+        assertEquals(SEARCH, driver.findElement(By.tagName("h3")).getText());
+
+        wait.until(ExpectedConditions.urlContains("/artist/"));
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("h3"), SEARCH));
+
         assertEquals(SEARCH, driver.findElement(By.tagName("h3")).getText());
 
         // Check the album tab
