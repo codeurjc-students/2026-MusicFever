@@ -30,11 +30,7 @@ describe('SearchService Integration', () => {
     artists: [{
       id: 1,
       name: 'Test artist',
-      smallImage: {
-        width: 100,
-        height: 100,
-        url: 'test-artist.jpg'
-      }
+      smallImage:  'test-artist.jpg'
     }],
     albums: [{
       id: 2,
@@ -42,11 +38,7 @@ describe('SearchService Integration', () => {
       artists: [],
       totalTracks: 12,
       releaseDate: '2026-01-01',
-      smallImage: {
-        width: 200,
-        height: 200,
-        url: 'test-album.jpg'
-      }
+      smallImage:  'test-album.jpg'
     }],
     tracks: [{
       id: 1,
@@ -59,11 +51,7 @@ describe('SearchService Integration', () => {
         artists: [],
         totalTracks: 12,
         releaseDate: '2026-01-01',
-        smallImage: {
-          width: 200,
-          height: 200,
-          url: 'test-album.jpg'
-        }
+        smallImage: 'test-album.jpg'
       }
     }]
   };
@@ -204,7 +192,7 @@ describe('SearchService Integration', () => {
     expect(searchComponent.searchResult()).toBeNull();
 
     expect(searchFixture.nativeElement.textContent)
-      .toContain('Loading...');
+      .toContain('Fetching external data…');
 
     const req = httpMock.expectOne(
       request => request.url.endsWith('/search')

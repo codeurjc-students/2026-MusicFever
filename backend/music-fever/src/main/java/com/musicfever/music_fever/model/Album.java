@@ -4,10 +4,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.AttributeOverrides;
+import com.musicfever.music_fever.utils.FormatUtils;
+
 import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -40,21 +39,11 @@ public class Album {
     private String albumType;
     private int totalTracks;
 
-    @Embedded
-    @AttributeOverrides({
-        @AttributeOverride(name = "url", column = @Column(name = "small_image_url")),
-        @AttributeOverride(name = "width", column = @Column(name = "small_image_width")),
-        @AttributeOverride(name = "height", column = @Column(name = "small_image_height"))
-    })
-    private Image smallImage;
+    @Column(columnDefinition = "text")
+    private String smallImage;
 
-    @Embedded
-    @AttributeOverrides({
-        @AttributeOverride(name = "url", column = @Column(name = "big_image_url")),
-        @AttributeOverride(name = "width", column = @Column(name = "big_image_width")),
-        @AttributeOverride(name = "height", column = @Column(name = "big_image_height"))
-    })
-    private Image bigImage;
+    @Column(columnDefinition = "text")
+    private String bigImage;
 
     private boolean loaded = false; // if all tracks have been loaded
 
@@ -70,4 +59,8 @@ public class Album {
     private List<Artist> artists = new ArrayList<>();
 
     public Album(){}
+
+    public String getFormatReleaseDate(){
+        return FormatUtils.formatDate(this.releaseDate);
+    }
 }

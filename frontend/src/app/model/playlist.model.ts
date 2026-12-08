@@ -1,5 +1,4 @@
 import { Track } from "./track.model";
-import { Image } from "./image.model";
 
 export interface Playlist {
     id: number;
@@ -7,7 +6,7 @@ export interface Playlist {
     description: string;
     creationDate: string;
     size: number;
-    image: Image;
+    image: string;
     tracks: Track[];
 }
 

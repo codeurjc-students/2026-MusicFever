@@ -29,7 +29,6 @@ import com.musicfever.music_fever.dto.track.TrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.exception.PlaylistNotFoundException;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
-import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.Playlist;
 import com.musicfever.music_fever.model.Track;
 import com.musicfever.music_fever.model.UserEntity;
@@ -122,8 +121,7 @@ public class PlaylistIntegrationTest extends PostgresTestBase {
             playlist.setUser(userTest);
             playlist.setTracks(new ArrayList<>(List.of(trackTestArray[0])));
 
-            Image image = new Image();
-            image.setUrl("Test Image " + i);
+            String image = "Test Image " + i;
             playlist.setImage(image);
 
             playlistTestArray[i] = repository.save(playlist);
@@ -174,8 +172,7 @@ public class PlaylistIntegrationTest extends PostgresTestBase {
     @DisplayName("Create and persist a playlist with its tracks")
     void addPlaylist_givenAPlaylistDTO(){
         // Given
-        Image image = new Image();
-        image.setUrl("New Image");
+        String image = "New Image";
 
         TrackDTO trackDTO = trackMapper.toDTO(trackTestArray[1]);
 
@@ -209,7 +206,7 @@ public class PlaylistIntegrationTest extends PostgresTestBase {
         assertEquals("New Playlist", saved.getName());
         assertEquals("New Description", saved.getDescription());
         assertEquals(LocalDate.now(), saved.getCreationDate());
-        assertEquals("New Image", saved.getImage().getUrl());
+        assertEquals("New Image", saved.getImage());
         assertEquals(userTest.getId(), saved.getUser().getId());
         assertEquals(1, saved.getSize());
         assertEquals(trackTestArray[1].getId(), saved.getTracks().get(0).getId());
@@ -223,10 +220,9 @@ public class PlaylistIntegrationTest extends PostgresTestBase {
         Playlist playlist = playlistTestArray[0];
         String imageUrl = changeImage
             ? "Updated Image"
-            : playlist.getImage().getUrl();
+            : playlist.getImage();
 
-        Image image = new Image();
-        image.setUrl(imageUrl);
+        String image = imageUrl;
 
         PlaylistDTO dto = new PlaylistDTO(
             playlist.getId(),
@@ -249,7 +245,7 @@ public class PlaylistIntegrationTest extends PostgresTestBase {
         // Then
         assertEquals("Updated Playlist", saved.getName());
         assertEquals("Updated Description", saved.getDescription());
-        assertEquals(imageUrl, saved.getImage().getUrl());
+        assertEquals(imageUrl, saved.getImage());
         assertEquals(1, saved.getSize());
         assertEquals(trackTestArray[1].getId(), saved.getTracks().get(0).getId());
     }
@@ -367,9 +363,7 @@ public class PlaylistIntegrationTest extends PostgresTestBase {
     void playlistNotFoundTest(String operation){
         // Given
         Long id = Long.MAX_VALUE;
-
-        Image image = new Image();
-        image.setUrl("Test Image");
+        String image = "New Image";
 
         PlaylistDTO dto = new PlaylistDTO(
             id, "Test Playlist", "Test Description",

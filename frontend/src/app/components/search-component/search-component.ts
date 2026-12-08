@@ -1,4 +1,4 @@
-import { Component, inject, signal, output } from '@angular/core';
+import { Component, inject, signal, output, input } from '@angular/core';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { finalize } from 'rxjs';
@@ -40,6 +40,7 @@ export class SearchComponent {
   private readonly searchService = inject(SearchService);
 
   trackSelected = output<Track>();
+  trackMode = input<number>(3);
 
   loading = signal(false);
   view = signal<'SEARCH' | 'ARTIST' | 'ALBUM'>('SEARCH');

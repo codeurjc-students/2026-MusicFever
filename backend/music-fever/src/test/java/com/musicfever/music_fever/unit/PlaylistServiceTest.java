@@ -2,6 +2,8 @@ package com.musicfever.music_fever.unit;
 
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 import java.time.LocalDate;
@@ -28,7 +30,6 @@ import com.musicfever.music_fever.exception.PlaylistNotFoundException;
 import com.musicfever.music_fever.mapper.model.PlaylistMapper;
 import com.musicfever.music_fever.mapper.model.PlaylistMapperImpl;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
-import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.Playlist;
 import com.musicfever.music_fever.model.Track;
 import com.musicfever.music_fever.model.UserEntity;
@@ -84,15 +85,13 @@ public class PlaylistServiceTest {
             playlist.setUser(userTest);
             playlist.setTracks(new ArrayList<>());
 
-            Image image = new Image();
-            image.setUrl("Test Image " + i);
+            String image = "Test Image " + i;
             playlist.setImage(image);
 
             playlistTestArray[i] = playlist;
         }
 
-        Image image = new Image();
-        image.setUrl("Test Image");
+        String image = "Test Image";
 
         playlistDTOTest = new PlaylistDTO(
             1L,
@@ -177,7 +176,7 @@ public class PlaylistServiceTest {
             playlist.getName().equals(playlistDTOTest.name())
             && playlist.getDescription().equals(playlistDTOTest.description())
             && playlist.getCreationDate().equals(LocalDate.now())
-            && playlist.getImage().getUrl().equals(playlistDTOTest.image().getUrl())
+            && playlist.getImage().equals(playlistDTOTest.image())
             && playlist.getTracks().equals(List.of(trackTest))
             && playlist.getSize() == 1
             && playlist.getUser() == userTest
@@ -195,10 +194,10 @@ public class PlaylistServiceTest {
         Playlist playlist = playlistTestArray[1];
 
         if (!changeImage){
-            playlist.getImage().setUrl(playlistDTOTest.image().getUrl());
+            playlist.setImage(playlistDTOTest.image());
         }
 
-        String previousImage = playlist.getImage().getUrl();
+        String previousImage = playlist.getImage();
 
         // When
         when(repository.findByIdAndUser_Username(
@@ -215,14 +214,14 @@ public class PlaylistServiceTest {
         // Then
         assertEquals(playlistDTOTest.name(), playlist.getName());
         assertEquals(playlistDTOTest.description(), playlist.getDescription());
-        assertEquals(playlistDTOTest.image().getUrl(), playlist.getImage().getUrl());
+        assertEquals(playlistDTOTest.image(), playlist.getImage());
         assertEquals(List.of(trackTest), playlist.getTracks());
         assertEquals(1, playlist.getSize());
 
         if (changeImage){
-            assertNotEquals(previousImage, playlist.getImage().getUrl());
+            assertNotEquals(previousImage, playlist.getImage());
         } else {
-            assertEquals(previousImage, playlist.getImage().getUrl());
+            assertEquals(previousImage, playlist.getImage());
         }
 
         verify(repository, times(1)).save(playlist);
@@ -259,7 +258,7 @@ public class PlaylistServiceTest {
         assertEquals(playlistTestArray[0].getId(), result.id());
         assertEquals(playlistTestArray[0].getName(), result.name());
         assertEquals(playlistTestArray[0].getDescription(), result.description());
-        assertEquals(playlistTestArray[0].getImage().getUrl(), result.image().getUrl());
+        assertEquals(playlistTestArray[0].getImage(), result.image());
     }
 
     @Test

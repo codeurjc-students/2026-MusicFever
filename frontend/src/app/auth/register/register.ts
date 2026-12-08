@@ -38,7 +38,8 @@ export class Register {
       validators: [
         Validators.required,
         Validators.minLength(3),
-        Validators.maxLength(30)
+        Validators.maxLength(30),
+        Validators.pattern(/^[a-zA-Z0-9_]+$/)
       ]
     }),
     email: new FormControl('', {

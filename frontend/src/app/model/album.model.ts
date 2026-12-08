@@ -1,5 +1,4 @@
 import { Artist } from "./artist.model";
-import { Image } from "./image.model";
 
 export interface Album{
     id: number;
@@ -7,7 +6,7 @@ export interface Album{
     artists: Artist[];
     totalTracks: number;
     releaseDate: string;
-    smallImage: Image;
+    smallImage: string;
 }
 
 export interface AlbumPage {
@@ -24,12 +23,12 @@ export interface AlbumDisplay {
   artists: Artist[];
   totalTracks: number;
   genre: string;
-  bigImage: Image;
+  bigImage: string;
   releaseDate: string;
 }
 
 export interface AlbumPlayer {
-  bigImage: Image;
+  bigImage: string;
   name: string;
   artists: Artist[];
 }

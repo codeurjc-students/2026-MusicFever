@@ -8,10 +8,10 @@
     <div id="user-layout">
         @if (authService.currentUser(); as user) {
             <div id="user-info" (click)="profile()" [class.active]="isProfileActive()">
-                <img id="profile-picture" [src]="user.profilePicture?.url ?? '/image_not_found.png'">
+                <img id="profile-picture" [src]="user.profilePicture ?? '/image_not_found.png'">
                 <div id="text-layout">
                     <p id="say-hi">hi!</p>
-                    <p id="username"> {{user.username}}</p>
+                    <p id="username" [matTooltip]="user.username" class="text-ellipsis"> {{user.username}}</p>
                 </div>
             </div>
         } @else {
@@ -29,9 +29,19 @@
     <div id="header-elements">
         <app-menu-item id="home" label="Home" icon="home" route="/home"/>
         @if (isSearchPage()) {
-            <app-menu-item id="search" label="Search" icon="search" route="/search" />
+            <app-menu-item
+                id="search"
+                label="Search"
+                icon="search"
+                route="/search"
+                [additionalRoutes]="['/artist', '/album']"/>
         }
-        <app-menu-item id="player" label="Player" icon="play_circle" route="/player" />
+        <app-menu-item
+            id="player"
+            label="Player"
+            icon="play_circle"
+            route="/player"
+            [additionalRoutes]="['/create-playlist', '/modify']"/>
         <app-menu-item id="rooms" label="Rooms" icon="groups" route="/rooms"/>
         <app-menu-item id="stats" label="Stats" icon="bar_chart" route="/stats"/>
     </div>

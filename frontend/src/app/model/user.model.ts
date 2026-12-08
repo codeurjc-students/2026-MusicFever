@@ -1,13 +1,11 @@
-import { Image } from "./image.model";
-
 export interface ActiveUser {
   username: string;
-  profilePicture: Image;
+  profilePicture: string;
 }
 
 export interface UserDisplay {
   username: string;
-  profilePicture: Image;
+  profilePicture: string;
   email: string;
   accountCreatedDate: string;
   musicProvider: string;

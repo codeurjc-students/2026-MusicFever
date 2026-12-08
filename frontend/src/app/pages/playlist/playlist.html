@@ -6,7 +6,7 @@
     <div class="row-display">
         <div class="column-display">
             <img
-                [src]="draftImage() || playlist()?.image?.url || '/image_not_found.png'"
+                [src]="draftImage() || playlist()?.image || '/image_not_found.png'"
                 alt="Playlist cover image">
             <input #photoInput type="file" accept="image/*" hidden
                 (change)="onPhotoSelected($event)">

@@ -38,6 +38,7 @@ export class TrackCard {
     Mode 2: queue display
     Mode 3: add to playlist display
     Mode 4: delete from playlist
+    Mode 5: add to room queue
     Mode 6: room history display
   */
   mode = input<number>(1);
@@ -110,7 +111,7 @@ export class TrackCard {
     });
   }
 
-  addToActualPlaylist(): void {
+  emitTrack(): void {
     this.addTrack.emit(this.track());
   }
 

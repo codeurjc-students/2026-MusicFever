@@ -1,7 +1,7 @@
 <div id="mini-player">
     <div class="frame">
         @if (currentTrack(); as track) {
-            <img id="album-photo" [src]="track.album.bigImage.url">
+            <img id="album-photo" [src]="track.album.bigImage">
 
             <div class="text-layout">
                 <p id="song-name">{{ track.name }}</p>

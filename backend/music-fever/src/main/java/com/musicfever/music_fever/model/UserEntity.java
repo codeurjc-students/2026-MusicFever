@@ -27,7 +27,8 @@ public class UserEntity {
     @Column(nullable = false, unique = true)
     private String email;
 
-    private Image profilePicture;
+    @Column(columnDefinition = "text")
+    private String profilePicture;
 
     @ElementCollection(fetch = FetchType.EAGER)
 	private List<String> roles;

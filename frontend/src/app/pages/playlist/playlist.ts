@@ -78,11 +78,7 @@ export class PlaylistEditor {
       description: this.description.trim(),
       creationDate: current?.creationDate ?? new Date().toISOString(),
       size: this.tracks().length,
-      image: {
-        width: current?.image?.width ?? 0,
-        height: current?.image?.height ?? 0,
-        url: this.draftImage() ?? current?.image?.url ?? ''
-      },
+      image: this.draftImage() ?? current?.image ?? '',
       tracks: this.tracks()
     };
   }

@@ -52,20 +52,12 @@ describe('RoomOverview', () => {
         {
           id: 1,
           name: 'Test artist',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist.jpg'
-          }
+          smallImage: 'test-artist.jpg'
         }
       ],
       totalTracks: 12,
       releaseDate: '2026-01-01',
-      smallImage: {
-        width: 200,
-        height: 200,
-        url: 'test-album.jpg'
-      }
+      smallImage: 'test-album.jpg'
     }
   };
 
@@ -83,11 +75,7 @@ describe('RoomOverview', () => {
       description: 'Test description',
       creationDate: '2026-01-01',
       size: 0,
-      image: {
-        width: 200,
-        height: 200,
-        url: 'test-playlist.jpg'
-      },
+      image:'test-playlist.jpg',
       tracks: []
     }
   };

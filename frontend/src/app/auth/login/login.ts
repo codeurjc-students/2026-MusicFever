@@ -33,8 +33,8 @@ export class Login {
 
   loginForm = new FormGroup({
       username: new FormControl('', {
-      nonNullable: true
-    }),
+        nonNullable: true
+      }),
     email: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email]
@@ -57,7 +57,8 @@ export class Login {
       usernameControl.setValidators([
         Validators.required,
         Validators.minLength(3),
-        Validators.maxLength(30)
+        Validators.maxLength(30),
+        Validators.pattern(/^[a-zA-Z0-9_]+$/)
       ]);
       emailControl.clearValidators();
     } else {

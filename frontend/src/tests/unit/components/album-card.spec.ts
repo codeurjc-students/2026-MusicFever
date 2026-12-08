@@ -18,29 +18,17 @@ describe('AlbumCard', () => {
       {
         id: 1,
         name: 'Test artist 1',
-        smallImage: {
-          width: 100,
-          height: 100,
-          url: 'test-artist-1.jpg'
-        }
+        smallImage: 'test-artist-1.jpg'
       },
       {
         id: 2,
         name: 'Test artist 2',
-        smallImage: {
-          width: 100,
-          height: 100,
-          url: 'test-artist-2.jpg'
-        }
+        smallImage:  'test-artist-2.jpg'
       }
     ],
     totalTracks: 12,
     releaseDate: '2026-01-01',
-    smallImage: {
-      width: 200,
-      height: 200,
-      url: 'test-album.jpg'
-    }
+    smallImage: 'test-album.jpg'
   };
 
   // RouterMock

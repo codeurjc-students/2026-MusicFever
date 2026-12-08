@@ -17,31 +17,20 @@ describe('PlayerComponent', () => {
   const track: TrackPlayer = {
     name: 'Test track',
     duration: 210,
+    formatDuration: "3:30",
     album: {
       name: 'Test album',
-      bigImage: {
-        width: 300,
-        height: 300,
-        url: 'test-album.jpg'
-      },
+      bigImage: 'test-album.jpg',
       artists: [
         {
           id: 1,
           name: 'Test artist 1',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist-1.jpg'
-          }
+          smallImage: 'test-artist-1.jpg'
         },
         {
           id: 2,
           name: 'Test artist 2',
-          smallImage: {
-            width: 100,
-            height: 100,
-            url: 'test-artist-2.jpg'
-          }
+          smallImage: 'test-artist-2.jpg'
         }
       ]
     }
@@ -115,8 +104,8 @@ describe('PlayerComponent', () => {
     expect(element.querySelector('.info-frame .description').textContent)
       .toContain('--- · ---');
 
-    expect(element.querySelector('.duration-frame .description').textContent)
-      .toContain('XX:XX');
+    expect(element.querySelector('.duration-labels span:last-child').textContent)
+      .toContain('0:00');
   });
 
   it('should display the current track information', () => {
@@ -134,8 +123,8 @@ describe('PlayerComponent', () => {
     expect(element.querySelector('.info-frame .description').textContent.replace(/\s+/g, ' '))
       .toContain('Test album · Test artist 1, Test artist 2');
 
-    expect(element.querySelector('.duration-frame .description').textContent)
-      .toContain('210');
+    expect(element.querySelector('.duration-labels span:last-child').textContent)
+      .toContain('3:30');
   });
 
   it('should display the playback progress', () => {
@@ -341,8 +330,8 @@ describe('PlayerComponent', () => {
     expect(element.querySelector('.info-frame .description').textContent.replace(/\s+/g, ' '))
       .toContain('Test album · Test artist 1, Test artist 2');
 
-    expect(element.querySelector('.duration-frame .description').textContent)
-      .toContain('210');
+    expect(element.querySelector('.duration-labels span:last-child').textContent)
+      .toContain('3:30');
   });
 
   it('should display default information when no room track is playing', () => {

@@ -20,11 +20,7 @@ describe('ArtistPage', () => {
   const artist: ArtistDisplay = {
     id: 1,
     name: 'Test artist',
-    bigImage: {
-      width: 300,
-      height: 300,
-      url: 'test-artist.jpg'
-    },
+    bigImage: 'test-artist.jpg',
     genres: ['Pop', 'Rock'],
     listeners: 1000
   };
@@ -36,19 +32,11 @@ describe('ArtistPage', () => {
     artists: [{
       id: 1,
       name: 'Test artist',
-      smallImage: {
-        width: 100,
-        height: 100,
-        url: 'test-artist-small.jpg'
-      }
+      smallImage: 'test-artist-small.jpg'
     }],
     totalTracks: 12,
     releaseDate: '2026-01-01',
-    smallImage: {
-      width: 200,
-      height: 200,
-      url: 'test-album.jpg'
-    }
+    smallImage: 'test-album.jpg'
   };
 
   // Test track

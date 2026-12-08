@@ -12,7 +12,6 @@ import com.musicfever.music_fever.dto.playlist.PlaylistDTO;
 import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.exception.PlaylistNotFoundException;
 import com.musicfever.music_fever.mapper.model.PlaylistMapper;
-import com.musicfever.music_fever.model.Image;
 import com.musicfever.music_fever.model.Playlist;
 import com.musicfever.music_fever.model.Track;
 import com.musicfever.music_fever.model.UserEntity;
@@ -44,9 +43,7 @@ public class PlaylistService {
 
     public void addPlaylist(UserEntity activeUser, PlaylistDTO dto) {
         Playlist playlist = new Playlist();
-        Image image = new Image();
-
-        image.setUrl(dto.image().getUrl());
+        String image = dto.image();
 
         playlist.setName(dto.name());
         playlist.setDescription(dto.description());
@@ -67,9 +64,8 @@ public class PlaylistService {
 
         Playlist playlist = op.get();
 
-        if (!dto.image().getUrl().equals(playlist.getImage().getUrl())){
-            Image image = new Image();
-            image.setUrl(dto.image().getUrl());
+        if (!dto.image().equals(playlist.getImage())){
+            String image = dto.image();
             playlist.setImage(image);
         }
 

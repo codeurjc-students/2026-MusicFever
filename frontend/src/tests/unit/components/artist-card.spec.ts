@@ -14,11 +14,7 @@ describe('ArtistCard', () => {
   const artist: Artist = {
     id: 1,
     name: 'Test artist',
-    smallImage: {
-      width: 100,
-      height: 100,
-      url: 'test-image.jpg'
-    }
+    smallImage: 'test-image.jpg'
   };
 
   // RouterMock

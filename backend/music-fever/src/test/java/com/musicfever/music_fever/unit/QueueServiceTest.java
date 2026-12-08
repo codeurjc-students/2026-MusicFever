@@ -48,11 +48,7 @@ public class QueueServiceTest {
         tracksTest = new TrackDTO[TEST_OBJECTS];
 
         for (int i = 0; i < TEST_OBJECTS; i++){
-            tracksTest[i] = new TrackDTO(
-                (long) i,
-                "Test Track " + i,
-                null, null, null, null
-            );
+            tracksTest[i] = new TrackDTO((long) i, "Test Track " + i, null, null, null, null, null);
         }
 
         trackDisplayTest = mock(TrackDisplayDTO.class);

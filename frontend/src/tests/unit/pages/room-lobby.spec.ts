@@ -51,22 +51,14 @@ describe('Rooms', () => {
     description: 'Test description',
     creationDate: '2026-01-01',
     size: 0,
-    image: {
-      width: 200,
-      height: 200,
-      url: 'test-playlist.jpg'
-    },
+    image: 'test-playlist.jpg',
     tracks: []
   };
 
   // Test authenticated user
   const activeUser: ActiveUser = {
     username: 'Test user',
-    profilePicture: {
-      width: 100,
-      height: 100,
-      url: 'test-user.jpg'
-    }
+    profilePicture: 'test-user.jpg'
   };
 
   // RouterMock

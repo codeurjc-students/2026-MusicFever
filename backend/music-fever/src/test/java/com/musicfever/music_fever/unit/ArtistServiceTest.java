@@ -79,7 +79,7 @@ public class ArtistServiceTest {
         }
         
         albumTest = new AlbumDTO(1L, "Test Album", null, null, null, null, true);
-        trackTest = new TrackDTO(1L, "Test Track", null, null, null, null);
+        trackTest = new TrackDTO(1L, "Test Track", null, null, null, null, null);
     }
 
     public static Stream<Arguments> setRepository(){

@@ -91,7 +91,7 @@ public class UserE2ETest {
         response.then().statusCode(200)
                 .body("username", is(username))
                 .body("email", is(updatedEmail))
-                .body("profilePicture.url", is(pictureUrl));
+                .body("profilePicture", is(pictureUrl));
 
         Response profileResponse = given()
                 .cookies(cookies)
@@ -99,7 +99,7 @@ public class UserE2ETest {
 
         profileResponse.then().statusCode(200)
                 .body("email", is(updatedEmail))
-                .body("profilePicture.url", is(pictureUrl));
+                .body("profilePicture", is(pictureUrl));
     }
 
     @Test
@@ -123,7 +123,7 @@ public class UserE2ETest {
                     "name", "Test Playlist",
                     "description", "Test Description",
                     "size", 0,
-                    "image", Map.of("url", "https://example.com/image.png"),
+                    "image", "https://example.com/image.png",
                     "tracks", java.util.List.of()
                 ))
                 .post("/api/v1/playlists")

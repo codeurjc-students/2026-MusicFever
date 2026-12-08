@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.openqa.selenium.By;
-import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.ElementNotInteractableException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -1142,10 +1142,14 @@ public class RoomSystemTest {
                     + ".mat-mdc-tab-body-active app-room-card button.purple-btn")
             );
 
+            if (!detailsButton.isDisplayed() || !detailsButton.isEnabled()) {
+                return false;
+            }
+
             try {
                 detailsButton.click();
                 return true;
-            } catch (ElementClickInterceptedException e) {
+            } catch (ElementNotInteractableException e) {
                 return false;
             }
         });

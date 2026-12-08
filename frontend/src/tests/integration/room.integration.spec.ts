@@ -9,7 +9,6 @@ import {
 } from '@angular/common/http';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { SafeUrl } from '@angular/platform-browser';
 import { firstValueFrom, from } from 'rxjs';
 import { vi } from 'vitest';
@@ -52,6 +51,7 @@ class PlayerComponentStub {
 })
 class SearchComponentStub {
   trackSelected = output<Track>();
+  trackMode = input<number>(3);
 }
 
 @Component({
@@ -159,7 +159,6 @@ describe('RoomService integration test', () => {
       imports: [Overview],
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
-        provideNoopAnimations(),
         {
           provide: Router,
           useValue: routerMock
@@ -281,11 +280,7 @@ describe('RoomService integration test', () => {
         description: 'Room integration test playlist',
         creationDate: new Date().toISOString(),
         size: 1,
-        image: {
-          width: 0,
-          height: 0,
-          url: ''
-        },
+        image: '',
         tracks: [track]
       };
 

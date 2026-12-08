@@ -1,15 +1,13 @@
-import { Image } from "./image.model";
-
 export interface Artist{
     id: number;
     name: string;
-    smallImage: Image;
+    smallImage: string;
 }
 
 export interface ArtistDisplay{
     id: number;
     name: string;
-    bigImage: Image;
+    bigImage: string;
     genres: string[];
     listeners: number;
 }

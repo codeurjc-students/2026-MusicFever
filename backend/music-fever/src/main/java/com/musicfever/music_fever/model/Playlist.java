@@ -21,7 +21,8 @@ public class Playlist {
     private LocalDate creationDate;
     private int size;
 
-    private Image image;
+    @Column(columnDefinition = "text")
+    private String image;
 
     @ManyToMany
     private List<Track> tracks;

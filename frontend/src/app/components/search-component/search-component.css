@@ -15,15 +15,6 @@
     box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
 }
 
-.loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 32px;
-}
-
 .scroll-content {
     min-height: 0;
     overflow-y: auto;

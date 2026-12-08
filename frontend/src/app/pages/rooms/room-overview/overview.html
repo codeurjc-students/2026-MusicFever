@@ -78,7 +78,7 @@
                     </div>
 
                     <div class="row-display">
-                        <img class="playlist-image" [src]="room.defaultPlaylist.image.url || '/image_not_found.png'">
+                        <img class="playlist-image" [src]="room.defaultPlaylist.image || '/image_not_found.png'">
                         
                         <div class="playlist-info">
                             <h4>{{ room.defaultPlaylist.name }}</h4>
@@ -115,7 +115,7 @@
 
             <div class="scroll-content">
                 @for (track of queue(); track $index) {
-                    <app-track-card [track]="track" [mode]="3"/>
+                    <app-track-card [track]="track" [mode]="2"/>
                 } @empty {
                     <div class="empty-queue">
                         <mat-icon>playlist_add</mat-icon>
@@ -132,7 +132,8 @@
 
     <div class="row-display search-layout">
         <app-search-component
-            (trackSelected)="addTrackToQueue($event)" />
+            (trackSelected)="addTrackToQueue($event)"
+            [trackMode]="5" />
 
         @if (room.role === 'HOST') {
             <div class="container add-mode-container">
@@ -141,14 +142,8 @@
                     (change)="addMode.set($event.value)"
                     class="add-mode">
 
-                    <mat-radio-button value="HOST">
-                        As host
-                    </mat-radio-button>
-
-                    <mat-radio-button value="PARTICIPANT">
-                        As participant
-                    </mat-radio-button>
-
+                    <mat-radio-button value="HOST">As host</mat-radio-button>
+                    <mat-radio-button value="PARTICIPANT">As participant</mat-radio-button>
                 </mat-radio-group>
             </div>
         }

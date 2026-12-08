@@ -24,20 +24,12 @@ describe('AlbumService Integration', () => {
     artists: [{
       id: 2,
       name: 'Test artist',
-      smallImage: {
-        width: 100,
-        height: 100,
-        url: 'test-artist.jpg'
-      }
+      smallImage: 'test-artist.jpg'
     }],
     totalTracks: 12,
     genre: 'Pop',
-    releaseDate: '2026-01-01',
-    bigImage: {
-      width: 300,
-      height: 300,
-      url: 'test-album.jpg'
-    }
+    releaseDate: '01 Jan 2001',
+    bigImage: 'test-album.jpg'
   };
 
   const trackPage: TrackPage = {
@@ -52,11 +44,7 @@ describe('AlbumService Integration', () => {
         artists: album.artists,
         totalTracks: 12,
         releaseDate: '2026-01-01',
-        smallImage: {
-          width: 200,
-          height: 200,
-          url: 'test-album-small.jpg'
-        }
+        smallImage: 'test-album-small.jpg'
       }
     }],
     totalElements: 12,

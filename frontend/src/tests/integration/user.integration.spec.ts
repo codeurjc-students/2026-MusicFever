@@ -152,7 +152,7 @@ describe('Profile integration test', () => {
       expect(fields[2].textContent?.trim()).toBe(profile?.accountCreatedDate);
 
       expect(element.querySelector('#profile-picture')?.getAttribute('src'))
-        .toBe(profile?.profilePicture?.url ?? '/image_not_found.png');
+        .toBe(profile?.profilePicture ?? '/image_not_found.png');
     } finally {
       fixture.destroy();
     }

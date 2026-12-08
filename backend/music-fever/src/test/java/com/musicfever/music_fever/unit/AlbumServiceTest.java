@@ -75,7 +75,7 @@ public class AlbumServiceTest {
             albumTestArray[i].setName("Test Album " + i);
         }
         
-        trackTest = new TrackDTO(1L, "Test Track", null, null, null, null);
+        trackTest = new TrackDTO(1L, "Test Track", null, null, null, null, null);
     }
 
     public static Stream<Arguments> setRepository(){

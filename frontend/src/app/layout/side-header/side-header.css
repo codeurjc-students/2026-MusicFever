@@ -30,6 +30,7 @@
     padding: 5px;
     gap: 10px;
     align-self: stretch;
+    box-sizing: border-box;
 }
 
 #user-info:not(.active):hover {
@@ -50,6 +51,7 @@
     width: 75px;
     height: 75px;
     object-fit: cover;
+    flex-shrink: 0;
 
     /* Styles */
     border-radius: 99px;
@@ -61,10 +63,11 @@
 #text-layout {
     /* Layout */
     display: flex;
-    height: 100%;
+    flex: 1;
+    min-width: 0;
     flex-direction: column;
     justify-content: center;
-    align-items: left;
+    align-items: flex-start;
 }
 
 #auth-links {
@@ -100,7 +103,7 @@
 #say-hi {
     /* Layout */
     align-self: stretch;
-    margin: 10%;
+    margin: 0 0 5px 0;
 
     /* Typography */
     color: #4B2E83;
@@ -113,8 +116,8 @@
 
 #username {
     /* Layout */
-    width: 99px;
-    margin: 10%;
+    width: 100%;
+    margin: 0;
     cursor: pointer;
 
     /* Typography */
@@ -123,7 +126,6 @@
     font-size: 23px;
     font-style: normal;
     font-weight: 400;
-    line-height: 5%;
     letter-spacing: 0.2px;
 }
 

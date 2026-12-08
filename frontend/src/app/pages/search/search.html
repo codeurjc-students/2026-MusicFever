@@ -1,5 +1,8 @@
 @if (loading()) {
-    <p>Loading...</p>
+    <div class="loading-container">
+        <mat-spinner diameter="35"></mat-spinner>
+        <p>Fetching external data…</p>
+    </div>
 } @else {
     <p class="description justify" id="results">{{ searchResult()?.size }} results</p>
 

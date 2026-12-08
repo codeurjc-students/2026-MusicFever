@@ -214,11 +214,7 @@ describe('PlaylistService integration test', () => {
       description: 'Integration test playlist',
       creationDate: new Date().toISOString(),
       size: 0,
-      image: {
-        width: 0,
-        height: 0,
-        url: ''
-      },
+      image: '',
       tracks: []
     };
 
@@ -250,11 +246,7 @@ describe('PlaylistService integration test', () => {
     // Enable the authenticated view
     authService.setCurrentUser({
       username: newUser.username,
-      profilePicture: {
-        width: 0,
-        height: 0,
-        url: ''
-      }
+      profilePicture: ''
     });
 
     // Create Player after authentication

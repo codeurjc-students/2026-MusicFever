@@ -41,11 +41,7 @@ describe('PlaylistSelector', () => {
     description: 'Test description',
     creationDate: '2026-01-01',
     size: 12,
-    image: {
-      width: 200,
-      height: 200,
-      url: 'test-playlist.jpg'
-    },
+    image:'test-playlist.jpg',
     tracks: []
   };
 

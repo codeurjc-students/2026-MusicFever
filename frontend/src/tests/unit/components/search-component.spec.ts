@@ -80,11 +80,7 @@ describe('SearchComponent', () => {
   const artist: Artist = {
     id: 1,
     name: 'Test artist',
-    smallImage: {
-      width: 100,
-      height: 100,
-      url: 'test-artist.jpg'
-    }
+    smallImage: 'test-artist.jpg'
   };
 
   // Test album
@@ -94,11 +90,7 @@ describe('SearchComponent', () => {
     artists: [artist],
     totalTracks: 12,
     releaseDate: '2026-01-01',
-    smallImage: {
-      width: 200,
-      height: 200,
-      url: 'test-album.jpg'
-    }
+    smallImage: 'test-album.jpg'
   };
 
   // Test track
