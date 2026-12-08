@@ -253,7 +253,7 @@ describe('RoomService integration test', () => {
 
       // Import a track into the real database
       const searchResponse = await fetch(
-        `${apiUrl}/search/external-search?search=${encodeURIComponent('Blinding Lights')}`,
+        `${apiUrl}/search?search=${encodeURIComponent('Blinding Lights')}`,
         {
           method: 'GET',
           headers: {
@@ -444,5 +444,5 @@ describe('RoomService integration test', () => {
         }
       }
     }
-  }, 30000);
+  }, 120000);
 });

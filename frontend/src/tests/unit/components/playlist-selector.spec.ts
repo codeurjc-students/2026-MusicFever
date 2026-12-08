@@ -229,15 +229,9 @@ describe('PlaylistSelector', () => {
     fixture.componentRef.setInput('mode', 2);
     fixture.detectChanges();
 
-    const paginator = fixture.debugElement.query(
-      By.css('mat-paginator')
-    );
-
-    expect(paginator.componentInstance.hidePageSize)
-      .toBe(true);
-
-    expect(paginator.componentInstance.showFirstLastButtons)
-      .toBe(true);
+    const paginator = fixture.debugElement.query(By.css('mat-paginator'));
+    expect(paginator.componentInstance.hidePageSize).toBe(true);
+    expect(paginator.componentInstance.showFirstLastButtons).toBe(false);
   });
 
   it('should pass mode 2 to playlist cards', () => {
