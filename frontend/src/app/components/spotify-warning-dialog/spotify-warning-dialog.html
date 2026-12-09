@@ -1,0 +1,33 @@
+<div class="warning-container">
+    <mat-icon class="warning-icon">headphones</mat-icon>
+
+    <h2 mat-dialog-title class="title">
+        Spotify not connected
+    </h2>
+
+    <mat-dialog-content>
+        <p class="description">
+            Your Spotify account is not connected.
+            You can still create a room and manage its queue,
+            but no music will be played.
+        </p>
+
+        <hr>
+
+        <p class="question">
+            Do you want to continue without audio?
+        </p>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="center">
+        <button mat-button class="back-btn"
+            [mat-dialog-close]="false">
+            Back
+        </button>
+
+        <button mat-button class="purple-btn"
+            [mat-dialog-close]="true">
+            Continue
+        </button>
+    </mat-dialog-actions>
+</div>

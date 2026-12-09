@@ -80,16 +80,18 @@ export class RoomService {
         );
     }
 
-    getNextRoomTrack(id: number): Observable<TrackPlayer> {
-        return this.http.get<TrackPlayer>(
+    getNextRoomTrack(id: number): Observable<TrackPlayer | null> {
+        return this.http.post<TrackPlayer | null>(
             `${this.apiUrl}/${id}/next`,
+            {},
             { withCredentials: true }
         );
     }
 
-    getPreviousRoomTrack(id: number): Observable<TrackPlayer> {
-        return this.http.get<TrackPlayer>(
+    getPreviousRoomTrack(id: number): Observable<TrackPlayer | null> {
+        return this.http.post<TrackPlayer | null>(
             `${this.apiUrl}/${id}/previous`,
+            {},
             { withCredentials: true }
         );
     }

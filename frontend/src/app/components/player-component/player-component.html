@@ -21,14 +21,14 @@
     </div>
 
     <div class="duration-frame">
-        @if (mode() === 1) {
+        @if (mode() === 1 || showControls()) {
             <input
                 type="range"
                 class="music-progress-slider"
                 min="0"
                 [max]="duration()"
                 [value]="position()"
-                [disabled]="!currentTrack() || playbackLoading() || duration() <= 0"
+                [disabled]="!canSeek()"
                 aria-label="Playback position"
                 (change)="seek($event)">
         } @else {

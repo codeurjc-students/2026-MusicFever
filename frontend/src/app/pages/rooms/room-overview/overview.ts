@@ -13,6 +13,8 @@ import { SearchComponent } from '../../../components/search-component/search-com
 import { Track } from '../../../model/track.model';
 import { TrackCard } from '../../../components/cards/track-card/track-card';
 import { MatButtonModule } from '@angular/material/button';
+import { SpotifyPlaybackService } from '../../../services/spotify-playback.service';
+import { RoomPlayerStateService } from '../../../services/room-player-state.services';
 
 @Component({
   imports: [MatIconModule, QRCodeComponent, PlayerComponent, SearchComponent, TrackCard, MatButtonModule, MatRadioModule],
@@ -26,6 +28,8 @@ export class Overview {
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
   private readonly player = viewChild(PlayerComponent);
+  private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
+  private readonly roomPlayerState = inject(RoomPlayerStateService);
 
   room = signal<Room | undefined>(undefined);
   qrDownloadUrl = signal<SafeUrl>('');
@@ -37,13 +41,18 @@ export class Overview {
     const code = this.route.snapshot.paramMap.get('code');
 
     if (code !== null) {
-      this.roomService.getRoom(code).subscribe({
-        next: (response) => {
-          this.room.set(response);
-          this.loadQueue();
-        },
-        error: (error) => console.error(error)
-      });
+        this.roomService.getRoom(code).subscribe({
+            next: async (response) => {
+                await this.spotifyPlaybackService.enterRoom(
+                    response.id,
+                    response.role
+                );
+
+                this.room.set(response);
+                this.loadQueue();
+            },
+            error: (error) => console.error(error)
+        });
     }
   }
 
@@ -89,8 +98,12 @@ export class Overview {
     if (!room) return;
 
     this.roomService.leaveRoom(room.code).subscribe({
-        next: () => this.router.navigate(['/rooms']),
-        error: (error) => console.error(error)
+        next: async () => {
+            this.roomPlayerState.reset();
+            await this.spotifyPlaybackService.exitRoom();
+            this.router.navigate(['/rooms']);
+        },
+        error: error => console.error(error)
     });
   }
 
@@ -99,8 +112,12 @@ export class Overview {
       if (!room) return;
 
       this.roomService.closeRoom(room.code).subscribe({
-          next: () => this.router.navigate(['/rooms']),
-          error: (error) => console.error(error)
+          next: async () => {
+              this.roomPlayerState.reset();
+              await this.spotifyPlaybackService.exitRoom();
+              this.router.navigate(['/rooms']);
+          },
+          error: error => console.error(error)
       });
   }
 

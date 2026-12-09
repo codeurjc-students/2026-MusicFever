@@ -70,7 +70,7 @@
                             (playlistSelected)="onPlaylistSelected($event)" />
                         <button mat-button class="purple-btn"
                             (click)="createRoom()"
-                            [disabled]="!selectedPlaylist()">
+                            [disabled]="!selectedPlaylist() || creatingRoom()">
                             <mat-icon>add</mat-icon>
                             Create Room
                         </button>

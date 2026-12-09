@@ -32,6 +32,12 @@ export class SpotifyPlaybackService {
     readonly duration = signal(0);
     readonly currentSpotifyId = signal<string | null>(null);
 
+    readonly activeRoomId = signal<number | null>(null);
+    readonly activeRoomRole = signal<'HOST' | 'PARTICIPANT' | null>(null);
+
+    private readonly pendingCommands = new Set<Promise<void>>();
+    readonly contextChanging = signal(false);
+
     private loadSDK(): Promise<void> {
         if (window.Spotify?.Player) {
             return Promise.resolve();
@@ -101,22 +107,6 @@ export class SpotifyPlaybackService {
             });
 
             this.player = player;
-
-            player.addListener('player_state_changed', state => {
-            if (generation !== this.generation) return;
-
-            if (!state) {
-                this.resetPlaybackState();
-                return;
-            }
-
-            this.isPlaying.set(!state.paused);
-            this.position.set(state.position);
-            this.duration.set(state.duration);
-            this.currentSpotifyId.set(
-                state.track_window.current_track.id
-            );
-            });
 
             player.addListener('ready', ({ device_id }) => {
                 if (generation !== this.generation) return;
@@ -210,8 +200,8 @@ export class SpotifyPlaybackService {
         this.error.set(null);
 
         try {
-            await firstValueFrom(
-            this.spotifyService.playTrack(spotifyId, deviceId)
+            await this.executeCommand(() =>
+                firstValueFrom(this.spotifyService.playTrack(spotifyId, deviceId))
             );
         } catch {
             this.error.set('Unable to play track');
@@ -221,17 +211,17 @@ export class SpotifyPlaybackService {
 
     async pause(): Promise<void> {
         const player = this.getReadyPlayer();
-        await player.pause();
+        await this.executeCommand(() => player.pause());
     }
 
     async resume(): Promise<void> {
         const player = this.getReadyPlayer();
-        await player.resume();
+        await this.executeCommand(() => player.resume());
     }
 
     async togglePlay(): Promise<void> {
         const player = this.getReadyPlayer();
-        await player.togglePlay();
+        await this.executeCommand(() => player.togglePlay());
     }
 
     disconnect(): void {
@@ -316,7 +306,7 @@ export class SpotifyPlaybackService {
             Math.max(0, Math.min(position, this.duration()))
         );
 
-        await player.seek(validPosition);
+        await this.executeCommand(() => player.seek(validPosition));
     }
 
     private updatePlaybackState(state: Spotify.PlaybackState): void {
@@ -347,6 +337,65 @@ export class SpotifyPlaybackService {
         if (hasEnded) {
             this.finishingTrackId = null;
             this.trackEndedSubject.next(spotifyId);
+        }
+    }
+
+    /* Room Playback */
+    async enterRoom(id: number, role: 'HOST' | 'PARTICIPANT'): Promise<void> {
+        if (this.activeRoomId() === id &&
+            this.activeRoomRole() === role) return;
+
+        this.activeRoomId.set(id);
+        this.activeRoomRole.set(role);
+
+        await this.stopPlayback();
+    }
+
+    async exitRoom(): Promise<void> {
+        await this.stopPlayback();
+
+        this.activeRoomId.set(null);
+        this.activeRoomRole.set(null);
+    }
+
+    private async stopPlayback(): Promise<void> {
+        this.contextChanging.set(true);
+        this.finishingTrackId = null;
+
+        const generation = this.generation;
+        const hadPendingCommands = this.pendingCommands.size > 0;
+
+        try {
+            await Promise.allSettled([...this.pendingCommands]);
+
+            if (generation !== this.generation) return;
+
+            if (this.player && this.isReady() &&
+                (this.isPlaying() || hadPendingCommands)) {
+
+                await this.player.pause();
+            }
+        } catch {
+            if (generation === this.generation) {
+                this.disconnect();
+            }
+        } finally {
+            this.finishingTrackId = null;
+            this.contextChanging.set(false);
+        }
+    }
+    private async executeCommand(command: () => Promise<void>): Promise<void> {
+        if (this.contextChanging()) {
+            throw new Error('Playback context is changing');
+        }
+
+        const pending = command();
+        this.pendingCommands.add(pending);
+
+        try {
+            await pending;
+        } finally {
+            this.pendingCommands.delete(pending);
         }
     }
 }

@@ -6,6 +6,7 @@ import { QueueService } from './queue.services';
 import { PlaylistService } from './playlist.services';
 import { AuthService } from './auth.services';
 import { SpotifyPlaybackService } from './spotify-playback.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Injectable({
   providedIn: 'root',
@@ -13,8 +14,10 @@ import { SpotifyPlaybackService } from './spotify-playback.service';
 export class PlayerStateService {
     readonly currentTrack = signal<TrackPlayer | null>(null);
     private readonly authService = inject(AuthService);
+    private readonly snackBar = inject(MatSnackBar);
 
     readonly isPlaying = computed(() =>
+        !this.isRoomActive() &&
         this.currentTrack() !== null &&
         (
             this.spotifyPlaybackService.simulationMode()
@@ -43,6 +46,7 @@ export class PlayerStateService {
 
     constructor() {
         this.spotifyPlaybackService.trackEnded$.subscribe(spotifyId => {
+            if (this.isRoomActive()) return;
             if (!this.authService.currentUser()) return;
             if (this.playbackLoading()) return;
             if (this.spotifyPlaybackService.simulationMode()) return;
@@ -51,6 +55,16 @@ export class PlayerStateService {
                 this.nextTrack(false);
             }
         });
+    }
+
+    simulationMessage = signal(false);
+
+    private showSimulationMessage(): void {
+        this.simulationMessage.set(true);
+
+        setTimeout(() => {
+            this.simulationMessage.set(false);
+        }, 2000);
     }
 
     loadCurrentTrack(): void {
@@ -62,11 +76,16 @@ export class PlayerStateService {
     }
 
     async togglePlay(): Promise<void> {
+        if (this.isRoomActive()) return;
         const track = this.currentTrack();
 
         if (!track || this.playbackLoading()) return;
 
         if (this.spotifyPlaybackService.simulationMode()) {
+            if (!this.simulatedPlaying()) {
+                this.showSimulationMessage();
+            }
+
             this.simulatedPlaying.update(playing => !playing);
             return;
         }
@@ -89,7 +108,12 @@ export class PlayerStateService {
     }
 
     playTrack(id: number): void {
-        void this.changeTrack(this.queueService.playTrack(id));
+        void this.changeTrack(
+            this.queueService.playTrack(id),
+            false,
+            true,
+            true
+        );
     }
 
     nextTrack(userInitiated = true): void {
@@ -136,15 +160,15 @@ export class PlayerStateService {
     playPlaylist(id: number): void {
         void this.changeTrack(
             this.playlistService.playPlaylist(id),
+            true,
+            true,
             true
         );
     }
 
-    private async changeTrack(
-        request: Observable<TrackPlayer | null>,
-        keepCurrentIfEmpty = false,
-        userInitiated = true
-    ): Promise<void> {
+    private async changeTrack(request: Observable<TrackPlayer | null>, keepCurrentIfEmpty = false,
+            userInitiated = true, notifySimulation = false): Promise<void> {
+        if (this.isRoomActive()) return;
 
         const username = this.authService.currentUser()?.username;
 
@@ -154,14 +178,19 @@ export class PlayerStateService {
         this.playbackError.set(null);
 
         try {
-            if (userInitiated && !this.spotifyPlaybackService.simulationMode()) {
+            if (userInitiated &&
+                !this.spotifyPlaybackService.simulationMode()) {
+
                 await this.spotifyPlaybackService.activateElement();
             }
 
-            if (this.authService.currentUser()?.username !== username) return;
+            if (this.isRoomActive() ||
+                this.authService.currentUser()?.username !== username) return;
+
             const track = await firstValueFrom(request);
 
-            if (this.authService.currentUser()?.username !== username) return;
+            if (this.isRoomActive() ||
+                this.authService.currentUser()?.username !== username) return;
 
             if (!track && keepCurrentIfEmpty) return;
 
@@ -169,13 +198,18 @@ export class PlayerStateService {
                 await this.spotifyPlaybackService.pause();
             }
 
-            if (this.authService.currentUser()?.username !== username) return;
+            if (this.isRoomActive() ||
+                this.authService.currentUser()?.username !== username) return;
 
             this.currentTrack.set(track);
             this.refreshQueue();
 
             if (this.spotifyPlaybackService.simulationMode()) {
                 this.simulatedPlaying.set(track !== null);
+
+                if (track && notifySimulation) {
+                    this.showSimulationMessage();
+                }
             } else {
                 this.simulatedPlaying.set(false);
 
@@ -211,6 +245,7 @@ export class PlayerStateService {
     );
 
     async seek(position: number): Promise<void> {
+        if (this.isRoomActive()) return;
         const track = this.currentTrack();
 
         if (!track?.spotifyId || this.playbackLoading() ||
@@ -224,4 +259,9 @@ export class PlayerStateService {
             this.playbackError.set('Unable to change playback position');
         }
     }
+
+    /* Rooms */
+    readonly isRoomActive = computed(() =>
+        this.spotifyPlaybackService.activeRoomId() !== null
+    );
 }

@@ -6,6 +6,7 @@ import { ActiveUser, UserDisplay } from '../model/user.model'
 import { throwError } from 'rxjs';
 import { SpotifyPlaybackService } from './spotify-playback.service';
 import { SpotifyService } from './spotify.services';
+import { RoomPlayerStateService } from './room-player-state.services';
 
 interface Request {
   username: string | null;
@@ -26,6 +27,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/auth';
   private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
+  private readonly roomPlayerState = inject(RoomPlayerStateService);
 
   private _currentUser = signal<ActiveUser | null>(null);
   currentUser = this._currentUser.asReadonly();
@@ -62,6 +64,9 @@ export class AuthService {
     const session = ++this.playbackSession;
 
     this.spotifyPlaybackService.disconnect();
+    this.spotifyPlaybackService.activeRoomId.set(null);
+    this.roomPlayerState.reset();
+    this.spotifyPlaybackService.activeRoomRole.set(null);
     this.spotifyPlaybackService.simulationMode.set(false);
 
     if (!user) return;
