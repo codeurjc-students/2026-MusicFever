@@ -1,4 +1,4 @@
-package com.musicfever.music_fever.unit;
+package com.musicfever.music_fever.unit.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -120,10 +120,12 @@ public class RoomServiceTest {
         hostRoomUser = new RoomUser(hostTest);
         hostRoomUser.setRole(RoomUserRole.HOST);
         hostRoomUser.setRoom(roomTest);
+        hostRoomUser.setConnected(true);
 
         participantRoomUser = new RoomUser(participantTest);
         participantRoomUser.setRole(RoomUserRole.PARTICIPANT);
         participantRoomUser.setRoom(roomTest);
+        participantRoomUser.setConnected(true);
 
         roomTest.getParticipants().add(hostRoomUser);
         roomTest.getParticipants().add(participantRoomUser);
@@ -948,5 +950,204 @@ public class RoomServiceTest {
                 }
             }
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"getQueue", "addParticipant", "addHost", "next", "previous", "hasNext", "hasPrevious", "current"})
+    @DisplayName("Reject playback operations when the room is closed")
+    void roomPlayback_givenClosedRoom(String operation) {
+        // Given
+        roomTest.setState(RoomState.CLOSED);
+        TrackDTO dto = trackMapper.toDTO(tracksTest[0]);
+
+        // When / Then
+        assertThrows(RoomNotFoundException.class, () -> {
+            switch (operation) {
+                case "getQueue" -> service.getRoomQueue("Alice", null, 1L);
+                case "addParticipant" -> service.addTrackAsParticipant("Alice", null, 1L, dto);
+                case "addHost" -> service.addTrackAsHost("Host", 1L, dto);
+                case "next" -> service.getNextTrackFromQueue("Host", 1L);
+                case "previous" -> service.getPreviousTrackFromQueue("Host", 1L);
+                case "hasNext" -> service.queueHasNext("Host", 1L);
+                case "hasPrevious" -> service.queueHasPrevious("Host", 1L);
+                case "current" -> service.getCurrentPlaying("Alice", null, 1L);
+            }
+        });
+
+        verifyNoInteractions(trackService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"getQueue", "addParticipant", "current"})
+    @DisplayName("Reject room operations from disconnected participants")
+    void roomPlayback_givenDisconnectedParticipant(String operation) {
+        // Given
+        participantRoomUser.setConnected(false);
+        TrackDTO dto = trackMapper.toDTO(tracksTest[0]);
+
+        // When / Then
+        assertThrows(UserNotInRoomException.class, () -> {
+            switch (operation) {
+                case "getQueue" -> service.getRoomQueue("Alice", null, 1L);
+                case "addParticipant" -> service.addTrackAsParticipant("Alice", null, 1L, dto);
+                case "current" -> service.getCurrentPlaying("Alice", null, 1L);
+            }
+        });
+
+        verifyNoInteractions(trackService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"addHost", "next", "previous", "hasNext", "hasPrevious"})
+    @DisplayName("Reject playback operations from a disconnected host")
+    void roomPlayback_givenDisconnectedHost(String operation) {
+        // Given
+        hostRoomUser.setConnected(false);
+        TrackDTO dto = trackMapper.toDTO(tracksTest[0]);
+
+        // When / Then
+        assertThrows(UserNotInRoomException.class, () -> {
+            switch (operation) {
+                case "addHost" -> service.addTrackAsHost("Host", 1L, dto);
+                case "next" -> service.getNextTrackFromQueue("Host", 1L);
+                case "previous" -> service.getPreviousTrackFromQueue("Host", 1L);
+                case "hasNext" -> service.queueHasNext("Host", 1L);
+                case "hasPrevious" -> service.queueHasPrevious("Host", 1L);
+            }
+        });
+
+        verifyNoInteractions(trackService);
+    }
+
+    @Test
+    @DisplayName("Return null when the room has no available tracks")
+    void getNextTrackFromQueue_givenEmptyQueue() {
+        // Given
+        playlistTest.setTracks(new ArrayList<>());
+
+        Room emptyRoom = new Room(hostTest, playlistTest);
+        emptyRoom.setId(1L);
+        emptyRoom.setCode("ABC123");
+
+        hostRoomUser.setRoom(emptyRoom);
+        emptyRoom.getParticipants().add(hostRoomUser);
+
+        when(repository.findById(1L)).thenReturn(Optional.of(emptyRoom));
+
+        // When
+        TrackDisplayDTO result = service.getNextTrackFromQueue("Host", 1L);
+
+        // Then
+        assertNull(result);
+        assertNull(emptyRoom.getQueue().getCurrentTrack());
+        assertFalse(service.queueHasNext("Host", 1L));
+
+        verifyNoInteractions(trackService);
+    }
+
+    @Test
+    @DisplayName("Return null when there is no previous track")
+    void getPreviousTrackFromQueue_givenEmptyHistory() {
+        // When
+        TrackDisplayDTO result = service.getPreviousTrackFromQueue("Host", 1L);
+
+        // Then
+        assertNull(result);
+        assertFalse(service.queueHasPrevious("Host", 1L));
+
+        verifyNoInteractions(trackService);
+    }
+
+    @Test
+    @DisplayName("Allow connected guests to access the room queue")
+    void getRoomQueue_givenConnectedGuest() {
+        // Given
+        RoomUser guest = new RoomUser();
+        guest.setUsername("_Charlie");
+        guest.setGuestToken("guest-token");
+        guest.setConnected(true);
+        guest.setRole(RoomUserRole.PARTICIPANT);
+        guest.setRoom(roomTest);
+
+        roomTest.getParticipants().add(guest);
+
+        when(trackService.getTrackDTOsByIds(List.of())).thenReturn(List.of());
+
+        // When
+        List<TrackDTO> result = service.getRoomQueue(null, "guest-token", 1L);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        verify(trackService).getTrackDTOsByIds(List.of());
+    }
+
+    @Test
+    @DisplayName("Reject room access from a disconnected guest")
+    void getRoomQueue_givenDisconnectedGuest() {
+        // Given
+        RoomUser guest = new RoomUser();
+        guest.setUsername("_Charlie");
+        guest.setGuestToken("guest-token");
+        guest.setConnected(false);
+        guest.setRole(RoomUserRole.PARTICIPANT);
+        guest.setRoom(roomTest);
+
+        roomTest.getParticipants().add(guest);
+
+        // When / Then
+        assertThrows(UserNotInRoomException.class, () -> service.getRoomQueue(null, "guest-token", 1L));
+
+        verifyNoInteractions(trackService);
+    }
+
+    @Test
+    @DisplayName("Prevent guest usernames from being used as registered identities")
+    void getRoomQueue_givenGuestUsernameAsRegisteredUser() {
+        // Given
+        RoomUser guest = new RoomUser();
+        guest.setUsername("_Charlie");
+        guest.setGuestToken("guest-token");
+        guest.setConnected(true);
+        guest.setRole(RoomUserRole.PARTICIPANT);
+        guest.setRoom(roomTest);
+
+        roomTest.getParticipants().add(guest);
+
+        // When / Then
+        assertThrows(UserNotInRoomException.class, () -> service.getRoomQueue("_Charlie", null, 1L));
+
+        verifyNoInteractions(trackService);
+    }
+
+    @Test
+    @DisplayName("Prevent registered users from being identified by a guest token")
+    void getRoomQueue_givenGuestTokenOfRegisteredUser() {
+        // Given
+        participantRoomUser.setGuestToken("guest-token");
+
+        // When / Then
+        assertThrows(UserNotInRoomException.class, () -> service.getRoomQueue(null, "guest-token", 1L));
+
+        verifyNoInteractions(trackService);
+    }
+
+    @Test
+    @DisplayName("Allow former participants to retrieve the playback history of a closed room")
+    void getRoomPlayedSongs_givenClosedRoom() {
+        // Given
+        roomTest.getQueue().next();
+        roomTest.getQueue().next();
+
+        roomTest.setState(RoomState.CLOSED);
+        participantRoomUser.setConnected(false);
+
+        // When
+        List<RoomTrackDTO> result = service.getRoomPlayedSongs("Alice", 1L);
+
+        // Then
+        assertEquals(1, result.size());
+        assertEquals(0L, result.getFirst().track().id());
     }
 }

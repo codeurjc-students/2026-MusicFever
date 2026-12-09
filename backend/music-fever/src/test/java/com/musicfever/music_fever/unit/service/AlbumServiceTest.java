@@ -1,4 +1,4 @@
-package com.musicfever.music_fever.unit;
+package com.musicfever.music_fever.unit.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

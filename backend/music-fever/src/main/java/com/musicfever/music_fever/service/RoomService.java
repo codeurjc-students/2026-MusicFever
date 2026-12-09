@@ -82,24 +82,47 @@ public class RoomService {
         return op.get();
     }
 
+    private Room getActiveRoomFromId(long id) {
+        Room room = this.getRoomFromId(id);
+
+        if (room.getState() != RoomState.ACTIVE) {
+            throw new RoomNotFoundException();
+        }
+
+        return room;
+    }
+
+    private RoomUser getConnectedRoomUser(String username, String guestToken, Room room) {
+        RoomUser user = this.getRoomUser(username, guestToken, room);
+
+        if (!user.isConnected()) {
+            throw new UserNotInRoomException();
+        }
+
+        return user;
+    }
+
     private void addUserToRoom(Room room, RoomUser newUser) {
         newUser.setRoom(room);
         newUser.setConnected(true);
         room.getParticipants().add(newUser);
     }
 
-    private RoomUser getRoomUser(String username, String guestToken, Room room){
+    private RoomUser getRoomUser(String username, String guestToken, Room room) {
         for (RoomUser participant : room.getParticipants()) {
-            if (username != null){
-                if (username.equals(participant.getUsername())) {
+            if (username != null) {
+                if (participant.getUser() != null &&
+                    username.equals(participant.getUser().getUsername())) {
                     return participant;
                 }
-            } else if (guestToken != null){
-                if (guestToken.equals(participant.getGuestToken())) {
+            } else if (guestToken != null) {
+                if (participant.getUser() == null &&
+                    guestToken.equals(participant.getGuestToken())) {
                     return participant;
                 }
-            } 
+            }
         }
+
         throw new UserNotInRoomException();
     }
 
@@ -295,8 +318,8 @@ public class RoomService {
 
     @Transactional 
     public List<TrackDTO> getRoomQueue(String username, String guestToken, Long id) {
-        Room room = this.getRoomFromId(id);
-        this.getRoomUser(username, guestToken, room); // if works, user exists
+        Room room = this.getActiveRoomFromId(id);
+        this.getConnectedRoomUser(username, guestToken, room); // if works, user exists
         List<Long> trackIds = new ArrayList<>();
         for (RoomTrack track: room.getQueue().getQueue()){
             trackIds.addLast(track.getTrack().getId());
@@ -306,8 +329,8 @@ public class RoomService {
 
     @Transactional 
     public void addTrackAsParticipant(String username, String guestToken, Long id, TrackDTO dto) {
-        Room room = this.getRoomFromId(id);
-        RoomUser user = this.getRoomUser(username, guestToken, room);
+        Room room = this.getActiveRoomFromId(id);
+        RoomUser user = this.getConnectedRoomUser(username, guestToken, room);
         
         RoomTrack track = new RoomTrack(user, this.trackService.getTrackById(dto.id()));
         room.getQueue().addAsParticipant(track, user);
@@ -315,8 +338,8 @@ public class RoomService {
 
     @Transactional 
     public void addTrackAsHost(String name, Long id, TrackDTO dto) {
-        Room room = this.getRoomFromId(id);
-        RoomUser user = this.getRoomUser(name, null, room);
+        Room room = this.getActiveRoomFromId(id);
+        RoomUser user = this.getConnectedRoomUser(name, null, room);
         checkIfUserIsHost(room, user);
 
         RoomTrack track = new RoomTrack(user, this.trackService.getTrackById(dto.id()));
@@ -325,26 +348,36 @@ public class RoomService {
 
     @Transactional 
     public TrackDisplayDTO getNextTrackFromQueue(String username, Long id) {
-        Room room = this.getRoomFromId(id);
-        RoomUser user = this.getRoomUser(username, null, room);
+        Room room = this.getActiveRoomFromId(id);
+        RoomUser user = this.getConnectedRoomUser(username, null, room);
         checkIfUserIsHost(room, user);
 
-        return this.trackService.getTrackDTOById(room.getQueue().next().getTrack().getId());
+        RoomTrack track = room.getQueue().next();
+        if (track == null) {
+            return null;
+        }
+
+        return this.trackService.getTrackDTOById(track.getTrack().getId());
     }
 
     @Transactional 
     public TrackDisplayDTO getPreviousTrackFromQueue(String username, Long id) {
-        Room room = this.getRoomFromId(id);
-        RoomUser user = this.getRoomUser(username, null, room);
+        Room room = this.getActiveRoomFromId(id);
+        RoomUser user = this.getConnectedRoomUser(username, null, room);
         checkIfUserIsHost(room, user);
 
-        return this.trackService.getTrackDTOById(room.getQueue().previous().getTrack().getId());
+        RoomTrack track = room.getQueue().previous();
+        if (track == null) {
+            return null;
+        }
+
+        return this.trackService.getTrackDTOById(track.getTrack().getId());
     }
 
     @Transactional 
     public boolean queueHasNext(String name, Long id) {
-        Room room = this.getRoomFromId(id);
-        RoomUser user = this.getRoomUser(name, null, room);
+        Room room = this.getActiveRoomFromId(id);
+        RoomUser user = this.getConnectedRoomUser(name, null, room);
         checkIfUserIsHost(room, user);
 
         return room.getQueue().hasNext();
@@ -352,8 +385,8 @@ public class RoomService {
 
     @Transactional 
     public boolean queueHasPrevious(String name, Long id) {
-        Room room = this.getRoomFromId(id);
-        RoomUser user = this.getRoomUser(name, null, room);
+        Room room = this.getActiveRoomFromId(id);
+        RoomUser user = this.getConnectedRoomUser(name, null, room);
         checkIfUserIsHost(room, user);
 
         return room.getQueue().hasPrevious();
@@ -361,8 +394,8 @@ public class RoomService {
 
     @Transactional
     public TrackDisplayDTO getCurrentPlaying(String username, String guestToken, Long id) {
-        Room room = this.getRoomFromId(id);
-        this.getRoomUser(username, guestToken, room);
+        Room room = this.getActiveRoomFromId(id);
+        this.getConnectedRoomUser(username, guestToken, room);
         if (room.getQueue().getCurrentTrack() == null) {
             return null;
         }

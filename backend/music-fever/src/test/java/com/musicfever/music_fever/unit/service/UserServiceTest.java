@@ -1,4 +1,4 @@
-package com.musicfever.music_fever.unit;
+package com.musicfever.music_fever.unit.service;
 
 import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;

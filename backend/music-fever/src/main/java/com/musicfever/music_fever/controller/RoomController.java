@@ -158,7 +158,7 @@ public class RoomController {
         return ResponseEntity.ok().build();
     }
     
-    @GetMapping("/{id}/next")
+    @PostMapping("/{id}/next")
     public TrackDisplayDTO getNextRoomTrack(Authentication auth, @PathVariable Long id) {
         String username = null;
 
@@ -169,7 +169,7 @@ public class RoomController {
         return this.service.getNextTrackFromQueue(username, id);
     }
 
-    @GetMapping("/{id}/previous")
+    @PostMapping("/{id}/previous")
     public TrackDisplayDTO getPreviousRoomTrack(Authentication auth, @PathVariable Long id) {
         return this.service.getPreviousTrackFromQueue(auth.getName(), id);
     }
