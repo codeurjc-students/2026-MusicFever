@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     environmentOptions: {
       jsdom: {
-        url: 'https://localhost:8443'
+        url: 'https://127.0.0.1:8443'
       }
     }
   }

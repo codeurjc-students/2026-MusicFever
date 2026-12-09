@@ -1,9 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom, Observable } from 'rxjs';
 
 import { Track, TrackPlayer } from '../model/track.model';
 import { QueueService } from './queue.services';
 import { PlaylistService } from './playlist.services';
 import { AuthService } from './auth.services';
+import { SpotifyPlaybackService } from './spotify-playback.service';
 
 @Injectable({
   providedIn: 'root',
@@ -11,10 +13,45 @@ import { AuthService } from './auth.services';
 export class PlayerStateService {
     readonly currentTrack = signal<TrackPlayer | null>(null);
     private readonly authService = inject(AuthService);
-    readonly isPlaying = signal<boolean>(false);
+
+    readonly isPlaying = computed(() =>
+        this.currentTrack() !== null &&
+        (
+            this.spotifyPlaybackService.simulationMode()
+                ? this.simulatedPlaying()
+                : this.spotifyPlaybackService.isPlaying() &&
+                this.currentTrack()?.spotifyId ===
+                    this.spotifyPlaybackService.currentSpotifyId()
+        )
+    );
 
     private readonly queueService = inject(QueueService);
     private readonly playlistService = inject(PlaylistService);
+    private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
+
+    readonly playbackError = signal<string | null>(null);
+    readonly playbackLoading = signal(false);
+    private readonly simulatedPlaying = signal(false);
+
+    private async startPlayback(track: TrackPlayer): Promise<void> {
+        if (!track.spotifyId) {
+            throw new Error('Track unavailable on Spotify');
+        }
+
+        await this.spotifyPlaybackService.playTrack(track.spotifyId);
+    }
+
+    constructor() {
+        this.spotifyPlaybackService.trackEnded$.subscribe(spotifyId => {
+            if (!this.authService.currentUser()) return;
+            if (this.playbackLoading()) return;
+            if (this.spotifyPlaybackService.simulationMode()) return;
+
+            if (this.currentTrack()?.spotifyId === spotifyId) {
+                this.nextTrack(false);
+            }
+        });
+    }
 
     loadCurrentTrack(): void {
         if (!this.authService.currentUser()) return;
@@ -24,32 +61,43 @@ export class PlayerStateService {
         });
     }
 
-    togglePlay(): void {
-        if (this.currentTrack() === null) {
+    async togglePlay(): Promise<void> {
+        const track = this.currentTrack();
+
+        if (!track || this.playbackLoading()) return;
+
+        if (this.spotifyPlaybackService.simulationMode()) {
+            this.simulatedPlaying.update(playing => !playing);
             return;
         }
 
-        this.isPlaying.update(playing => !playing);
+        this.playbackLoading.set(true);
+        this.playbackError.set(null);
+
+        try {
+            await this.spotifyPlaybackService.activateElement();
+            if (track.spotifyId === this.spotifyPlaybackService.currentSpotifyId()) {
+                await this.spotifyPlaybackService.togglePlay();
+            } else {
+                await this.startPlayback(track);
+            }
+        } catch {
+            this.playbackError.set('Unable to control playback');
+        } finally {
+            this.playbackLoading.set(false);
+        }
     }
 
     playTrack(id: number): void {
-        this.queueService.playTrack(id).subscribe({
-            next: (track) => {
-            this.currentTrack.set(track);
-            this.isPlaying.set(true);
-            this.refreshQueue();
-            },
-        });
+        void this.changeTrack(this.queueService.playTrack(id));
     }
 
-    nextTrack(): void {
-        this.queueService.getNextTrack().subscribe({
-            next: (track) => {
-            this.currentTrack.set(track);
-            this.isPlaying.set(false);
-            this.refreshQueue();
-            },
-        });
+    nextTrack(userInitiated = true): void {
+        void this.changeTrack(
+            this.queueService.getNextTrack(),
+            false,
+            userInitiated
+        );
     }
 
     readonly queue = signal<Track[]>([]);
@@ -70,13 +118,7 @@ export class PlayerStateService {
     }
 
     previousTrack(): void {
-        this.queueService.getPreviousTrack().subscribe({
-            next: (track) => {
-            this.currentTrack.set(track);
-            this.isPlaying.set(false);
-            this.refreshQueue();
-            },
-        });
+        void this.changeTrack(this.queueService.getPreviousTrack());
     }
 
     clearQueue(): void {
@@ -92,15 +134,94 @@ export class PlayerStateService {
     }
 
     playPlaylist(id: number): void {
-        this.playlistService.playPlaylist(id).subscribe({
-            next: (track) => {
-            if (!track) return;
+        void this.changeTrack(
+            this.playlistService.playPlaylist(id),
+            true
+        );
+    }
+
+    private async changeTrack(
+        request: Observable<TrackPlayer | null>,
+        keepCurrentIfEmpty = false,
+        userInitiated = true
+    ): Promise<void> {
+
+        const username = this.authService.currentUser()?.username;
+
+        if (!username || this.playbackLoading()) return;
+
+        this.playbackLoading.set(true);
+        this.playbackError.set(null);
+
+        try {
+            if (userInitiated && !this.spotifyPlaybackService.simulationMode()) {
+                await this.spotifyPlaybackService.activateElement();
+            }
+
+            if (this.authService.currentUser()?.username !== username) return;
+            const track = await firstValueFrom(request);
+
+            if (this.authService.currentUser()?.username !== username) return;
+
+            if (!track && keepCurrentIfEmpty) return;
+
+            if (this.spotifyPlaybackService.isPlaying()) {
+                await this.spotifyPlaybackService.pause();
+            }
+
+            if (this.authService.currentUser()?.username !== username) return;
 
             this.currentTrack.set(track);
-            this.isPlaying.set(true);
             this.refreshQueue();
-            },
-            error: (error) => console.error(error)
-        });
+
+            if (this.spotifyPlaybackService.simulationMode()) {
+                this.simulatedPlaying.set(track !== null);
+            } else {
+                this.simulatedPlaying.set(false);
+
+                if (track) {
+                    await this.startPlayback(track);
+                }
+            }
+
+        } catch {
+            this.playbackError.set('Unable to play track');
+        } finally {
+            this.playbackLoading.set(false);
         }
+    }
+
+    /* Progress Bar */
+    readonly position = computed(() =>
+        this.currentTrack()?.spotifyId &&
+        this.currentTrack()?.spotifyId ===
+            this.spotifyPlaybackService.currentSpotifyId()
+            ? this.spotifyPlaybackService.position()
+            : 0
+    );
+
+    readonly duration = computed(() =>
+        this.currentTrack()?.duration ?? 0
+    );
+
+    readonly progress = computed(() =>
+        this.duration() > 0
+            ? Math.min(100, this.position() / this.duration() * 100)
+            : 0
+    );
+
+    async seek(position: number): Promise<void> {
+        const track = this.currentTrack();
+
+        if (!track?.spotifyId || this.playbackLoading() ||
+            track.spotifyId !== this.spotifyPlaybackService.currentSpotifyId()) {
+            return;
+        }
+
+        try {
+            await this.spotifyPlaybackService.seek(position);
+        } catch {
+            this.playbackError.set('Unable to change playback position');
+        }
+    }
 }

@@ -21,7 +21,7 @@ describe('Register integration test', () => {
   let component: Register;
   let authService: AuthService;
 
-  const apiUrl = 'https://localhost:8443/api/v1/auth';
+  const apiUrl = 'https://127.0.0.1:8443/api/v1/auth';
 
   const routerMock = {
     navigate: vi.fn().mockResolvedValue(true),

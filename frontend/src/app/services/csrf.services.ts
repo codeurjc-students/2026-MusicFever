@@ -13,7 +13,7 @@ interface CsrfResponse {
 })
 export class CsrfService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'https://localhost:8443/api/v1/auth/csrf';
+  private readonly url = 'https://127.0.0.1:8443/api/v1/auth/csrf';
   private pendingRequest: Observable<string> | null = null;
 
   getToken(): Observable<string> {

@@ -50,7 +50,7 @@ describe('PlaylistService integration test', () => {
   let authService: AuthService;
   let playlistService: PlaylistService;
 
-  const apiUrl = 'https://localhost:8443/api/v1';
+  const apiUrl = 'https://127.0.0.1:8443/api/v1';
 
   const routerMock = {
     url: '/player',

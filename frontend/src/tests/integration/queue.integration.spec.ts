@@ -47,7 +47,7 @@ describe('QueueService integration test', () => {
   let authService: AuthService;
   let queueService: QueueService;
 
-  const apiUrl = 'https://localhost:8443/api/v1';
+  const apiUrl = 'https://127.0.0.1:8443/api/v1';
   const routerMock = {
     url: '/player',
     navigate: vi.fn().mockResolvedValue(true)

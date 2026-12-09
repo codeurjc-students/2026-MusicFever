@@ -10,7 +10,7 @@ import { Track, TrackPlayer } from '../model/track.model';
 })
 export class RoomService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'https://localhost:8443/api/v1/rooms';
+    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/rooms';
 
     createRoom(playlist: Playlist) {
         return this.http.post<Room>(

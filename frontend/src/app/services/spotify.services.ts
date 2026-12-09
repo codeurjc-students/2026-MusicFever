@@ -1,0 +1,61 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+export type SpotifyConnectionStatus =
+  'DISCONNECTED' | 'CONNECTED' | 'RECONNECT_REQUIRED';
+
+interface SpotifyAuthorizationResponse {
+  authorizationUrl: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SpotifyService {
+
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl =
+    'https://127.0.0.1:8443/api/v1/spotify';
+
+  connectSpotify(): Observable<SpotifyAuthorizationResponse> {
+    return this.http.post<SpotifyAuthorizationResponse>(
+      `${this.apiUrl}/connect`,
+      {},
+      { withCredentials: true }
+    );
+  }
+
+  getConnectionStatus(): Observable<SpotifyConnectionStatus> {
+    return this.http.get<SpotifyConnectionStatus>(
+      `${this.apiUrl}/status`,
+      { withCredentials: true }
+    );
+  }
+
+  disconnectSpotify(): Observable<void> {
+    return this.http.delete<void>(
+      `${this.apiUrl}/disconnect`,
+      { withCredentials: true }
+    );
+  }
+
+  getAccessToken(): Observable<string> {
+    return this.http.post<{ accessToken: string }>(
+      `${this.apiUrl}/token`,
+      {},
+      { withCredentials: true }
+    ).pipe(
+      map(response => response.accessToken)
+    );
+  }
+
+  playTrack(spotifyId: string, deviceId: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/play`,
+      { spotifyId, deviceId },
+      { withCredentials: true }
+    );
+  }
+}

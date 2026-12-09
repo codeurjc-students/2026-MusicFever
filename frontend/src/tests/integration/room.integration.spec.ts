@@ -83,7 +83,7 @@ describe('RoomService integration test', () => {
   let roomService: RoomService;
   let playlistService: PlaylistService;
 
-  const apiUrl = 'https://localhost:8443/api/v1';
+  const apiUrl = 'https://127.0.0.1:8443/api/v1';
 
   const routerMock = {
     navigate: vi.fn().mockResolvedValue(true)

@@ -59,7 +59,7 @@ public class QueueController {
         return ResponseEntity.ok(track);
     }
 
-    @GetMapping("/next")
+    @PostMapping("/next")
     public ResponseEntity<TrackDisplayDTO> getNextTrack(Authentication auth){
         String username = auth.getName();
         Optional<UserEntity> user = userService.findByUsername(username);
@@ -88,7 +88,7 @@ public class QueueController {
         return ResponseEntity.ok(service.hasPrevious(user.get()));
     }
 
-    @GetMapping("/previous")
+    @PostMapping("/previous")
     public ResponseEntity<TrackDisplayDTO> getPreviousTrack(Authentication auth){
         String username = auth.getName();
         Optional<UserEntity> user = userService.findByUsername(username);

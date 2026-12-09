@@ -7,7 +7,7 @@ import { SearchResponse } from '../model/search.model';
 })
 export class SearchService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:8443/api/v1/search';
+  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/search';
 
   searchQuery = signal('');
 

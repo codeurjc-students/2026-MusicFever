@@ -16,8 +16,8 @@ import { AuthService } from '../../app/services/auth.services';
 describe('Profile integration test', () => {
   let authService: AuthService;
 
-  const authApiUrl = 'https://localhost:8443/api/v1/auth';
-  const profileUrl = 'https://localhost:8443/api/v1/me/profile';
+  const authApiUrl = 'https://127.0.0.1:8443/api/v1/auth';
+  const profileUrl = 'https://127.0.0.1:8443/api/v1/me/profile';
 
   const routerMock = {
     navigate: vi.fn().mockResolvedValue(true)

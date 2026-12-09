@@ -131,4 +131,32 @@ export class PlayerComponent {
             error: (error) => console.error(error)
         });
     }
+
+    /* Progress Bar */
+    readonly position = computed(() =>
+        this.mode() === 1 ? this.playerState.position() : 0
+    );
+
+    readonly duration = computed(() =>
+        this.mode() === 1 ? this.playerState.duration() : 0
+    );
+
+    readonly playbackLoading = computed(() =>
+        this.mode() === 1 && this.playerState.playbackLoading()
+    );
+
+    seek(event: Event): void {
+        if (this.mode() !== 1) return;
+
+        const input = event.target as HTMLInputElement;
+        void this.playerState.seek(input.valueAsNumber);
+    }
+
+    formatDuration(milliseconds: number): string {
+        const totalSeconds = Math.floor(milliseconds / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
 }

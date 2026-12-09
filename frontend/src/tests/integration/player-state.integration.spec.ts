@@ -15,7 +15,7 @@ describe('PlayerStateService integration test', () => {
   let playerState: PlayerStateService;
   let authService: AuthService;
 
-  const apiUrl = 'https://localhost:8443/api/v1';
+  const apiUrl = 'https://127.0.0.1:8443/api/v1';
 
   // Cookie used only by the integration test
   let authCookie: string | null = null;

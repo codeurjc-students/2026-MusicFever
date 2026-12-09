@@ -74,6 +74,7 @@
 #tab-name {
     /* Layout */
     margin: 0;
+    align-self: center;
 
     /* Typography */
     color: #7C3AED;

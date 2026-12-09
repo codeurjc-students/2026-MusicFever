@@ -21,14 +21,26 @@
     </div>
 
     <div class="duration-frame">
-        <mat-progress-bar
-            mode="determinate"
-            [value]="35"
-            class="music-progress">
-        </mat-progress-bar>
+        @if (mode() === 1) {
+            <input
+                type="range"
+                class="music-progress-slider"
+                min="0"
+                [max]="duration()"
+                [value]="position()"
+                [disabled]="!currentTrack() || playbackLoading() || duration() <= 0"
+                aria-label="Playback position"
+                (change)="seek($event)">
+        } @else {
+            <mat-progress-bar
+                mode="determinate"
+                [value]="35"
+                class="music-progress">
+            </mat-progress-bar>
+        }
 
         <div class="duration-labels">
-            <span>0:00</span>
+            <span>{{ formatDuration(position()) }}</span>
             <span>{{ currentTrack()?.formatDuration ?? '0:00' }}</span>
         </div>
     </div>
@@ -36,19 +48,19 @@
     @if (showControls()) {
         <div class="row-display center">
             <button mat-icon-button class="player-button"
-                    [disabled]="!canGoPrevious()"
+                    [disabled]="!canGoPrevious() || playbackLoading()"
                     (click)="previousTrack()">
                 <mat-icon>skip_previous</mat-icon>
             </button>
 
             <button mat-icon-button class="player-button"
-                    [disabled]="!currentTrack()"
+                    [disabled]="!currentTrack() || playbackLoading()"
                     (click)="togglePlay()">
                 <mat-icon>{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
             </button>
 
             <button mat-icon-button class="player-button"
-                    [disabled]="!canGoNext()"
+                    [disabled]="!canGoNext() || playbackLoading()"
                     (click)="nextTrack()">
                 <mat-icon>skip_next</mat-icon>
             </button>

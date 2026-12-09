@@ -28,7 +28,9 @@ import com.musicfever.music_fever.dto.api.spotify.SpotifyUserDTO;
 import com.musicfever.music_fever.dto.api.spotify.TokenResponse;
 import com.musicfever.music_fever.enums.MusicProvider;
 import com.musicfever.music_fever.enums.SpotifyConnectionStatus;
+import com.musicfever.music_fever.exception.SpotifyNotConnectedException;
 import com.musicfever.music_fever.exception.SpotifyReconnectionRequiredException;
+import com.musicfever.music_fever.exception.SpotifyUnavailableException;
 import com.musicfever.music_fever.model.SpotifyConnection;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.SpotifyConnectionRepository;
@@ -126,7 +128,7 @@ public class UserTokenService {
                 SpotifyConnection connection = spotifyConnectionRepository
                     .findByUser_Id(userId)
                     .orElseThrow(() ->
-                        new IllegalStateException("Spotify account not connected")
+                        new SpotifyNotConnectedException()
                     );
 
                 if (connection.requiresReconnection()) {
@@ -201,7 +203,7 @@ public class UserTokenService {
 
         if (token.getRefreshToken() == null ||
             token.getRefreshToken().isBlank()) {
-            throw new IllegalStateException("Missing Spotify refresh token");
+            throw new SpotifyUnavailableException();
         }
 
         String spotifyAccountId = getSpotifyAccountId(token.getAccessToken());
@@ -267,15 +269,15 @@ public class UserTokenService {
             if ("refresh_token".equals(body.getFirst("grant_type")) && e.getStatusCode().value() == 400 && isInvalidGrant(e)) {
                 throw new SpotifyReconnectionRequiredException();
             }
-            throw new IllegalStateException("Spotify token request failed");
+            throw new SpotifyUnavailableException();
         } catch (RestClientException e) {
-            throw new IllegalStateException("Spotify token request failed");
+            throw new SpotifyUnavailableException();
         }
 
         if (token == null || token.getAccessToken() == null || token.getAccessToken().isBlank() ||
             token.getExpiresIn() <= 0 || !"Bearer".equalsIgnoreCase(token.getTokenType())) {
 
-            throw new IllegalStateException("Invalid Spotify token response");
+            throw new SpotifyUnavailableException();
         }
 
         return token;
@@ -296,11 +298,11 @@ public class UserTokenService {
             ).getBody();
 
         } catch (RestClientException e) {
-            throw new IllegalStateException("Spotify profile request failed");
+            throw new SpotifyUnavailableException();
         }
 
         if (user == null || user.getAccountId() == null || user.getAccountId().isBlank()) {
-            throw new IllegalStateException("Invalid Spotify account ID");
+            throw new SpotifyUnavailableException();
         }
 
         return user.getAccountId();

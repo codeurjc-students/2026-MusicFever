@@ -9,7 +9,7 @@ import { Track, TrackPlayer } from '../model/track.model';
 })
 export class QueueService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:8443/api/v1/queues';
+  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/queues';
 
   getUserQueue(): Observable<Track[]> {
     return this.http.get<Track[]>(this.apiUrl, {
@@ -24,19 +24,23 @@ export class QueueService {
   }
 
   getNextTrack(): Observable<TrackPlayer | null> {
-    return this.http.get<TrackPlayer | null>(`${this.apiUrl}/next`, {
-      withCredentials: true,
-    });
+    return this.http.post<TrackPlayer | null>(
+      `${this.apiUrl}/next`,
+      {},
+      { withCredentials: true }
+    );
+  }
+
+  getPreviousTrack(): Observable<TrackPlayer | null> {
+    return this.http.post<TrackPlayer | null>(
+      `${this.apiUrl}/previous`,
+      {},
+      { withCredentials: true }
+    );
   }
 
   hasPrevious(): Observable<boolean> {
     return this.http.get<boolean>(`${this.apiUrl}/has-previous`, {
-      withCredentials: true,
-    });
-  }
-
-  getPreviousTrack(): Observable<TrackPlayer | null> {
-    return this.http.get<TrackPlayer | null>(`${this.apiUrl}/previous`, {
       withCredentials: true,
     });
   }
@@ -53,10 +57,11 @@ export class QueueService {
     });
   }
 
-  getTrackPlaying(): Observable<TrackPlayer> {
-    return this.http.get<TrackPlayer>(`${this.apiUrl}/playing`, {
-      withCredentials: true,
-    });
+  getTrackPlaying(): Observable<TrackPlayer | null> {
+    return this.http.get<TrackPlayer | null>(
+      `${this.apiUrl}/playing`,
+      { withCredentials: true }
+    );
   }
 
   clearQueue(): Observable<void> {

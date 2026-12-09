@@ -4,7 +4,7 @@ import { switchMap } from 'rxjs';
 
 import { CsrfService } from '../services/csrf.services';
 
-const BACKEND_ORIGIN = 'https://localhost:8443';
+const BACKEND_ORIGIN = 'https://127.0.0.1:8443';
 
 export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
 

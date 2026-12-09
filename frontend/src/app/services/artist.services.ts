@@ -10,7 +10,7 @@ import { TrackPage } from '../model/track.model';
 })
 export class ArtistService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'https://localhost:8443/api/v1/artists';
+    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/artists';
 
     getArtist(id: string) {
         return this.http.get<ArtistDisplay>(`${this.apiUrl}/${id}`);

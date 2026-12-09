@@ -9,7 +9,7 @@ import { TrackPlayer } from '../model/track.model';
 })
 export class PlaylistService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:8443/api/v1/playlists';
+  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/playlists';
 
   getUserPlaylists(page: number = 0, size: number = 10) {
     return this.http.get<PlaylistPage>(`${this.apiUrl}/me`, {

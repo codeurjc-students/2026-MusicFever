@@ -2,6 +2,7 @@ package com.musicfever.music_fever.exception;
 
 import java.util.Map;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -45,5 +46,29 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNotInRoomException.class)
     public ResponseEntity<String> handleUserNotInRoomException(UserNotInRoomException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(SpotifyNotConnectedException.class)
+    public ResponseEntity<Map<String, String>> handleNotConnected() {
+        return spotifyError(HttpStatus.CONFLICT, "SPOTIFY_NOT_CONNECTED");
+    }
+
+    @ExceptionHandler(SpotifyReconnectionRequiredException.class)
+    public ResponseEntity<Map<String, String>> handleReconnectionRequired() {
+        return spotifyError(HttpStatus.CONFLICT, "SPOTIFY_RECONNECT_REQUIRED");
+    }
+
+    @ExceptionHandler(SpotifyUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleSpotifyUnavailable() {
+        return spotifyError(HttpStatus.BAD_GATEWAY, "SPOTIFY_UNAVAILABLE");
+    }
+
+    private ResponseEntity<Map<String, String>> spotifyError(
+            HttpStatus status, String error) {
+
+        return ResponseEntity.status(status)
+            .cacheControl(CacheControl.noStore())
+            .header("Referrer-Policy", "no-referrer")
+            .body(Map.of("message", error));
     }
 }
