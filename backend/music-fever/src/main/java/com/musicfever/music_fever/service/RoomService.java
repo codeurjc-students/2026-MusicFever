@@ -9,9 +9,11 @@ import java.util.UUID;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
 import com.musicfever.music_fever.dto.room.RoomTrackDTO;
@@ -291,7 +293,7 @@ public class RoomService {
 
         if (user.isConnected()){
             if (room.getHost().getUsername().equals(user.getUsername())) {
-                throw new IllegalStateException("The host must close the room");
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The host must close the room");
             }
 
             this.exitRoom(user);
@@ -312,7 +314,7 @@ public class RoomService {
             room.setClosedAt(LocalDateTime.now());
             room.setState(RoomState.CLOSED);
         } else {
-            throw new IllegalStateException("The participants must leave the room");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The participants must leave the room");
         }
     }
 

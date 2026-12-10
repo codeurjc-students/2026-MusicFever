@@ -19,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.musicfever.music_fever.dto.room.RoomDTO;
 import com.musicfever.music_fever.dto.room.RoomTrackDTO;
@@ -471,7 +472,7 @@ public class RoomServiceTest {
     void leaveRoom_givenHost() {
         // When / Then
         assertThrows(
-            IllegalStateException.class,
+            ResponseStatusException.class,
             () -> service.leaveRoom("Host", null, "ABC123")
         );
 
@@ -507,7 +508,7 @@ public class RoomServiceTest {
     void closeRoom_givenParticipant() {
         // When / Then
         assertThrows(
-            IllegalStateException.class,
+            ResponseStatusException.class,
             () -> service.closeRoom("Alice", null, "ABC123")
         );
 
