@@ -100,14 +100,14 @@ public class AlbumE2ETest extends PostgresTestBase {
     }
 
     @Test
-    public void getAlbum_returns409_whenAlbumDoesNotExist() {
+    public void getAlbum_returns404_whenAlbumDoesNotExist() {
         Response response = when().get("/api/v1/albums/{id}", Long.MAX_VALUE);
 
         response.then().statusCode(404);
     }
 
     @Test
-    public void getTracklist_returns409_whenAlbumDoesNotExist() {
+    public void getTracklist_returns404_whenAlbumDoesNotExist() {
         Response response = when().get("/api/v1/albums/{id}/tracks", Long.MAX_VALUE);
 
         response.then().statusCode(404);

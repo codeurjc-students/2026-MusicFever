@@ -55,7 +55,6 @@ public class TokenIntegrationTest {
         // Given
         server.reset();
         ReflectionTestUtils.setField(service, "accessToken", null);
-        ReflectionTestUtils.setField(service, "userAccessToken", null);
     }
 
     @AfterEach

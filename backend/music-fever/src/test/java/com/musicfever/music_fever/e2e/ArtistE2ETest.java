@@ -134,7 +134,7 @@ public class ArtistE2ETest extends PostgresTestBase {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "/albums", "/popular-tracks"})
-    public void getArtistEndpoint_returns409_whenArtistDoesNotExist(String suffix) {
+    public void getArtistEndpoint_returns404_whenArtistDoesNotExist(String suffix) {
         Response response = when().get(ARTIST_PATH + suffix, Long.MAX_VALUE);
 
         response.then().statusCode(404);

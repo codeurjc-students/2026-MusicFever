@@ -3,6 +3,8 @@ package com.musicfever.music_fever.e2e;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -16,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -31,133 +34,109 @@ public class UserE2ETest {
 
     @BeforeEach
     void setUp() {
+        // Given
         RestAssured.port = port;
 
         username = "test" + UUID.randomUUID().toString().substring(0, 8);
         email = username + "@example.com";
         String password = "test1234";
 
-        given()
-                .contentType(ContentType.JSON)
-                .body(Map.of("username", username, "email", email, "password", password))
-                .when()
-                .post("/api/v1/auth/register")
-                .then()
-                .statusCode(200);
+        cookies = new HashMap<>();
 
-        Response loginResponse = given()
-                .contentType(ContentType.JSON)
-                .body(Map.of("username", username, "password", password))
-                .when()
-                .post("/api/v1/auth/login");
+        Map<String, String> registerBody = Map.of("username", username, "email", email, "password", password);
+
+        csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(registerBody).post("/api/v1/auth/register").then().statusCode(200);
+
+        Map<String, String> loginBody = Map.of("username", username, "password", password);
+
+        Response loginResponse = csrfRequest(cookies).contentType(ContentType.JSON).body(loginBody).post("/api/v1/auth/login");
 
         loginResponse.then().statusCode(200);
-        cookies = loginResponse.getCookies();
+        cookies.putAll(loginResponse.getCookies());
     }
 
     @Test
     public void getActiveUser_returns200_withExpectedUsername() {
-        Response response = given()
-                .cookies(cookies)
-                .get("/api/v1/me");
+        // When
+        Response response = given().cookies(cookies).get("/api/v1/me");
 
-        response.then().statusCode(200)
-                .body("username", is(username));
+        // Then
+        response.then().statusCode(200).body("username", is(username));
     }
 
     @Test
     public void getUserProfile_returns200_withExpectedData() {
-        Response response = given()
-                .cookies(cookies)
-                .get("/api/v1/me/profile");
+        // When
+        Response response = given().cookies(cookies).get("/api/v1/me/profile");
 
-        response.then().statusCode(200)
-                .body("username", is(username))
-                .body("email", is(email));
+        // Then
+        response.then().statusCode(200).body("username", is(username)).body("email", is(email));
     }
 
     @Test
     public void updateProfile_returns200_andPersistsChanges() {
+        // Given
         String updatedEmail = username + ".updated@example.com";
         String pictureUrl = "https://example.com/profile.png";
 
-        Response response = given()
-                .cookies(cookies)
-                .contentType(ContentType.JSON)
-                .body(Map.of("email", updatedEmail, "profilePicture", pictureUrl))
-                .when()
-                .patch("/api/v1/me");
+        // When
+        Response response = csrfRequest(cookies).contentType(ContentType.JSON).body(Map.of("email", updatedEmail, "profilePicture", pictureUrl)).patch("/api/v1/me");
 
-        response.then().statusCode(200)
-                .body("username", is(username))
-                .body("email", is(updatedEmail))
-                .body("profilePicture", is(pictureUrl));
+        // Then
+        response.then().statusCode(200).body("username", is(username)).body("email", is(updatedEmail)).body("profilePicture", is(pictureUrl));
 
-        Response profileResponse = given()
-                .cookies(cookies)
-                .get("/api/v1/me/profile");
+        Response profileResponse = given().cookies(cookies).get("/api/v1/me/profile");
 
-        profileResponse.then().statusCode(200)
-                .body("email", is(updatedEmail))
-                .body("profilePicture", is(pictureUrl));
+        profileResponse.then().statusCode(200).body("email", is(updatedEmail)).body("profilePicture", is(pictureUrl));
     }
 
     @Test
     public void getUserRooms_returns200_withEmptyList() {
-        Response response = given()
-                .cookies(cookies)
-                .get("/api/v1/me/rooms");
+        // When
+        Response response = given().cookies(cookies).get("/api/v1/me/rooms");
 
-        response.then().statusCode(200)
-                .body("$", hasSize(0));
+        // Then
+        response.then().statusCode(200).body("$", hasSize(0));
     }
 
     @Test
     public void getUserRooms_returns200_withExpectedRooms() {
         // Given
-        // Create a playlist for the registered user
-        given()
-                .cookies(cookies)
-                .contentType(ContentType.JSON)
-                .body(Map.of(
-                    "name", "Test Playlist",
-                    "description", "Test Description",
-                    "size", 0,
-                    "image", "https://example.com/image.png",
-                    "tracks", java.util.List.of()
-                ))
-                .post("/api/v1/playlists")
-                .then().statusCode(201);
+        Map<String, Object> playlistBody = Map.of("name", "Test Playlist", "description", "Test Description", "size", 0, "image", "https://example.com/image.png", "tracks", List.of());
 
-        Response playlistsResponse = given()
-                .cookies(cookies)
-                .get("/api/v1/playlists/me");
+        csrfRequest(cookies).contentType(ContentType.JSON).body(playlistBody).post("/api/v1/playlists").then().statusCode(201);
 
-        Long playlistId = playlistsResponse.jsonPath()
-                .getLong("content[0].id");
+        Response playlistsResponse = given().cookies(cookies).get("/api/v1/playlists/me");
 
-        Response createResponse = given()
-                .cookies(cookies)
-                .contentType(ContentType.JSON)
-                .body(Map.of("playlistId", playlistId))
-                .post("/api/v1/rooms/create");
+        playlistsResponse.then().statusCode(200);
+
+        Long playlistId = playlistsResponse.jsonPath().getLong("content[0].id");
+
+        Response createResponse = csrfRequest(cookies).contentType(ContentType.JSON).body(Map.of("playlistId", playlistId)).post("/api/v1/rooms/create");
 
         createResponse.then().statusCode(200);
 
         String roomCode = createResponse.jsonPath().getString("code");
 
         // When
-        Response response = given()
-                .cookies(cookies)
-                .get("/api/v1/me/rooms");
+        Response response = given().cookies(cookies).get("/api/v1/me/rooms");
 
         // Then
-        response.then().statusCode(200)
-                .body("$", hasSize(1))
-                .body("[0].code", is(roomCode))
-                .body("[0].hostName", is("You"))
-                .body("[0].role", is("HOST"))
-                .body("[0].numberOfParticipants", is(0))
-                .body("[0].defaultPlaylist.name", is("Test Playlist"));
+        response.then().statusCode(200).body("$", hasSize(1)).body("[0].code", is(roomCode)).body("[0].hostName", is("You")).body("[0].role", is("HOST")).body("[0].numberOfParticipants", is(0)).body("[0].defaultPlaylist.name", is("Test Playlist"));
+    }
+
+    // Test Helpers
+
+    private RequestSpecification csrfRequest(Map<String, String> requestCookies) {
+        Response response = given().cookies(requestCookies).get("/api/v1/auth/csrf");
+
+        response.then().statusCode(200);
+
+        requestCookies.putAll(response.getCookies());
+
+        String token = response.jsonPath().getString("token");
+        String headerName = response.jsonPath().getString("headerName");
+
+        return given().cookies(requestCookies).header(headerName, token);
     }
 }

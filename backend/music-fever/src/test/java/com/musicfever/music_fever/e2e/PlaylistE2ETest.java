@@ -1,6 +1,5 @@
 package com.musicfever.music_fever.e2e;
 
-
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static org.hamcrest.Matchers.*;
@@ -8,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -37,6 +37,7 @@ import com.musicfever.music_fever.repository.UserRepository;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -68,13 +69,7 @@ public class PlaylistE2ETest extends PostgresTestBase {
     Playlist emptyPlaylistTest;
     Playlist globalPlaylistTest;
 
-    public PlaylistE2ETest(
-            PlaylistRepository repository,
-            UserRepository userRepository,
-            TrackRepository trackRepository,
-            TrackQueueRepository queueRepository,
-            TrackMapper trackMapper) {
-
+    public PlaylistE2ETest(PlaylistRepository repository, UserRepository userRepository, TrackRepository trackRepository, TrackQueueRepository queueRepository, TrackMapper trackMapper) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.trackRepository = trackRepository;
@@ -90,36 +85,24 @@ public class PlaylistE2ETest extends PostgresTestBase {
         username = "playlist" + UUID.randomUUID().toString().substring(0, 8);
         String email = username + "@gmail.com";
 
-        given()
-            .contentType(ContentType.JSON)
-            .body(Map.of(
-                "username", username,
-                "email", email,
-                "password", PASSWORD
-            ))
-            .when()
-            .post("/api/v1/auth/register")
-            .then()
-            .statusCode(200);
+        cookies = new HashMap<>();
 
-        Response loginResponse = given()
-            .contentType(ContentType.JSON)
-            .body(Map.of("username", username, "password", PASSWORD))
-            .when()
-            .post("/api/v1/auth/login");
+        Map<String, String> registerBody = Map.of("username", username, "email", email, "password", PASSWORD);
+
+        csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(registerBody).post("/api/v1/auth/register").then().statusCode(200);
+
+        Map<String, String> loginBody = Map.of("username", username, "password", PASSWORD);
+
+        Response loginResponse = csrfRequest(cookies).contentType(ContentType.JSON).body(loginBody).post("/api/v1/auth/login");
 
         loginResponse.then().statusCode(200);
-        cookies = loginResponse.getCookies();
+        cookies.putAll(loginResponse.getCookies());
 
         userTest = userRepository.findByUsername(username).orElseThrow();
 
         adminQueue = queueRepository.save(new TrackQueue());
 
-        adminTest = new UserEntity(
-            username + "admin",
-            PASSWORD,
-            username + "admin@gmail.com"
-        );
+        adminTest = new UserEntity(username + "admin", PASSWORD, username + "admin@gmail.com");
         adminTest.setRoles(List.of("ADMIN"));
         adminTest.setUserQueue(adminQueue);
         adminTest = userRepository.save(adminTest);
@@ -133,37 +116,18 @@ public class PlaylistE2ETest extends PostgresTestBase {
             tracksTest[i] = trackRepository.save(track);
         }
 
-        playlistTest = createPlaylist(
-            "Test Playlist",
-            userTest,
-            new ArrayList<>(List.of(tracksTest[0], tracksTest[1]))
-        );
+        playlistTest = createPlaylist("Test Playlist", userTest, new ArrayList<>(List.of(tracksTest[0], tracksTest[1])));
 
-        emptyPlaylistTest = createPlaylist(
-            "Empty Playlist",
-            userTest,
-            new ArrayList<>()
-        );
+        emptyPlaylistTest = createPlaylist("Empty Playlist", userTest, new ArrayList<>());
 
-        globalPlaylistTest = createPlaylist(
-            "Global Playlist",
-            adminTest,
-            new ArrayList<>()
-        );
+        globalPlaylistTest = createPlaylist("Global Playlist", adminTest, new ArrayList<>());
     }
 
     @AfterEach
     void cleanUp() {
-        List<Playlist> userPlaylists = repository
-            .findByUser_UsernameOrderByCreationDateDesc(
-                username, org.springframework.data.domain.Pageable.unpaged()
-            ).getContent();
+        List<Playlist> userPlaylists = repository.findByUser_UsernameOrderByCreationDateDesc(username, org.springframework.data.domain.Pageable.unpaged()).getContent();
 
-        List<Playlist> adminPlaylists = repository
-            .findByUser_UsernameOrderByCreationDateDesc(
-                adminTest.getUsername(),
-                org.springframework.data.domain.Pageable.unpaged()
-            ).getContent();
+        List<Playlist> adminPlaylists = repository.findByUser_UsernameOrderByCreationDateDesc(adminTest.getUsername(), org.springframework.data.domain.Pageable.unpaged()).getContent();
 
         repository.deleteAll(userPlaylists);
         repository.deleteAll(adminPlaylists);
@@ -182,77 +146,49 @@ public class PlaylistE2ETest extends PostgresTestBase {
 
     @Test
     public void getUserPlaylists_returns200_withExpectedPlaylists() {
-        Response response = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/me");
+        // When
+        Response response = given().cookies(cookies).get(BASE_URL + "/me");
 
-        response.then().statusCode(200)
-            .body("totalElements", is(2))
-            .body("content.name", hasItems(
-                "Test Playlist", "Empty Playlist"
-            ));
+        // Then
+        response.then().statusCode(200).body("totalElements", is(2)).body("content.name", hasItems("Test Playlist", "Empty Playlist"));
     }
 
     @Test
     public void getGlobalPlaylists_returns200_withAdminPlaylists() {
-        Response response = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/global");
+        // When
+        Response response = given().cookies(cookies).get(BASE_URL + "/global");
 
-        response.then().statusCode(200)
-            .body("content.name", hasItem("Global Playlist"));
+        // Then
+        response.then().statusCode(200).body("content.name", hasItem("Global Playlist"));
     }
 
     @Test
     public void getPlaylist_returns200_withExpectedData() {
-        Response response = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/{id}", playlistTest.getId());
+        // When
+        Response response = given().cookies(cookies).get(BASE_URL + "/{id}", playlistTest.getId());
 
-        response.then().statusCode(200)
-            .body("name", is("Test Playlist"))
-            .body("description", is("Test Description"))
-            .body("size", is(2))
-            .body("tracks.name", contains("Test Track 0", "Test Track 1"));
+        // Then
+        response.then().statusCode(200).body("name", is("Test Playlist")).body("description", is("Test Description")).body("size", is(2)).body("tracks.name", contains("Test Track 0", "Test Track 1"));
     }
 
     @Test
     public void addPlaylist_returns201_andPersistsPlaylist() {
         // Given
-        PlaylistDTO dto = createDTO(
-            "New Playlist",
-            "New Description",
-            List.of(tracksTest[2])
-        );
+        PlaylistDTO dto = createDTO("New Playlist", "New Description", List.of(tracksTest[2]));
 
         // When
-        Response response = given()
-            .cookies(cookies)
-            .contentType(ContentType.JSON)
-            .body(dto)
-            .when()
-            .post(BASE_URL);
+        Response response = csrfRequest(cookies).contentType(ContentType.JSON).body(dto).post(BASE_URL);
 
         // Then
         response.then().statusCode(201);
 
-        Response getResponse = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/me");
+        Response getResponse = given().cookies(cookies).get(BASE_URL + "/me");
 
-        getResponse.then().statusCode(200)
-            .body("totalElements", is(3))
-            .body("content.name", hasItem("New Playlist"));
+        getResponse.then().statusCode(200).body("totalElements", is(3)).body("content.name", hasItem("New Playlist"));
 
-        List<Playlist> saved = repository
-            .findByUser_UsernameOrderByCreationDateDesc(
-                username, org.springframework.data.domain.Pageable.unpaged()
-            ).getContent();
+        List<Playlist> saved = repository.findByUser_UsernameOrderByCreationDateDesc(username, org.springframework.data.domain.Pageable.unpaged()).getContent();
 
-        Playlist newPlaylist = saved.stream()
-            .filter(playlist -> playlist.getName().equals("New Playlist"))
-            .findFirst()
-            .orElseThrow();
+        Playlist newPlaylist = saved.stream().filter(playlist -> playlist.getName().equals("New Playlist")).findFirst().orElseThrow();
 
         assertEquals("New Description", newPlaylist.getDescription());
         assertEquals(1, newPlaylist.getSize());
@@ -261,40 +197,23 @@ public class PlaylistE2ETest extends PostgresTestBase {
     @Test
     public void modifyPlaylist_returns200_withUpdatedData() {
         // Given
-        PlaylistDTO dto = createDTO(
-            "Updated Playlist",
-            "Updated Description",
-            List.of(tracksTest[2])
-        );
+        PlaylistDTO dto = createDTO("Updated Playlist", "Updated Description", List.of(tracksTest[2]));
 
         // When
-        Response response = given()
-            .cookies(cookies)
-            .contentType(ContentType.JSON)
-            .body(dto)
-            .when()
-            .put(BASE_URL + "/{id}", playlistTest.getId());
+        Response response = csrfRequest(cookies).contentType(ContentType.JSON).body(dto).put(BASE_URL + "/{id}", playlistTest.getId());
 
         // Then
         response.then().statusCode(200);
 
-        Response getResponse = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/{id}", playlistTest.getId());
+        Response getResponse = given().cookies(cookies).get(BASE_URL + "/{id}", playlistTest.getId());
 
-        getResponse.then().statusCode(200)
-            .body("name", is("Updated Playlist"))
-            .body("description", is("Updated Description"))
-            .body("size", is(1))
-            .body("tracks.name", contains("Test Track 2"));
+        getResponse.then().statusCode(200).body("name", is("Updated Playlist")).body("description", is("Updated Description")).body("size", is(1)).body("tracks.name", contains("Test Track 2"));
     }
 
     @Test
     public void deletePlaylist_returns200_andRemovesPlaylist() {
         // When
-        Response response = given()
-            .cookies(cookies)
-            .delete(BASE_URL + "/{id}", playlistTest.getId());
+        Response response = csrfRequest(cookies).delete(BASE_URL + "/{id}", playlistTest.getId());
 
         // Then
         response.then().statusCode(200);
@@ -305,85 +224,83 @@ public class PlaylistE2ETest extends PostgresTestBase {
     @Test
     public void addSongToPlaylist_returns200_withUpdatedTracklist() {
         // When
-        Response response = given()
-            .cookies(cookies)
-            .post(
-                BASE_URL + "/{id}/add/{trackId}",
-                playlistTest.getId(),
-                tracksTest[2].getId()
-            );
+        Response response = csrfRequest(cookies).post(BASE_URL + "/{id}/add/{trackId}", playlistTest.getId(), tracksTest[2].getId());
 
         // Then
         response.then().statusCode(200);
 
-        Response getResponse = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/{id}", playlistTest.getId());
+        Response getResponse = given().cookies(cookies).get(BASE_URL + "/{id}", playlistTest.getId());
 
-        getResponse.then().statusCode(200)
-            .body("size", is(3))
-            .body("tracks.name", hasItems(
-                "Test Track 0", "Test Track 1", "Test Track 2"
-            ));
+        getResponse.then().statusCode(200).body("size", is(3)).body("tracks.name", hasItems("Test Track 0", "Test Track 1", "Test Track 2"));
     }
 
     @Test
     public void playPlaylist_returns200_andUpdatesUserQueue() {
         // When
-        Response response = given()
-            .cookies(cookies)
-            .post(BASE_URL + "/{id}/play", playlistTest.getId());
+        Response response = csrfRequest(cookies).post(BASE_URL + "/{id}/play", playlistTest.getId());
 
         // Then
-        response.then().statusCode(200)
-            .body("name", is("Test Track 0"));
+        response.then().statusCode(200).body("name", is("Test Track 0"));
 
-        Response queueResponse = given()
-            .cookies(cookies)
-            .get("/api/v1/queues");
+        Response queueResponse = given().cookies(cookies).get("/api/v1/queues");
 
-        queueResponse.then().statusCode(200)
-            .body("name", contains("Test Track 1"));
+        queueResponse.then().statusCode(200).body("name", contains("Test Track 1"));
     }
 
     @Test
     public void playPlaylist_returnsEmptyResponse_whenPlaylistIsEmpty() {
-        Response response = given()
-            .cookies(cookies)
-            .post(BASE_URL + "/{id}/play", emptyPlaylistTest.getId());
+        // When
+        Response response = csrfRequest(cookies).post(BASE_URL + "/{id}/play", emptyPlaylistTest.getId());
 
+        // Then
         response.then().statusCode(200);
+
         assertTrue(response.getBody().asString().isBlank());
     }
 
     @Test
-    public void getPlaylist_returns409_whenPlaylistDoesNotExist() {
-        Response response = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/{id}", Long.MAX_VALUE);
+    public void getPlaylist_returns404_whenPlaylistDoesNotExist() {
+        // When
+        Response response = given().cookies(cookies).get(BASE_URL + "/{id}", Long.MAX_VALUE);
 
+        // Then
         response.then().statusCode(404);
     }
 
     @Test
-    public void getPlaylist_returns409_whenPlaylistBelongsToAnotherUser() {
-        Response response = given()
-            .cookies(cookies)
-            .get(BASE_URL + "/{id}", globalPlaylistTest.getId());
+    public void getPlaylist_returns404_whenPlaylistBelongsToAnotherUser() {
+        // When
+        Response response = given().cookies(cookies).get(BASE_URL + "/{id}", globalPlaylistTest.getId());
 
+        // Then
         response.then().statusCode(404);
     }
 
     @Test
     public void getUserPlaylists_returns401_withoutAuthentication() {
+        // When
         Response response = when().get(BASE_URL + "/me");
 
+        // Then
         response.then().statusCode(401);
     }
 
-    private Playlist createPlaylist(
-            String name, UserEntity user, List<Track> tracks) {
+    // Test Helpers
 
+    private RequestSpecification csrfRequest(Map<String, String> requestCookies) {
+        Response response = given().cookies(requestCookies).get("/api/v1/auth/csrf");
+
+        response.then().statusCode(200);
+
+        requestCookies.putAll(response.getCookies());
+
+        String token = response.jsonPath().getString("token");
+        String headerName = response.jsonPath().getString("headerName");
+
+        return given().cookies(requestCookies).header(headerName, token);
+    }
+
+    private Playlist createPlaylist(String name, UserEntity user, List<Track> tracks) {
         Playlist playlist = new Playlist();
         playlist.setName(name);
         playlist.setDescription("Test Description");
@@ -401,18 +318,8 @@ public class PlaylistE2ETest extends PostgresTestBase {
     private PlaylistDTO createDTO(String name, String description, List<Track> tracks) {
         String image = "https://example.com/updated.png";
 
-        List<TrackDTO> trackDTOs = tracks.stream()
-            .map(trackMapper::toDTO)
-            .toList();
+        List<TrackDTO> trackDTOs = tracks.stream().map(trackMapper::toDTO).toList();
 
-        return new PlaylistDTO(
-            null,
-            name,
-            description,
-            null,
-            tracks.size(),
-            image,
-            trackDTOs
-        );
+        return new PlaylistDTO(null, name, description, null, tracks.size(), image, trackDTOs);
     }
 }

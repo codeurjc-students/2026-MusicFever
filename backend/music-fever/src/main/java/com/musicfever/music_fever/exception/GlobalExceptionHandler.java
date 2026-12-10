@@ -36,8 +36,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(UserAlreadyInRoomException.class)
-    public ResponseEntity<?> handleUserAlreadyInRoom(
-            UserAlreadyInRoomException e) {
+    public ResponseEntity<?> handleUserAlreadyInRoom(UserAlreadyInRoomException e) {
 
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", e.getMessage()));
@@ -63,8 +62,7 @@ public class GlobalExceptionHandler {
         return spotifyError(HttpStatus.BAD_GATEWAY, "SPOTIFY_UNAVAILABLE");
     }
 
-    private ResponseEntity<Map<String, String>> spotifyError(
-            HttpStatus status, String error) {
+    private ResponseEntity<Map<String, String>> spotifyError(HttpStatus status, String error) {
 
         return ResponseEntity.status(status)
             .cacheControl(CacheControl.noStore())
