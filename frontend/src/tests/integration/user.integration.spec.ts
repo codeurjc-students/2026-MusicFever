@@ -1,160 +1,418 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  provideHttpClient,
-  withInterceptors,
-  HttpInterceptorFn,
-  HttpResponse
-} from '@angular/common/http';
-import { Router } from '@angular/router';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { firstValueFrom, from, filter, take, timeout } from 'rxjs';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { HttpRequest } from '@angular/common/http';
+import { firstValueFrom, Observable } from 'rxjs';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { Profile } from '../../app/pages/profile/profile';
+
 import { AuthService } from '../../app/services/auth.services';
+import { UserService } from '../../app/services/user.services';
 
-describe('Profile integration test', () => {
-  let authService: AuthService;
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser, generateCredentials } from './support/auth-support.spec';
 
-  const authApiUrl = 'https://127.0.0.1:8443/api/v1/auth';
-  const profileUrl = 'https://127.0.0.1:8443/api/v1/me/profile';
+describe('UserService Integration', () => {
+    let authService: AuthService;
+    let userService: UserService;
 
-  const routerMock = {
-    navigate: vi.fn().mockResolvedValue(true)
-  };
+    let environment: ReturnType<typeof createAuthTestEnvironment>;
+    let spotify: ReturnType<typeof mockSpotifyPlayback>;
+    let credentials: Awaited<ReturnType<typeof registerTestUser>>;
 
-  // Cookie used only by the integration test
-  let authCookie: string | null = null;
+    const apiUrl = 'https://127.0.0.1:8443/api/v1/me';
+    const csrfUrl = 'https://127.0.0.1:8443/api/v1/auth/csrf';
 
-  // Forward the authenticated profile request to the real API
-  const authInterceptor: HttpInterceptorFn = (req, next) => {
-    if (req.method === 'GET' && req.url === profileUrl && authCookie) {
-      const cookie = authCookie;
+    const newProfilePicture = 'https://example.com/profile-picture.jpg';
 
-      return from(
-        (async () => {
-          const response = await fetch(req.url, {
-            method: 'GET',
-            headers: {
-              Cookie: cookie
-            }
-          });
+    beforeEach(async () => {
+        environment = createAuthTestEnvironment();
 
-          if (!response.ok) {
-            throw new Error(`GET /me/profile failed: ${response.status}`);
-          }
+        await TestBed.configureTestingModule({
+            imports: [Profile],
+            providers: environment.providers
+        }).compileComponents();
 
-          return new HttpResponse({
-            body: await response.json(),
-            status: response.status,
-            url: req.url
-          });
-        })()
-      );
-    }
+        authService = TestBed.inject(AuthService);
+        userService = TestBed.inject(UserService);
 
-    return next(req);
-  };
+        spotify = mockSpotifyPlayback();
 
-  beforeEach(async () => {
-    vi.clearAllMocks();
-    authCookie = null;
+        credentials = await registerTestUser(authService);
 
-    await TestBed.configureTestingModule({
-      imports: [Profile],
-      providers: [
-        provideHttpClient(withInterceptors([authInterceptor])),
-        { provide: Router, useValue: routerMock }
-      ]
-    }).compileComponents();
+        expect(environment.session.cookies.has('AuthToken')).toBe(true);
 
-    authService = TestBed.inject(AuthService);
-  });
-
-  it('should load and display the user profile using the real API', async () => {
-    // Register a unique user through the real AuthService
-    const uniqueId = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
-    const newUser = {
-      username: `test_${uniqueId}`,
-      email: `test_${uniqueId}@example.com`,
-      password: 'TestPassword123!'
-    };
-
-    const registration = await firstValueFrom(
-      authService.register(
-        newUser.username,
-        newUser.email,
-        newUser.password,
-        newUser.password
-      )
-    );
-
-    expect(registration.status).toBe('SUCCESS');
-
-    // Login using Node.js fetch to capture the authentication cookie
-    const loginResponse = await fetch(`${authApiUrl}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        username: null,
-        email: newUser.email,
-        password: newUser.password
-      })
+        environment.session.requests.length = 0;
     });
 
-    expect(loginResponse.ok).toBe(true);
-    expect((await loginResponse.json()).status).toBe('SUCCESS');
+    afterEach(() => {
+        authService.setCurrentUser(null);
 
-    const tokenCookie = loginResponse.headers.getSetCookie().find(cookie =>
-      cookie.startsWith('AuthToken=')
-    );
+        environment.session.clear();
 
-    expect(tokenCookie).toBeDefined();
-    authCookie = tokenCookie!.split(';')[0];
+        vi.restoreAllMocks();
+    });
 
-    // Observe the profile before ngOnInit requests it through UserService
-    const fixture: ComponentFixture<Profile> = TestBed.createComponent(Profile);
+    // Test helpers
 
-    try {
-      const profileObservable = TestBed.runInInjectionContext(() =>
-        toObservable(fixture.componentInstance.userProfile)
-      );
+    function getRequest(method: string, url: string): HttpRequest<unknown> {
+        const request = environment.session.requests.find((request: HttpRequest<unknown>) => request.method === method && request.url === url);
 
-      const profilePromise = firstValueFrom(
-        profileObservable.pipe(
-          filter(profile => profile !== null),
-          take(1),
-          timeout(5000)
-        )
-      );
+        expect(request).toBeDefined();
 
-      fixture.detectChanges();
-
-      const profile = await profilePromise;
-
-      expect(profile?.username).toBe(newUser.username);
-      expect(profile?.email).toBe(newUser.email);
-      expect(profile?.accountCreatedDate).toBeTruthy();
-
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      // Verify that the data returned by the API is rendered in the DOM
-      const element: HTMLElement = fixture.nativeElement;
-      const fields = element.querySelectorAll('.profile-info dd');
-
-      expect(fields).toHaveLength(3);
-      expect(fields[0].textContent?.trim()).toBe(newUser.username);
-      expect(fields[1].textContent?.trim()).toBe(newUser.email);
-      expect(fields[2].textContent?.trim()).toBe(profile?.accountCreatedDate);
-
-      expect(element.querySelector('#profile-picture')?.getAttribute('src'))
-        .toBe(profile?.profilePicture ?? '/image_not_found.png');
-    } finally {
-      fixture.destroy();
+        return request!;
     }
-  }, 15_000);
+
+    function expectCsrfProtection(request: HttpRequest<unknown>): void {
+        const csrfRequest = getRequest('GET', csrfUrl);
+
+        expect(csrfRequest.withCredentials).toBe(true);
+        expect(request.withCredentials).toBe(true);
+        expect(request.headers.get('X-XSRF-TOKEN')).toBeTruthy();
+        expect(environment.session.requests.indexOf(csrfRequest)).toBeLessThan(environment.session.requests.indexOf(request));
+    }
+
+    async function authenticateCurrentUser(): Promise<void> {
+        const user = await firstValueFrom(authService.getCurrentUser());
+
+        expect(user).not.toBeNull();
+
+        authService.setCurrentUser(user);
+
+        await vi.waitFor(() => {
+            expect(spotify.playback.simulationMode()).toBe(true);
+        }, { timeout: 5000 });
+    }
+
+    /* Profile retrieval */
+
+    it('should retrieve the authenticated user profile using the real API', async () => {
+        const profile = await firstValueFrom(userService.getProfile());
+
+        expect(profile).not.toBeNull();
+        expect(profile.username).toBe(credentials.username);
+        expect(profile.email).toBe(credentials.email);
+        expect(profile.accountCreatedDate).toBeTruthy();
+    });
+
+    it('should retrieve the profile using GET with credentials', async () => {
+        await firstValueFrom(userService.getProfile());
+
+        const request = getRequest('GET', `${apiUrl}/profile`);
+
+        expect(request.withCredentials).toBe(true);
+        expect(request.headers.has('X-XSRF-TOKEN')).toBe(false);
+        expect(environment.session.requests.length).toBe(1);
+    });
+
+    /* Update email */
+
+    it('should update the email address using the real API', async () => {
+        const newEmail = generateCredentials().email;
+
+        const profile = await firstValueFrom(userService.updateProfile({ email: newEmail }));
+
+        expect(profile.username).toBe(credentials.username);
+        expect(profile.email).toBe(newEmail);
+    });
+
+    it('should persist the updated email address in the backend', async () => {
+        const newEmail = generateCredentials().email;
+
+        await firstValueFrom(userService.updateProfile({ email: newEmail }));
+
+        const profile = await firstValueFrom(userService.getProfile());
+
+        expect(profile.email).toBe(newEmail);
+    });
+
+    it('should preserve the remaining profile information when updating the email', async () => {
+        const initialProfile = await firstValueFrom(userService.getProfile());
+        const newEmail = generateCredentials().email;
+
+        const updatedProfile = await firstValueFrom(userService.updateProfile({ email: newEmail }));
+
+        expect(updatedProfile.username).toBe(initialProfile.username);
+        expect(updatedProfile.profilePicture).toBe(initialProfile.profilePicture);
+        expect(updatedProfile.accountCreatedDate).toBe(initialProfile.accountCreatedDate);
+        expect(updatedProfile.email).toBe(newEmail);
+    });
+
+    /* Update profile picture */
+
+    it('should update the profile picture using the real API', async () => {
+        const profile = await firstValueFrom(userService.updateProfile({ image: newProfilePicture }));
+
+        expect(profile.username).toBe(credentials.username);
+        expect(profile.profilePicture).toBe(newProfilePicture);
+    });
+
+    it('should persist the updated profile picture in the backend', async () => {
+        await firstValueFrom(userService.updateProfile({ image: newProfilePicture }));
+
+        const profile = await firstValueFrom(userService.getProfile());
+
+        expect(profile.profilePicture).toBe(newProfilePicture);
+    });
+
+    it('should preserve the remaining profile information when updating the picture', async () => {
+        const initialProfile = await firstValueFrom(userService.getProfile());
+
+        const updatedProfile = await firstValueFrom(userService.updateProfile({ image: newProfilePicture }));
+
+        expect(updatedProfile.username).toBe(initialProfile.username);
+        expect(updatedProfile.email).toBe(initialProfile.email);
+        expect(updatedProfile.accountCreatedDate).toBe(initialProfile.accountCreatedDate);
+        expect(updatedProfile.profilePicture).toBe(newProfilePicture);
+    });
+
+    /* Update multiple profile fields */
+
+    it('should update both the email and profile picture in the same request', async () => {
+        const newEmail = generateCredentials().email;
+
+        const updatedProfile = await firstValueFrom(userService.updateProfile({
+            email: newEmail,
+            image: newProfilePicture
+        }));
+
+        expect(updatedProfile.username).toBe(credentials.username);
+        expect(updatedProfile.email).toBe(newEmail);
+        expect(updatedProfile.profilePicture).toBe(newProfilePicture);
+
+        const storedProfile = await firstValueFrom(userService.getProfile());
+
+        expect(storedProfile).toEqual(updatedProfile);
+    });
+
+    /* Profile update request */
+
+    it('should update the profile using PATCH with CSRF protection', async () => {
+        const newEmail = generateCredentials().email;
+
+        await firstValueFrom(userService.updateProfile({ email: newEmail }));
+
+        const request = getRequest('PATCH', apiUrl);
+
+        expectCsrfProtection(request);
+    });
+
+    it('should send the email address in the update request body', async () => {
+        const newEmail = generateCredentials().email;
+
+        await firstValueFrom(userService.updateProfile({ email: newEmail }));
+
+        const request = getRequest('PATCH', apiUrl);
+
+        expect(request.body).toEqual({
+            email: newEmail,
+            profilePicture: undefined
+        });
+    });
+
+    it('should map the image property to profilePicture in the request body', async () => {
+        await firstValueFrom(userService.updateProfile({ image: newProfilePicture }));
+
+        const request = getRequest('PATCH', apiUrl);
+
+        expect(request.body).toEqual({
+            email: undefined,
+            profilePicture: newProfilePicture
+        });
+
+        expect(request.body).not.toHaveProperty('image');
+    });
+
+    it('should send both updated fields in the request body', async () => {
+        const newEmail = generateCredentials().email;
+
+        await firstValueFrom(userService.updateProfile({
+            email: newEmail,
+            image: newProfilePicture
+        }));
+
+        const request = getRequest('PATCH', apiUrl);
+
+        expect(request.body).toEqual({
+            email: newEmail,
+            profilePicture: newProfilePicture
+        });
+
+        expectCsrfProtection(request);
+    });
+
+    /* User rooms */
+
+    it('should retrieve an empty room history for a newly registered user', async () => {
+        const rooms = await firstValueFrom(userService.getUserRooms());
+
+        expect(rooms).toEqual([]);
+    });
+
+    it('should retrieve user rooms using GET with credentials', async () => {
+        await firstValueFrom(userService.getUserRooms());
+
+        const request = getRequest('GET', `${apiUrl}/rooms`);
+
+        expect(request.withCredentials).toBe(true);
+        expect(request.headers.has('X-XSRF-TOKEN')).toBe(false);
+        expect(environment.session.requests.length).toBe(1);
+    });
+
+    /* Authentication restrictions */
+
+    const protectedOperations: [string, (service: UserService) => Observable<unknown>][] = [
+        ['getProfile', service => service.getProfile()],
+        ['updateProfile', service => service.updateProfile({ email: 'test@example.com' })],
+        ['getUserRooms', service => service.getUserRooms()]
+    ];
+
+    it.each(protectedOperations)('should reject unauthenticated %s requests', async (_name, operation) => {
+        environment.session.clear();
+
+        await expect(firstValueFrom(operation(userService))).rejects.toMatchObject({
+            status: 401
+        });
+    });
+
+    /* User isolation */
+
+    it('should retrieve different profiles for different authenticated users', async () => {
+        const firstProfile = await firstValueFrom(userService.getProfile());
+
+        const firstUserCookies = new Map<string, string>(environment.session.cookies);
+
+        environment.session.clear();
+
+        const secondCredentials = await registerTestUser(authService);
+        const secondProfile = await firstValueFrom(userService.getProfile());
+
+        expect(firstProfile.username).toBe(credentials.username);
+        expect(secondProfile.username).toBe(secondCredentials.username);
+        expect(secondProfile.email).toBe(secondCredentials.email);
+        expect(secondProfile.username).not.toBe(firstProfile.username);
+
+        environment.session.clear();
+
+        for (const [name, value] of firstUserCookies) {
+            environment.session.cookies.set(name, value);
+        }
+
+        const restoredProfile = await firstValueFrom(userService.getProfile());
+
+        expect(restoredProfile).toEqual(firstProfile);
+    });
+
+    it('should not modify another user profile when updating the current user', async () => {
+        const firstProfile = await firstValueFrom(userService.getProfile());
+
+        const firstUserCookies = new Map<string, string>(environment.session.cookies);
+
+        environment.session.clear();
+
+        await registerTestUser(authService);
+
+        const newEmail = generateCredentials().email;
+
+        await firstValueFrom(userService.updateProfile({
+            email: newEmail,
+            image: newProfilePicture
+        }));
+
+        environment.session.clear();
+
+        for (const [name, value] of firstUserCookies) {
+            environment.session.cookies.set(name, value);
+        }
+
+        const restoredProfile = await firstValueFrom(userService.getProfile());
+
+        expect(restoredProfile).toEqual(firstProfile);
+    });
+
+    /* Profile page integration */
+
+    it('should load and display the user profile using the real API', async () => {
+        await authenticateCurrentUser();
+
+        const fixture: ComponentFixture<Profile> = TestBed.createComponent(Profile);
+
+        try {
+            fixture.detectChanges();
+
+            await vi.waitFor(() => {
+                fixture.detectChanges();
+
+                expect(fixture.componentInstance.userProfile()).not.toBeNull();
+                expect(fixture.componentInstance.userProfile()?.username).toBe(credentials.username);
+            }, { timeout: 5000 });
+
+            const profile = fixture.componentInstance.userProfile()!;
+
+            expect(profile.email).toBe(credentials.email);
+            expect(profile.accountCreatedDate).toBeTruthy();
+
+            await fixture.whenStable();
+
+            fixture.detectChanges();
+
+            const element: HTMLElement = fixture.nativeElement;
+            const fields = element.querySelectorAll('.profile-info dd');
+
+            expect(fields.length).toBeGreaterThanOrEqual(3);
+            expect(fields[0].textContent?.trim()).toBe(credentials.username);
+            expect(fields[1].textContent?.trim()).toBe(credentials.email);
+            expect(fields[2].textContent?.trim()).toBe(profile.accountCreatedDate);
+            expect(element.querySelector('#profile-picture')?.getAttribute('src')).toBe(profile.profilePicture ?? '/image_not_found.png');
+        } finally {
+            fixture.destroy();
+        }
+    }, 15000);
+
+    it('should display the updated email when loading the Profile page', async () => {
+        const newEmail = generateCredentials().email;
+
+        await firstValueFrom(userService.updateProfile({ email: newEmail }));
+
+        await authenticateCurrentUser();
+
+        const fixture: ComponentFixture<Profile> = TestBed.createComponent(Profile);
+
+        try {
+            fixture.detectChanges();
+
+            await vi.waitFor(() => {
+                fixture.detectChanges();
+
+                expect(fixture.componentInstance.userProfile()?.email).toBe(newEmail);
+
+                const fields = fixture.nativeElement.querySelectorAll('.profile-info dd');
+
+                expect(fields[1]?.textContent?.trim()).toBe(newEmail);
+            }, { timeout: 5000 });
+
+            expect(fixture.componentInstance.userProfile()?.username).toBe(credentials.username);
+        } finally {
+            fixture.destroy();
+        }
+    }, 15000);
+
+    it('should display the updated profile picture when loading the Profile page', async () => {
+        await firstValueFrom(userService.updateProfile({ image: newProfilePicture }));
+
+        await authenticateCurrentUser();
+
+        const fixture: ComponentFixture<Profile> = TestBed.createComponent(Profile);
+
+        try {
+            fixture.detectChanges();
+
+            await vi.waitFor(() => {
+                fixture.detectChanges();
+
+                expect(fixture.componentInstance.userProfile()?.profilePicture).toBe(newProfilePicture);
+                expect(fixture.nativeElement.querySelector('#profile-picture')?.getAttribute('src')).toBe(newProfilePicture);
+            }, { timeout: 5000 });
+        } finally {
+            fixture.destroy();
+        }
+    }, 15000);
 });

@@ -1,11 +1,13 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ActivatedRoute, ParamMap, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { provideHttpClient, HttpRequest, withInterceptors, withNoXsrfProtection } from '@angular/common/http';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
+import { csrfInterceptor } from '../../app/interceptors/csrf.interceptor';
+import { createBackendSession } from './support/auth-support.spec';
 import { SearchService } from '../../app/services/search.services';
 import { SearchBar } from '../../app/components/search-bar/search-bar';
 import { Search } from '../../app/pages/search/search';
@@ -355,4 +357,158 @@ describe('SearchService Integration', () => {
       queryParams: { search: 'Coldplay' }
     });
   });
+});
+
+describe('SearchService Backend Integration', () => {
+  let searchService: SearchService;
+  let session: ReturnType<typeof createBackendSession>;
+
+  const apiUrl = 'https://127.0.0.1:8443/api/v1/search';
+  const csrfUrl = 'https://127.0.0.1:8443/api/v1/auth/csrf';
+
+  const query = 'Blinding Lights';
+
+  beforeEach(() => {
+      session = createBackendSession();
+
+      TestBed.configureTestingModule({
+          providers: [
+              SearchService,
+              provideHttpClient(withNoXsrfProtection(), withInterceptors([csrfInterceptor, session.interceptor]))
+          ]
+      });
+
+      searchService = TestBed.inject(SearchService);
+  });
+
+  afterEach(() => {
+      session.clear();
+
+      vi.restoreAllMocks();
+  });
+
+  // Test helpers
+
+  function getRequest(url: string): HttpRequest<unknown> {
+      const request = session.requests.find((request: HttpRequest<unknown>) => request.url === url);
+
+      expect(request).toBeDefined();
+
+      return request!;
+  }
+
+  function expectValidResponse(response: SearchResponse): void {
+      expect(response).not.toBeNull();
+      expect(Array.isArray(response.artists)).toBe(true);
+      expect(Array.isArray(response.albums)).toBe(true);
+      expect(Array.isArray(response.tracks)).toBe(true);
+      expect(typeof response.size).toBe('number');
+      expect(response.size).toBeGreaterThanOrEqual(0);
+  }
+
+  /* Search */
+
+  it('should retrieve search results using the real API', async () => {
+      const response = await firstValueFrom(searchService.search(query));
+
+      expectValidResponse(response);
+
+      expect(response.tracks.length).toBeGreaterThan(0);
+      expect(response.size).toBeGreaterThan(0);
+  }, 120000);
+
+  it('should allow anonymous users to search for music', async () => {
+      expect(session.cookies.has('AuthToken')).toBe(false);
+
+      const response = await firstValueFrom(searchService.search(query));
+
+      expectValidResponse(response);
+      expect(response.tracks.length).toBeGreaterThan(0);
+  }, 120000);
+
+  it('should send the search query using GET', async () => {
+      await firstValueFrom(searchService.search(query));
+
+      const request = getRequest(apiUrl);
+
+      expect(request.method).toBe('GET');
+      expect(request.params.get('search')).toBe(query);
+      expect(request.body).toBeNull();
+  }, 120000);
+
+  it('should preserve spaces in the search query', async () => {
+      await firstValueFrom(searchService.search(query));
+
+      const request = getRequest(apiUrl);
+      const url = new URL(request.urlWithParams);
+
+      expect(url.searchParams.get('search')).toBe(query);
+  }, 120000);
+
+  it('should search without requesting a CSRF token', async () => {
+      await firstValueFrom(searchService.search(query));
+
+      const request = getRequest(apiUrl);
+
+      expect(request.headers.has('X-XSRF-TOKEN')).toBe(false);
+      expect(request.withCredentials).toBe(false);
+      expect(session.requests.some((request: HttpRequest<unknown>) => request.url === csrfUrl)).toBe(false);
+      expect(session.requests.length).toBe(1);
+  }, 120000);
+
+  /* External search */
+
+  it('should retrieve external search results using the real API', async () => {
+      const response = await firstValueFrom(searchService.externalSearch(query));
+
+      expectValidResponse(response);
+      expect(response.size).toBeGreaterThan(0);
+  }, 120000);
+
+  it('should allow anonymous users to perform external searches', async () => {
+      expect(session.cookies.has('AuthToken')).toBe(false);
+
+      const response = await firstValueFrom(searchService.externalSearch(query));
+
+      expectValidResponse(response);
+  }, 120000);
+
+  it('should send the search query to the external search endpoint', async () => {
+      await firstValueFrom(searchService.externalSearch(query));
+
+      const request = getRequest(`${apiUrl}/external-search`);
+
+      expect(request.method).toBe('GET');
+      expect(request.params.get('search')).toBe(query);
+      expect(request.body).toBeNull();
+  }, 120000);
+
+  it('should perform external searches without requesting a CSRF token', async () => {
+      await firstValueFrom(searchService.externalSearch(query));
+
+      const request = getRequest(`${apiUrl}/external-search`);
+
+      expect(request.headers.has('X-XSRF-TOKEN')).toBe(false);
+      expect(request.withCredentials).toBe(false);
+      expect(session.requests.some((request: HttpRequest<unknown>) => request.url === csrfUrl)).toBe(false);
+      expect(session.requests.length).toBe(1);
+  }, 120000);
+
+  /* Shared search state */
+
+  it('should preserve the shared search query when requesting search results', async () => {
+      searchService.searchQuery.set(query);
+
+      await firstValueFrom(searchService.search(query));
+
+      expect(searchService.searchQuery()).toBe(query);
+  }, 120000);
+
+  it('should preserve the shared search query when requesting external results', async () => {
+      searchService.searchQuery.set(query);
+
+      await firstValueFrom(searchService.externalSearch(query));
+
+      expect(searchService.searchQuery()).toBe(query);
+  }, 120000);
 });
