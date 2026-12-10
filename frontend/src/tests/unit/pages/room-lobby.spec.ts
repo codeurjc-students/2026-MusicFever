@@ -1,592 +1,889 @@
-
 import { Component, input, output, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { of, throwError } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
-import { Rooms } from '../../../app/pages/rooms/room-lobby/rooms'
+import { Rooms } from '../../../app/pages/rooms/room-lobby/rooms';
 import { PlaylistSelector } from '../../../app/components/playlist-selector/playlist-selector';
 import { RestrictedAccess } from '../../../app/components/restricted-access/restricted-access';
+import { SpotifyWarningDialog } from '../../../app/components/spotify-warning-dialog/spotify-warning-dialog';
 
 import { Playlist } from '../../../app/model/playlist.model';
 import { ActiveUser } from '../../../app/model/user.model';
 
 import { AuthService } from '../../../app/services/auth.services';
 import { RoomService } from '../../../app/services/room.services';
+import { SpotifyConnectionStatus, SpotifyService } from '../../../app/services/spotify.services';
 
 // Child component stubs
+
 @Component({
-  selector: 'app-playlist-selector',
-  standalone: true,
-  template: `
-    <button (click)="playlistSelected.emit(testPlaylist)">
-      Select playlist
-    </button>
-  `
+    selector: 'app-playlist-selector',
+    standalone: true,
+    template: `
+        <button (click)="playlistSelected.emit(testPlaylist)">
+            Select playlist
+        </button>
+    `
 })
 class PlaylistSelectorStub {
-  mode = input<number>(1);
-  playlistSelected = output<Playlist>();
-  testPlaylist!: Playlist;
+    mode = input<number>(1);
+    playlistSelected = output<Playlist>();
+    testPlaylist!: Playlist;
 }
 
 @Component({
-  selector: 'app-restricted-access',
-  standalone: true,
-  template: '<p>Unlock this feature</p>'
+    selector: 'app-restricted-access',
+    standalone: true,
+    template: '<p>Unlock this feature</p>'
 })
 class RestrictedAccessStub {}
 
 describe('Rooms', () => {
-  let fixture: ComponentFixture<Rooms>;
-  let component: Rooms;
+    let fixture: ComponentFixture<Rooms>;
+    let component: Rooms;
 
-  // Test playlist
-  const playlist: Playlist = {
-    id: 1,
-    name: 'Test playlist',
-    description: 'Test description',
-    creationDate: '2026-01-01',
-    size: 0,
-    image: 'test-playlist.jpg',
-    tracks: []
-  };
+    // Test playlist
+    const playlist: Playlist = {
+        id: 1,
+        name: 'Test playlist',
+        description: 'Test description',
+        creationDate: '2026-01-01',
+        size: 0,
+        image: 'test-playlist.jpg',
+        tracks: []
+    };
 
-  // Test authenticated user
-  const activeUser: ActiveUser = {
-    username: 'Test user',
-    profilePicture: 'test-user.jpg'
-  };
+    // Test authenticated user
+    const activeUser: ActiveUser = {
+        username: 'Test user',
+        profilePicture: 'test-user.jpg'
+    };
 
-  // RouterMock
-  const routerMock = {
-    navigate: vi.fn()
-  };
+    // RouterMock
+    const routerMock = {
+        navigate: vi.fn()
+    };
 
-  // ActivatedRouteMock
-  const routeMock = {
-    snapshot: {
-      queryParamMap: convertToParamMap({})
-    }
-  };
-
-  // AuthServiceMock
-  const authServiceMock = {
-    currentUser: signal<ActiveUser | null>(activeUser)
-  };
-
-  // RoomServiceMock
-  const roomServiceMock = {
-    joinRoom: vi.fn(),
-    createRoom: vi.fn()
-  };
-
-  // MatSnackBarMock
-  const snackBarMock = {
-    open: vi.fn()
-  };
-
-  beforeEach(async () => {
-    vi.clearAllMocks();
-
-    authServiceMock.currentUser.set(activeUser);
-    routeMock.snapshot.queryParamMap = convertToParamMap({});
-
-    roomServiceMock.joinRoom.mockReturnValue(of({}));
-    roomServiceMock.createRoom.mockReturnValue(of({
-      code: 'ABC123'
-    }));
-
-    await TestBed.configureTestingModule({
-      imports: [Rooms],
-      providers: [
-        {
-          provide: Router,
-          useValue: routerMock
-        },
-        {
-          provide: ActivatedRoute,
-          useValue: routeMock
-        },
-        {
-          provide: AuthService,
-          useValue: authServiceMock
-        },
-        {
-          provide: RoomService,
-          useValue: roomServiceMock
-        },
-        {
-          provide: MatSnackBar,
-          useValue: snackBarMock
+    // ActivatedRouteMock
+    const routeMock = {
+        snapshot: {
+            queryParamMap: convertToParamMap({})
         }
-      ]
-    })
-    .overrideComponent(Rooms, {
-      remove: {
-        imports: [PlaylistSelector, RestrictedAccess]
-      },
-      add: {
-        imports: [PlaylistSelectorStub, RestrictedAccessStub]
-      }
-    })
-    .compileComponents();
+    };
 
-    fixture = TestBed.createComponent(Rooms);
-    component = fixture.componentInstance;
+    // AuthServiceMock
+    const authServiceMock = {
+        currentUser: signal<ActiveUser | null>(activeUser)
+    };
 
-    fixture.detectChanges();
-  });
+    // RoomServiceMock
+    const roomServiceMock = {
+        joinRoom: vi.fn(),
+        createRoom: vi.fn()
+    };
 
-  // General display
+    // MatSnackBarMock
+    const snackBarMock = {
+        open: vi.fn()
+    };
 
-  it('should display both room options initially', () => {
-    const element = fixture.nativeElement;
+    // SpotifyServiceMock
+    const spotifyServiceMock = {
+        getConnectionStatus: vi.fn()
+    };
 
-    expect(component.selectedOption())
-      .toBeNull();
+    // MatDialogMock
+    const dialogMock = {
+        open: vi.fn()
+    };
 
-    expect(element.querySelectorAll('.btn-room-selector').length)
-      .toBe(2);
+    // MatDialogRefMock
+    const dialogRefMock = {
+        afterClosed: vi.fn()
+    };
 
-    expect(element.textContent)
-      .toContain('Join Room');
+    beforeEach(async () => {
+        vi.clearAllMocks();
 
-    expect(element.textContent)
-      .toContain('Create Room');
+        authServiceMock.currentUser.set(activeUser);
+        routeMock.snapshot.queryParamMap = convertToParamMap({});
 
-    expect(element.querySelector('.room-selector'))
-      .toBeNull();
-  });
+        roomServiceMock.joinRoom.mockReturnValue(of({}));
+        roomServiceMock.createRoom.mockReturnValue(of({ code: 'ABC123' }));
 
-  it('should open the join room section when clicked', () => {
-    const button = fixture.nativeElement.querySelectorAll(
-      '.btn-room-selector'
-    )[0];
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('CONNECTED'));
 
-    button.click();
-    fixture.detectChanges();
+        dialogRefMock.afterClosed.mockReturnValue(of(true));
+        dialogMock.open.mockReturnValue(dialogRefMock);
 
-    const element = fixture.nativeElement;
+        await TestBed.configureTestingModule({
+            imports: [Rooms],
+            providers: [
+                {
+                    provide: Router,
+                    useValue: routerMock
+                },
+                {
+                    provide: ActivatedRoute,
+                    useValue: routeMock
+                },
+                {
+                    provide: AuthService,
+                    useValue: authServiceMock
+                },
+                {
+                    provide: RoomService,
+                    useValue: roomServiceMock
+                },
+                {
+                    provide: MatSnackBar,
+                    useValue: snackBarMock
+                },
+                {
+                    provide: SpotifyService,
+                    useValue: spotifyServiceMock
+                },
+                {
+                    provide: MatDialog,
+                    useValue: dialogMock
+                }
+            ]
+        }).overrideComponent(Rooms, {
+            remove: {
+                imports: [PlaylistSelector, RestrictedAccess]
+            },
+            add: {
+                imports: [PlaylistSelectorStub, RestrictedAccessStub]
+            }
+        }).compileComponents();
 
-    expect(component.selectedOption())
-      .toBe('JOIN');
+        fixture = TestBed.createComponent(Rooms);
+        component = fixture.componentInstance;
 
-    expect(element.querySelector('.room-selector').textContent)
-      .toContain('Join Room');
-
-    expect(element.querySelector('input[matInput]'))
-      .not.toBeNull();
-
-    expect(element.querySelector('app-playlist-selector'))
-      .toBeNull();
-  });
-
-  it('should close the join room section when selected again', () => {
-    component.tabJoinRoom();
-    fixture.detectChanges();
-
-    component.tabJoinRoom();
-    fixture.detectChanges();
-
-    expect(component.selectedOption())
-      .toBeNull();
-
-    expect(fixture.nativeElement.querySelectorAll('.btn-room-selector').length)
-      .toBe(2);
-  });
-
-  it('should open the create room section when clicked', () => {
-    const button = fixture.nativeElement.querySelectorAll(
-      '.btn-room-selector'
-    )[1];
-
-    button.click();
-    fixture.detectChanges();
-
-    expect(component.selectedOption())
-      .toBe('CREATE');
-
-    expect(fixture.nativeElement.querySelector('app-playlist-selector'))
-      .not.toBeNull();
-
-    expect(fixture.nativeElement.querySelector('app-restricted-access'))
-      .toBeNull();
-  });
-
-  it('should close the create room section when selected again', () => {
-    component.tabCreateRoom();
-    fixture.detectChanges();
-
-    component.tabCreateRoom();
-    fixture.detectChanges();
-
-    expect(component.selectedOption())
-      .toBeNull();
-  });
-
-  it('should switch between join and create room sections', () => {
-    component.tabJoinRoom();
-    fixture.detectChanges();
-
-    expect(component.selectedOption())
-      .toBe('JOIN');
-
-    component.tabCreateRoom();
-    fixture.detectChanges();
-
-    expect(component.selectedOption())
-      .toBe('CREATE');
-
-    expect(fixture.nativeElement.querySelector('app-playlist-selector'))
-      .not.toBeNull();
-
-    expect(fixture.nativeElement.querySelector('.anonymous-display'))
-      .toBeNull();
-  });
-
-  it('should initialize the join section when a room code is provided', () => {
-    routeMock.snapshot.queryParamMap = convertToParamMap({
-      code: 'ABC123'
+        fixture.detectChanges();
     });
 
-    component.ngOnInit();
-    fixture.detectChanges();
+    // Test helpers
 
-    expect(component.selectedOption())
-      .toBe('JOIN');
+    function selectPlaylist(): void {
+        component.tabCreateRoom();
+        component.onPlaylistSelected(playlist);
+        fixture.detectChanges();
+    }
 
-    expect(component.roomCode.value)
-      .toBe('ABC123');
+    function getCreateButton(): HTMLButtonElement {
+        return fixture.nativeElement.querySelector('.purple-btn');
+    }
 
-    const input: HTMLInputElement =
-      fixture.nativeElement.querySelector('input[matInput]');
+    /* General display */
 
-    expect(input.value)
-      .toBe('ABC123');
-  });
+    it('should display both room options initially', () => {
+        const element = fixture.nativeElement;
 
-  // Join room
+        expect(component.selectedOption()).toBeNull();
+        expect(element.querySelectorAll('.btn-room-selector').length).toBe(2);
+        expect(element.textContent).toContain('Join Room');
+        expect(element.textContent).toContain('Create Room');
+        expect(element.querySelector('.room-selector')).toBeNull();
+    });
 
-  it('should disable joining when the room code is incomplete', () => {
-    component.tabJoinRoom();
-    component.roomCode.setValue('ABC');
-    fixture.detectChanges();
+    it('should open the join room section when clicked', () => {
+        const button = fixture.nativeElement.querySelectorAll('.btn-room-selector')[0];
 
-    const button = fixture.nativeElement.querySelector('.purple-btn');
+        button.click();
+        fixture.detectChanges();
 
-    expect(button.disabled)
-      .toBe(true);
-  });
+        const element = fixture.nativeElement;
 
-  it('should enable joining when the room code is valid', () => {
-    component.tabJoinRoom();
-    component.roomCode.setValue('ABC123');
-    fixture.detectChanges();
+        expect(component.selectedOption()).toBe('JOIN');
+        expect(element.querySelector('.room-selector').textContent).toContain('Join Room');
+        expect(element.querySelector('input[matInput]')).not.toBeNull();
+        expect(element.querySelector('app-playlist-selector')).toBeNull();
+    });
 
-    const button = fixture.nativeElement.querySelector('.purple-btn');
+    it('should close the join room section when selected again', () => {
+        component.tabJoinRoom();
+        fixture.detectChanges();
 
-    expect(button.disabled)
-      .toBe(false);
-  });
+        component.tabJoinRoom();
+        fixture.detectChanges();
 
-  it('should join a room and navigate to it', () => {
-    component.tabJoinRoom();
-    component.roomCode.setValue('ABC123');
-    component.username.setValue('Test user');
-    fixture.detectChanges();
+        expect(component.selectedOption()).toBeNull();
+        expect(fixture.nativeElement.querySelectorAll('.btn-room-selector').length).toBe(2);
+    });
 
-    const button = fixture.nativeElement.querySelector('.purple-btn');
+    it('should open the create room section when clicked', () => {
+        const button = fixture.nativeElement.querySelectorAll('.btn-room-selector')[1];
 
-    button.click();
+        button.click();
+        fixture.detectChanges();
 
-    expect(roomServiceMock.joinRoom)
-      .toHaveBeenCalledWith('ABC123', 'Test user');
+        const element = fixture.nativeElement;
 
-    expect(roomServiceMock.joinRoom)
-      .toHaveBeenCalledTimes(1);
+        expect(component.selectedOption()).toBe('CREATE');
+        expect(element.querySelector('app-playlist-selector')).not.toBeNull();
+        expect(element.querySelector('app-restricted-access')).toBeNull();
+    });
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/rooms', 'ABC123']);
-  });
+    it('should close the create room section when selected again', () => {
+        component.tabCreateRoom();
+        fixture.detectChanges();
 
-  it('should allow joining without a username', () => {
-    component.roomCode.setValue('ABC123');
-    component.username.setValue('');
+        component.tabCreateRoom();
+        fixture.detectChanges();
 
-    component.joinRoom();
+        expect(component.selectedOption()).toBeNull();
+    });
 
-    expect(roomServiceMock.joinRoom)
-      .toHaveBeenCalledWith('ABC123', '');
+    it('should switch between join and create room sections', () => {
+        component.tabJoinRoom();
+        fixture.detectChanges();
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/rooms', 'ABC123']);
-  });
+        expect(component.selectedOption()).toBe('JOIN');
 
-  it('should display an error when the room code is invalid', () => {
-    roomServiceMock.joinRoom.mockReturnValue(
-      throwError(() => ({ status: 404 }))
-    );
+        component.tabCreateRoom();
+        fixture.detectChanges();
 
-    component.tabJoinRoom();
-    component.roomCode.setValue('ABC123');
-    fixture.detectChanges();
+        expect(component.selectedOption()).toBe('CREATE');
+        expect(fixture.nativeElement.querySelector('app-playlist-selector')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('.anonymous-display')).toBeNull();
+    });
 
-    fixture.nativeElement.querySelector('.purple-btn').click();
-    fixture.detectChanges();
+    it('should initialize the join section when a room code is provided', () => {
+        routeMock.snapshot.queryParamMap = convertToParamMap({ code: 'ABC123' });
 
-    expect(component.roomCode.hasError('invalidCode'))
-      .toBe(true);
+        component.ngOnInit();
+        fixture.detectChanges();
 
-    expect(component.roomCode.touched)
-      .toBe(true);
+        expect(component.selectedOption()).toBe('JOIN');
+        expect(component.roomCode.value).toBe('ABC123');
 
-    expect(routerMock.navigate)
-      .not.toHaveBeenCalled();
-  });
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('input[matInput]');
 
-  it('should display an error when the username already exists', () => {
-    roomServiceMock.joinRoom.mockReturnValue(
-      throwError(() => ({ status: 409 }))
-    );
+        expect(input.value).toBe('ABC123');
+    });
 
-    component.roomCode.setValue('ABC123');
-    component.username.setValue('ExistingUser');
+    /* Join room */
 
-    component.joinRoom();
+    it('should disable joining when the room code is incomplete', () => {
+        component.tabJoinRoom();
+        component.roomCode.setValue('ABC');
+        fixture.detectChanges();
 
-    expect(component.username.hasError('userAlreadyExists'))
-      .toBe(true);
+        const button = fixture.nativeElement.querySelector('.purple-btn');
 
-    expect(component.username.touched)
-      .toBe(true);
+        expect(button.disabled).toBe(true);
+    });
 
-    expect(routerMock.navigate)
-      .not.toHaveBeenCalled();
-  });
+    it('should enable joining when the room code is valid', () => {
+        component.tabJoinRoom();
+        component.roomCode.setValue('ABC123');
+        fixture.detectChanges();
 
-  it('should reject usernames starting with an underscore', () => {
-    component.tabJoinRoom();
-    component.username.setValue('_TestUser');
-    component.roomCode.setValue('ABC123');
-    fixture.detectChanges();
+        const button = fixture.nativeElement.querySelector('.purple-btn');
 
-    expect(component.username.hasError('pattern'))
-      .toBe(true);
+        expect(button.disabled).toBe(false);
+    });
 
-    const button = fixture.nativeElement.querySelector('.purple-btn');
+    it('should join a room and navigate to it', () => {
+        component.tabJoinRoom();
+        component.roomCode.setValue('ABC123');
+        component.username.setValue('Test user');
+        fixture.detectChanges();
 
-    expect(button.disabled)
-      .toBe(true);
-  });
+        const button = fixture.nativeElement.querySelector('.purple-btn');
 
-  it('should accept usernames that do not start with an underscore', () => {
-    component.username.setValue('Test_User');
+        button.click();
 
-    expect(component.username.valid)
-      .toBe(true);
+        expect(roomServiceMock.joinRoom).toHaveBeenCalledExactlyOnceWith('ABC123', 'Test user');
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/rooms', 'ABC123']);
+        expect(spotifyServiceMock.getConnectionStatus).not.toHaveBeenCalled();
+        expect(dialogMock.open).not.toHaveBeenCalled();
+    });
 
-    component.username.setValue('TestUser');
+    it('should allow joining without a username', () => {
+        component.roomCode.setValue('ABC123');
+        component.username.setValue('');
 
-    expect(component.username.valid)
-      .toBe(true);
-  });
+        component.joinRoom();
 
-  // Authentication
+        expect(roomServiceMock.joinRoom).toHaveBeenCalledWith('ABC123', '');
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/rooms', 'ABC123']);
+    });
 
-  it('should display the anonymous username field when unauthenticated', () => {
-    authServiceMock.currentUser.set(null);
-    component.tabJoinRoom();
-    fixture.detectChanges();
+    it('should display an error when the room code is invalid', () => {
+        roomServiceMock.joinRoom.mockReturnValue(throwError(() => ({ status: 404 })));
 
-    const element = fixture.nativeElement;
+        component.tabJoinRoom();
+        component.roomCode.setValue('ABC123');
+        fixture.detectChanges();
 
-    expect(element.querySelector('.anonymous-display'))
-      .not.toBeNull();
+        fixture.nativeElement.querySelector('.purple-btn').click();
+        fixture.detectChanges();
 
-    expect(element.querySelector('.anonymous-display').textContent)
-      .toContain('Insert Username');
+        expect(component.roomCode.hasError('invalidCode')).toBe(true);
+        expect(component.roomCode.touched).toBe(true);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+    });
 
-    expect(element.querySelector('.login-link'))
-      .not.toBeNull();
-  });
+    it('should display an error when the username already exists', () => {
+        roomServiceMock.joinRoom.mockReturnValue(throwError(() => ({ status: 409 })));
 
-  it('should hide the username field when authenticated', () => {
-    component.tabJoinRoom();
-    fixture.detectChanges();
+        component.roomCode.setValue('ABC123');
+        component.username.setValue('ExistingUser');
 
-    expect(fixture.nativeElement.querySelector('.anonymous-display'))
-      .toBeNull();
-  });
+        component.joinRoom();
 
-  it('should display restricted access when creating a room unauthenticated', () => {
-    authServiceMock.currentUser.set(null);
-    component.tabCreateRoom();
-    fixture.detectChanges();
+        expect(component.username.hasError('userAlreadyExists')).toBe(true);
+        expect(component.username.touched).toBe(true);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+    });
 
-    const element = fixture.nativeElement;
+    it('should reject usernames starting with an underscore', () => {
+        component.tabJoinRoom();
+        component.username.setValue('_TestUser');
+        component.roomCode.setValue('ABC123');
+        fixture.detectChanges();
 
-    expect(element.querySelector('app-restricted-access').textContent)
-      .toContain('Unlock this feature');
+        expect(component.username.hasError('pattern')).toBe(true);
 
-    expect(element.querySelector('app-playlist-selector'))
-      .toBeNull();
-  });
+        const button = fixture.nativeElement.querySelector('.purple-btn');
 
-  it('should navigate to login preserving the room code', () => {
-    authServiceMock.currentUser.set(null);
-    component.tabJoinRoom();
-    component.roomCode.setValue('ABC123');
-    fixture.detectChanges();
+        expect(button.disabled).toBe(true);
+    });
 
-    const button = fixture.nativeElement.querySelector('.login-link');
+    it('should accept usernames that do not start with an underscore', () => {
+        component.username.setValue('Test_User');
 
-    button.click();
+        expect(component.username.valid).toBe(true);
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/login'], {
-        queryParams: {
-          returnUrl: '/rooms?code=ABC123'
-        }
-      });
+        component.username.setValue('TestUser');
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledTimes(1);
-  });
+        expect(component.username.valid).toBe(true);
+    });
 
-  it('should navigate to login without a room code', () => {
-    component.login();
+    /* Authentication */
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/login'], {
-        queryParams: {
-          returnUrl: '/rooms'
-        }
-      });
-  });
+    it('should display the anonymous username field when unauthenticated', () => {
+        authServiceMock.currentUser.set(null);
+        component.tabJoinRoom();
+        fixture.detectChanges();
 
-  // Create room
+        const element = fixture.nativeElement;
 
-  it('should disable room creation when no playlist is selected', () => {
-    component.tabCreateRoom();
-    fixture.detectChanges();
+        expect(element.querySelector('.anonymous-display')).not.toBeNull();
+        expect(element.querySelector('.anonymous-display').textContent).toContain('Insert Username');
+        expect(element.querySelector('.login-link')).not.toBeNull();
+    });
 
-    const button = fixture.nativeElement.querySelector('.purple-btn');
+    it('should hide the username field when authenticated', () => {
+        component.tabJoinRoom();
+        fixture.detectChanges();
 
-    expect(button.disabled)
-      .toBe(true);
+        expect(fixture.nativeElement.querySelector('.anonymous-display')).toBeNull();
+    });
 
-    expect(component.selectedPlaylist())
-      .toBeNull();
-  });
+    it('should display restricted access when creating a room unauthenticated', () => {
+        authServiceMock.currentUser.set(null);
+        component.tabCreateRoom();
+        fixture.detectChanges();
 
-  it('should enable room creation when a playlist is selected', () => {
-    component.tabCreateRoom();
-    component.onPlaylistSelected(playlist);
-    fixture.detectChanges();
+        const element = fixture.nativeElement;
 
-    const button = fixture.nativeElement.querySelector('.purple-btn');
+        expect(element.querySelector('app-restricted-access').textContent).toContain('Unlock this feature');
+        expect(element.querySelector('app-playlist-selector')).toBeNull();
+        expect(element.querySelector('.purple-btn')).toBeNull();
+    });
 
-    expect(button.disabled)
-      .toBe(false);
+    it('should not create a room when unauthenticated even if a playlist is selected', () => {
+        authServiceMock.currentUser.set(null);
+        component.onPlaylistSelected(playlist);
 
-    expect(component.selectedPlaylist())
-      .toEqual(playlist);
-  });
+        component.createRoom();
 
-  it('should receive the selected playlist from PlaylistSelector', () => {
-    component.tabCreateRoom();
-    fixture.detectChanges();
+        expect(spotifyServiceMock.getConnectionStatus).not.toHaveBeenCalled();
+        expect(dialogMock.open).not.toHaveBeenCalled();
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+    });
 
-    const selector = fixture.debugElement.query(
-      By.directive(PlaylistSelectorStub)
-    ).componentInstance as PlaylistSelectorStub;
+    it('should navigate to login preserving the room code', () => {
+        authServiceMock.currentUser.set(null);
+        component.tabJoinRoom();
+        component.roomCode.setValue('ABC123');
+        fixture.detectChanges();
 
-    selector.playlistSelected.emit(playlist);
-    fixture.detectChanges();
+        const button = fixture.nativeElement.querySelector('.login-link');
 
-    expect(component.selectedPlaylist())
-      .toEqual(playlist);
+        button.click();
 
-    expect(selector.mode())
-      .toBe(2);
-  });
+        expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/login'], {
+            queryParams: {
+                returnUrl: '/rooms?code=ABC123'
+            }
+        });
+    });
 
-  it('should create a room and navigate to it', () => {
-    component.tabCreateRoom();
-    component.onPlaylistSelected(playlist);
-    fixture.detectChanges();
+    it('should navigate to login without a room code', () => {
+        component.login();
 
-    const button = fixture.nativeElement.querySelector('.purple-btn');
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/login'], {
+            queryParams: {
+                returnUrl: '/rooms'
+            }
+        });
+    });
 
-    button.click();
+    /* Create room */
 
-    expect(roomServiceMock.createRoom)
-      .toHaveBeenCalledWith(playlist);
+    it('should disable room creation when no playlist is selected', () => {
+        component.tabCreateRoom();
+        fixture.detectChanges();
 
-    expect(roomServiceMock.createRoom)
-      .toHaveBeenCalledTimes(1);
+        expect(getCreateButton().disabled).toBe(true);
+        expect(component.selectedPlaylist()).toBeNull();
+    });
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/rooms', 'ABC123']);
+    it('should enable room creation when a playlist is selected', () => {
+        selectPlaylist();
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledTimes(1);
-  });
+        expect(getCreateButton().disabled).toBe(false);
+        expect(component.selectedPlaylist()).toEqual(playlist);
+    });
 
-  it('should display a message when creating without a playlist', () => {
-    component.createRoom();
+    it('should receive the selected playlist from PlaylistSelector', () => {
+        component.tabCreateRoom();
+        fixture.detectChanges();
 
-    expect(snackBarMock.open)
-      .toHaveBeenCalledWith('Please select a playlist', 'OK', {
-        duration: 3000
-      });
+        const selector = fixture.debugElement.query(By.directive(PlaylistSelectorStub)).componentInstance as PlaylistSelectorStub;
 
-    expect(roomServiceMock.createRoom)
-      .not.toHaveBeenCalled();
+        selector.playlistSelected.emit(playlist);
+        fixture.detectChanges();
 
-    expect(routerMock.navigate)
-      .not.toHaveBeenCalled();
-  });
+        expect(component.selectedPlaylist()).toEqual(playlist);
+        expect(selector.mode()).toBe(2);
+    });
 
-  it('should display the backend error when room creation fails', () => {
-    roomServiceMock.createRoom.mockReturnValue(
-      throwError(() => ({
-        error: {
-          message: 'Room creation failed'
-        }
-      }))
-    );
+    it('should create a room and navigate to it when Spotify is connected', () => {
+        selectPlaylist();
 
-    component.onPlaylistSelected(playlist);
-    component.createRoom();
+        getCreateButton().click();
 
-    expect(snackBarMock.open)
-      .toHaveBeenCalledWith('Room creation failed', 'OK', {
-        duration: 3000
-      });
+        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(1);
+        expect(dialogMock.open).not.toHaveBeenCalled();
+        expect(roomServiceMock.createRoom).toHaveBeenCalledExactlyOnceWith(playlist);
+        expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/rooms', 'ABC123']);
+        expect(component.creatingRoom()).toBe(false);
+    });
 
-    expect(routerMock.navigate)
-      .not.toHaveBeenCalled();
-  });
+    it('should display a message when creating without a playlist', () => {
+        component.createRoom();
 
-  it('should display the default error when no backend message is provided', () => {
-    roomServiceMock.createRoom.mockReturnValue(
-      throwError(() => ({ status: 500 }))
-    );
+        expect(snackBarMock.open).toHaveBeenCalledWith('Please select a playlist', 'OK', { duration: 3000 });
+        expect(spotifyServiceMock.getConnectionStatus).not.toHaveBeenCalled();
+        expect(dialogMock.open).not.toHaveBeenCalled();
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+    });
 
-    component.onPlaylistSelected(playlist);
-    component.createRoom();
+    /* Spotify connection status */
 
-    expect(snackBarMock.open)
-      .toHaveBeenCalledWith('Error creating room', 'OK', {
-        duration: 3000
-      });
+    it('should check the Spotify connection before creating the room', () => {
+        const response = new Subject<SpotifyConnectionStatus>();
 
-    expect(routerMock.navigate)
-      .not.toHaveBeenCalled();
-  });
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(response.asObservable());
+
+        selectPlaylist();
+
+        getCreateButton().click();
+
+        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(dialogMock.open).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(true);
+
+        response.next('CONNECTED');
+        response.complete();
+
+        expect(roomServiceMock.createRoom).toHaveBeenCalledExactlyOnceWith(playlist);
+        expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/rooms', 'ABC123']);
+        expect(component.creatingRoom()).toBe(false);
+    });
+
+    it.each(['DISCONNECTED', 'RECONNECT_REQUIRED'] as SpotifyConnectionStatus[])('should open the Spotify warning dialog when the connection status is %s', (status) => {
+        const response = new Subject<boolean>();
+
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of(status));
+        dialogRefMock.afterClosed.mockReturnValue(response.asObservable());
+
+        selectPlaylist();
+
+        getCreateButton().click();
+
+        expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(SpotifyWarningDialog, {
+            width: '420px',
+            maxWidth: '90vw',
+            panelClass: 'spotify-warning-dialog'
+        });
+
+        expect(dialogRefMock.afterClosed).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(true);
+
+        response.next(false);
+        response.complete();
+    });
+
+    /* Spotify warning confirmation */
+
+    it.each(['DISCONNECTED', 'RECONNECT_REQUIRED'] as SpotifyConnectionStatus[])('should create the room after confirming the warning with status %s', (status) => {
+        const response = new Subject<boolean>();
+
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of(status));
+        dialogRefMock.afterClosed.mockReturnValue(response.asObservable());
+
+        selectPlaylist();
+
+        getCreateButton().click();
+
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+
+        response.next(true);
+        response.complete();
+
+        expect(roomServiceMock.createRoom).toHaveBeenCalledExactlyOnceWith(playlist);
+        expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/rooms', 'ABC123']);
+        expect(component.creatingRoom()).toBe(false);
+    });
+
+    it.each(['DISCONNECTED', 'RECONNECT_REQUIRED'] as SpotifyConnectionStatus[])('should not create the room when the warning is cancelled with status %s', (status) => {
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of(status));
+        dialogRefMock.afterClosed.mockReturnValue(of(false));
+
+        selectPlaylist();
+
+        getCreateButton().click();
+        fixture.detectChanges();
+
+        expect(dialogMock.open).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(snackBarMock.open).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+        expect(component.selectedPlaylist()).toEqual(playlist);
+    });
+
+    it('should not create the room when the warning dialog is dismissed', () => {
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('DISCONNECTED'));
+        dialogRefMock.afterClosed.mockReturnValue(of(undefined));
+
+        selectPlaylist();
+
+        getCreateButton().click();
+        fixture.detectChanges();
+
+        expect(dialogMock.open).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+    });
+
+    /* Room creation loading state */
+
+    it('should disable the create button while checking Spotify status', () => {
+        const response = new Subject<SpotifyConnectionStatus>();
+
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(response.asObservable());
+
+        selectPlaylist();
+
+        getCreateButton().click();
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(true);
+        expect(getCreateButton().disabled).toBe(true);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+
+        response.next('CONNECTED');
+        response.complete();
+
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+    });
+
+    it('should disable the create button while waiting for the warning confirmation', () => {
+        const response = new Subject<boolean>();
+
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('DISCONNECTED'));
+        dialogRefMock.afterClosed.mockReturnValue(response.asObservable());
+
+        selectPlaylist();
+
+        getCreateButton().click();
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(true);
+        expect(getCreateButton().disabled).toBe(true);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+
+        response.next(false);
+        response.complete();
+
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+    });
+
+    it('should disable the create button while the room is being created', () => {
+        const response = new Subject<{ code: string }>();
+
+        roomServiceMock.createRoom.mockReturnValue(response.asObservable());
+
+        selectPlaylist();
+
+        getCreateButton().click();
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(true);
+        expect(getCreateButton().disabled).toBe(true);
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(1);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+
+        response.next({ code: 'ABC123' });
+        response.complete();
+
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+        expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/rooms', 'ABC123']);
+    });
+
+    it('should keep the loading state active after confirming the warning until room creation completes', () => {
+        const confirmation = new Subject<boolean>();
+        const response = new Subject<{ code: string }>();
+
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('DISCONNECTED'));
+        dialogRefMock.afterClosed.mockReturnValue(confirmation.asObservable());
+        roomServiceMock.createRoom.mockReturnValue(response.asObservable());
+
+        selectPlaylist();
+
+        getCreateButton().click();
+
+        expect(component.creatingRoom()).toBe(true);
+
+        confirmation.next(true);
+        confirmation.complete();
+
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(true);
+        expect(getCreateButton().disabled).toBe(true);
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(1);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+
+        response.next({ code: 'ABC123' });
+        response.complete();
+
+        fixture.detectChanges();
+
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+        expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/rooms', 'ABC123']);
+    });
+
+    /* Concurrent room creation requests */
+
+    it('should prevent multiple room creation requests while checking Spotify status', () => {
+        const response = new Subject<SpotifyConnectionStatus>();
+
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(response.asObservable());
+
+        component.onPlaylistSelected(playlist);
+
+        component.createRoom();
+        component.createRoom();
+
+        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+
+        response.next('CONNECTED');
+        response.complete();
+
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(1);
+        expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should prevent opening multiple Spotify warning dialogs', () => {
+        const response = new Subject<boolean>();
+
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('DISCONNECTED'));
+        dialogRefMock.afterClosed.mockReturnValue(response.asObservable());
+
+        component.onPlaylistSelected(playlist);
+
+        component.createRoom();
+        component.createRoom();
+
+        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(1);
+        expect(dialogMock.open).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+
+        response.next(true);
+        response.complete();
+
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(1);
+        expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should prevent multiple room creation requests while creating the room', () => {
+        const response = new Subject<{ code: string }>();
+
+        roomServiceMock.createRoom.mockReturnValue(response.asObservable());
+
+        component.onPlaylistSelected(playlist);
+
+        component.createRoom();
+        component.createRoom();
+
+        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(1);
+
+        response.next({ code: 'ABC123' });
+        response.complete();
+
+        expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+        expect(component.creatingRoom()).toBe(false);
+    });
+
+    it('should allow retrying room creation after cancelling the warning', () => {
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('DISCONNECTED'));
+        dialogRefMock.afterClosed.mockReturnValueOnce(of(false)).mockReturnValueOnce(of(true));
+
+        component.onPlaylistSelected(playlist);
+
+        component.createRoom();
+
+        expect(component.creatingRoom()).toBe(false);
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+
+        component.createRoom();
+
+        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(2);
+        expect(dialogMock.open).toHaveBeenCalledTimes(2);
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(1);
+        expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+        expect(component.creatingRoom()).toBe(false);
+    });
+
+    /* Error handling */
+
+    it('should display the backend error when room creation fails', () => {
+        roomServiceMock.createRoom.mockReturnValue(throwError(() => ({
+            error: {
+                message: 'Room creation failed'
+            }
+        })));
+
+        component.onPlaylistSelected(playlist);
+        component.createRoom();
+
+        expect(snackBarMock.open).toHaveBeenCalledWith('Room creation failed', 'OK', { duration: 3000 });
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+    });
+
+    it('should display the default error when no backend message is provided', () => {
+        roomServiceMock.createRoom.mockReturnValue(throwError(() => ({ status: 500 })));
+
+        component.onPlaylistSelected(playlist);
+        component.createRoom();
+
+        expect(snackBarMock.open).toHaveBeenCalledWith('Unable to check Spotify connection or create room', 'OK', { duration: 3000 });
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+    });
+
+    it('should display the backend error when checking Spotify status fails', () => {
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(throwError(() => ({
+            error: {
+                message: 'Spotify status unavailable'
+            }
+        })));
+
+        component.onPlaylistSelected(playlist);
+        component.createRoom();
+
+        expect(snackBarMock.open).toHaveBeenCalledWith('Spotify status unavailable', 'OK', { duration: 3000 });
+        expect(dialogMock.open).not.toHaveBeenCalled();
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+    });
+
+    it('should display the default error when checking Spotify status fails without a message', () => {
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(throwError(() => ({ status: 502 })));
+
+        selectPlaylist();
+
+        getCreateButton().click();
+        fixture.detectChanges();
+
+        expect(snackBarMock.open).toHaveBeenCalledWith('Unable to check Spotify connection or create room', 'OK', { duration: 3000 });
+        expect(dialogMock.open).not.toHaveBeenCalled();
+        expect(roomServiceMock.createRoom).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+    });
+
+    it('should reset the loading state when room creation fails after confirmation', () => {
+        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('DISCONNECTED'));
+        dialogRefMock.afterClosed.mockReturnValue(of(true));
+        roomServiceMock.createRoom.mockReturnValue(throwError(() => ({ status: 500 })));
+
+        selectPlaylist();
+
+        getCreateButton().click();
+        fixture.detectChanges();
+
+        expect(dialogMock.open).toHaveBeenCalledTimes(1);
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(1);
+        expect(snackBarMock.open).toHaveBeenCalledWith('Unable to check Spotify connection or create room', 'OK', { duration: 3000 });
+        expect(component.creatingRoom()).toBe(false);
+        expect(getCreateButton().disabled).toBe(false);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should allow retrying room creation after an error', () => {
+        roomServiceMock.createRoom.mockReturnValueOnce(throwError(() => ({ status: 500 }))).mockReturnValueOnce(of({ code: 'ABC123' }));
+
+        component.onPlaylistSelected(playlist);
+
+        component.createRoom();
+
+        expect(component.creatingRoom()).toBe(false);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+
+        component.createRoom();
+
+        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(2);
+        expect(roomServiceMock.createRoom).toHaveBeenCalledTimes(2);
+        expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/rooms', 'ABC123']);
+        expect(component.creatingRoom()).toBe(false);
+    });
 });

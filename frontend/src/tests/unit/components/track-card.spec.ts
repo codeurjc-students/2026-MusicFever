@@ -586,6 +586,35 @@ describe('TrackCard', () => {
       .toHaveBeenCalledTimes(1);
   });
 
+  // Mode 5: Add to room queue
+  it('should display the add button in mode 5', () => {
+      fixture.componentRef.setInput('mode', 5);
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement;
+
+      expect(element.querySelectorAll('button').length).toBe(1);
+      expect(element.querySelector('#main-button').textContent).toContain('library_add');
+      expect(element.querySelector('#tab-name')).toBeNull();
+  });
+
+  it('should emit the track when the add button is clicked in mode 5', () => {
+      fixture.componentRef.setInput('mode', 5);
+      fixture.detectChanges();
+
+      const addTrackMock = vi.fn();
+      component.addTrack.subscribe(addTrackMock);
+
+      const button = fixture.nativeElement.querySelector('#main-button');
+
+      button.click();
+
+      expect(addTrackMock).toHaveBeenCalledWith(track);
+      expect(addTrackMock).toHaveBeenCalledTimes(1);
+      expect(playerStateMock.playTrack).not.toHaveBeenCalled();
+      expect(queueServiceMock.addTrackToQueue).not.toHaveBeenCalled();
+  });
+
   // Mode 6: Room history display
 
   it('should display room track information without the track number', () => {
