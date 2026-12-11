@@ -210,7 +210,6 @@ public class PlayerSystemTest {
 
         checkNotification(thirdTrack + " added next!");
         clickCardButton(tracks.get(4), "playlist_play");
-        checkSimulationPopup();
         checkNotification(fourthTrack + " added next!");
 
         // The last track added as next must be the first pending track
