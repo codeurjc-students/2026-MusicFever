@@ -10,7 +10,7 @@ import { Track, TrackPlayer } from '../model/track.model';
 })
 export class RoomService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'https://localhost:8443/api/v1/rooms';
+    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/rooms';
 
     createRoom(playlist: Playlist) {
         return this.http.post<Room>(
@@ -80,16 +80,18 @@ export class RoomService {
         );
     }
 
-    getNextRoomTrack(id: number): Observable<TrackPlayer> {
-        return this.http.get<TrackPlayer>(
+    getNextRoomTrack(id: number): Observable<TrackPlayer | null> {
+        return this.http.post<TrackPlayer | null>(
             `${this.apiUrl}/${id}/next`,
+            {},
             { withCredentials: true }
         );
     }
 
-    getPreviousRoomTrack(id: number): Observable<TrackPlayer> {
-        return this.http.get<TrackPlayer>(
+    getPreviousRoomTrack(id: number): Observable<TrackPlayer | null> {
+        return this.http.post<TrackPlayer | null>(
             `${this.apiUrl}/${id}/previous`,
+            {},
             { withCredentials: true }
         );
     }

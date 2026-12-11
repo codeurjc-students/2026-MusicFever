@@ -1,6 +1,8 @@
 package com.musicfever.music_fever.controller;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.CacheControl;
+import org.springframework.security.web.csrf.CsrfToken;
 
 import java.util.Optional;
 
@@ -10,14 +12,14 @@ import org.springframework.security.core.Authentication;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-import com.musicfever.music_fever.config.jwt.AuthResponse;
-import com.musicfever.music_fever.config.jwt.LoginRequest;
-import com.musicfever.music_fever.config.jwt.UserLoginService;
 import com.musicfever.music_fever.dto.user.ActiveUserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
 import com.musicfever.music_fever.mapper.model.UserMapper;
 import com.musicfever.music_fever.model.UserEntity;
+import com.musicfever.music_fever.security.jwt.AuthResponse;
+import com.musicfever.music_fever.security.jwt.LoginRequest;
+import com.musicfever.music_fever.security.jwt.UserLoginService;
 import com.musicfever.music_fever.service.UserService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -79,5 +81,12 @@ public class AuthController {
     public ResponseEntity<Void> logout(HttpServletResponse response) {
         this.userLoginService.logout(response);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/csrf")
+    public ResponseEntity<CsrfToken> getCsrfToken(CsrfToken csrfToken) {
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(csrfToken);
     }
 }

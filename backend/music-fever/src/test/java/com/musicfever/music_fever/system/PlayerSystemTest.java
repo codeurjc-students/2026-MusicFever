@@ -107,12 +107,8 @@ public class PlayerSystemTest {
         ));
 
         // Expand the search if no artists are found
-        if (driver.findElements(By.cssSelector(
-            ".scroll-content app-artist-card"
-        )).isEmpty()) {
-            wait.until(ExpectedConditions.elementToBeClickable(
-                By.id("forceExternal")
-            )).click();
+        if (driver.findElements(By.cssSelector(".scroll-content app-artist-card")).isEmpty()) {
+            wait.until(ExpectedConditions.elementToBeClickable(By.id("forceExternal"))).click();
         }
 
         // Select the first artist displayed
@@ -211,6 +207,7 @@ public class PlayerSystemTest {
         String thirdTrack = getTrackName(tracks.get(3));
         String fourthTrack = getTrackName(tracks.get(4));
         clickCardButton(tracks.get(3), "playlist_play");
+
         checkNotification(thirdTrack + " added next!");
         clickCardButton(tracks.get(4), "playlist_play");
         checkNotification(fourthTrack + " added next!");
@@ -352,6 +349,26 @@ public class PlayerSystemTest {
         waitForPlayer();
     }
 
+    private void checkSimulationPopup() {
+        WebDriverWait popupWait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        popupWait.pollingEvery(Duration.ofMillis(50));
+
+        WebElement popup = popupWait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".simulation-popup[role='status']")));
+
+        assertThat(popup.getText()).isEqualTo("Spotify unavailable. Playback without audio.");
+
+        popupWait.until(ExpectedConditions.invisibilityOfElementLocated(By.className("simulation-popup")));
+    }
+
+    private void checkPlaybackState(boolean playing) {
+        String icon = playing ? "pause" : "play_arrow";
+        WebElement button = wait
+            .until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//app-player-component//button[mat-icon[normalize-space(.)='" + icon + "']]")
+            ));
+        assertThat(button.isDisplayed()).isTrue();
+    }
+
     // Tests
     @Test
     @Tag("system")
@@ -377,15 +394,22 @@ public class PlayerSystemTest {
     void playTrackThroughSearchFeature() {
         register();
 
-        // Search for RAYE and get the first popular track
         List<WebElement> tracks = searchPopularTracks();
         WebElement trackCard = tracks.get(0);
         String trackName = getTrackName(trackCard);
         assertThat(trackCard.findElements(By.tagName("button"))).hasSize(4);
 
-        // Play the track and check the notification
         clickCardButton(trackCard, "play_arrow");
-        checkNotification("Playing " + trackName);
+
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.cssSelector("app-mini-player #song-name"), trackName));
+        assertThat(driver.findElement(By.cssSelector("app-mini-player #song-name")).getText()).isEqualTo(trackName);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("app-mini-player mat-icon[fonticon='pause']")));
+
+        // Check that the selected track persists
+        goToPlayer();
+
+        checkCurrentTrack(trackName);
+        checkQueue(List.of());
     }
 
     @Test
@@ -408,39 +432,38 @@ public class PlayerSystemTest {
 
         // Load the queue with four pending tracks
         List<String> expectedTracks = loadQueueWithFourTracks();
+
         goToPlayer();
         checkQueue(expectedTracks);
 
         // Play the next track from the main player
         clickPlayerButton("skip_next");
+
         checkCurrentTrack(expectedTracks.get(0));
+        checkPlaybackState(true);
         checkQueue(expectedTracks.subList(1, 4));
 
         // Play the next track from the mini player
         clickMiniPlayerNext();
+
         checkCurrentTrack(expectedTracks.get(1));
+        checkPlaybackState(true);
         checkQueue(expectedTracks.subList(2, 4));
 
-        // Go back to the previous track from the main player
+        // Go back to the previous track
         clickPlayerButton("skip_previous");
-        checkCurrentTrack(expectedTracks.get(0));
-        checkQueue(expectedTracks.subList(1, 4));
 
-        // Previous pauses playback, so resume before clearing the queue
-        clickPlayerButton("play_arrow");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-            By.xpath("//app-player-component//button/mat-icon[normalize-space(.)='pause']")
-        ));
+        checkCurrentTrack(expectedTracks.get(0));
+        checkPlaybackState(true);
+        checkQueue(expectedTracks.subList(1, 4));
 
         // Clear the queue without stopping the current track
         clearQueue();
+
         checkCurrentTrack(expectedTracks.get(0));
-        assertThat(driver.findElements(By.xpath(
-            "//app-player-component//button/mat-icon[normalize-space(.)='pause']"
-        ))).hasSize(1);
-        assertThat(driver.findElements(By.cssSelector(
-            "app-mini-player mat-icon[fonticon='pause']"
-        ))).hasSize(1);
+        checkPlaybackState(true);
+
+        assertThat(driver.findElements(By.cssSelector("app-mini-player mat-icon[fonticon='pause']"))).hasSize(1);
     }
 
     @Test
@@ -461,6 +484,53 @@ public class PlayerSystemTest {
         checkQueue(List.of(playlistTracks.get(1)));
 
         // Delete the test playlist
+        deletePlaylist();
+    }
+
+    @Test
+    @Tag("system")
+    void playAndPauseTrackWithoutSpotify() {
+        register();
+
+        // Create and play a playlist
+        List<String> playlistTracks = createPlaylistWithTracks();
+
+        WebElement playlistCard = getPersonalPlaylist();
+
+        clickCardButton(playlistCard, "play_arrow");
+
+        checkCurrentTrack(playlistTracks.get(0));
+        checkPlaybackState(true);
+        checkQueue(List.of(playlistTracks.get(1)));
+
+        // Pause playback
+        clickPlayerButton("pause");
+
+        checkPlaybackState(false);
+        checkCurrentTrack(playlistTracks.get(0));
+        checkQueue(List.of(playlistTracks.get(1)));
+
+        // Resume playback
+        clickPlayerButton("play_arrow");
+
+        checkPlaybackState(true);
+        checkCurrentTrack(playlistTracks.get(0));
+        checkQueue(List.of(playlistTracks.get(1)));
+
+        // Play the next track
+        clickPlayerButton("skip_next");
+
+        checkCurrentTrack(playlistTracks.get(1));
+        checkPlaybackState(true);
+        checkQueue(List.of());
+
+        // Return to the previous track
+        clickPlayerButton("skip_previous");
+
+        checkCurrentTrack(playlistTracks.get(0));
+        checkPlaybackState(true);
+        checkQueue(List.of(playlistTracks.get(1)));
+
         deletePlaylist();
     }
 }

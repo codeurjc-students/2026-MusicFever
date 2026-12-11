@@ -108,11 +108,10 @@ public class RoomSystemTest {
 
         userWait.until(ExpectedConditions.urlToBe(BASE_URL + "/home"));
 
-        WebElement userLayout = userWait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                    By.id("user-layout")));
+        WebElement usernameElement = 
+            userWait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#user-info #username")));
 
-        assertThat(userLayout.findElement(By.id("username")).getText()).contains(username);
+        assertThat(usernameElement.getText()).contains(username);
     }
 
     private String getTrackName(WebElement trackCard) {
@@ -247,41 +246,47 @@ public class RoomSystemTest {
         assertThat(webDriver.findElements(By.tagName("app-overview"))).isEmpty();
     }
 
-    private String createRoom() {
+    private void openSpotifyWarning() {
         driver.get(BASE_URL + "/rooms");
 
         checkLobby(driver);
 
         // Open the Create Room option
-        wait.until(ExpectedConditions.elementToBeClickable(
-            By.xpath("//button[contains(@class, 'btn-room-selector')"
-                    + " and contains(., 'Create Room')]")))
-            .click();
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[contains(@class, 'btn-room-selector') and contains(., 'Create Room')]"))).click();
 
-        WebElement createRoomButton = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//div[contains(@class, 'room-selector')]" + "//button[contains(., 'Create Room')]")));
+        WebElement createRoomButton = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(@class, 'room-selector')]//button[contains(., 'Create Room')]")));
 
         // A playlist must be selected before creating a room
         assertThat(createRoomButton.isEnabled()).isFalse();
 
-        WebElement playlistCard = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//app-playlist-selector//app-playlist-card"
-                    + "[.//p[@id='main-name' and normalize-space(.)='"
-                    + PLAYLIST_TESTNAME + "']]")));
+        WebElement playlistCard = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//app-playlist-selector//app-playlist-card[.//p[@id='main-name' and normalize-space(.)='" + PLAYLIST_TESTNAME + "']]")));
 
         // Select the personal playlist
         playlistCard.findElement(By.cssSelector(".container.selectable")).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(
-                        "app-playlist-selector app-playlist-card .selected")));
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("app-playlist-selector app-playlist-card .selected")));
 
         wait.until(ExpectedConditions.elementToBeClickable(createRoomButton)).click();
 
+        // Wait for the Spotify warning
+        WebElement warning = wait.until(ExpectedConditions.visibilityOfElementLocated(By.className("warning-container")));
+
+        assertThat(warning.getText()).contains("Spotify not connected");
+        assertThat(warning.findElement(By.className("warning-icon")).getText()).isEqualTo("headphones");
+        assertThat(warning.findElement(By.className("back-btn")).getText()).isEqualTo("Back");
+        assertThat(warning.findElement(By.className("purple-btn")).getText()).isEqualTo("Continue");
+    }
+
+    private String createRoom() {
+        openSpotifyWarning();
+
+        // Continue without Spotify
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".warning-container .purple-btn"))).click();
+
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.className("warning-container")));
+
         // Wait for the room overview
-        WebElement roomCode = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector(".room-code span")));
+        WebElement roomCode = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".room-code span")));
 
         String code = roomCode.getText().trim();
 
@@ -297,6 +302,22 @@ public class RoomSystemTest {
         createPlaylist(driver);
 
         return createRoom();
+    }
+
+    private void checkPlaybackState(WebDriver webDriver, boolean playing) {
+        String expectedIcon = playing ? "pause" : "play_arrow";
+        WebElement playbackButton = getWait(webDriver)
+            .until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//app-player-component//button[mat-icon[normalize-space(.)='" + expectedIcon + "']]")));
+        assertThat(playbackButton.isDisplayed()).isTrue();
+    }
+
+    private void checkPlayerButtonEnabled(String icon, boolean enabled) {
+        WebElement button = wait.until(d -> {
+            WebElement element = 
+                d.findElement(By.xpath("//app-player-component//button[mat-icon[normalize-space(.)='" + icon + "']]"));
+            return element.isEnabled() == enabled ? element : null;
+        });
+        assertThat(button.isEnabled()).isEqualTo(enabled);
     }
 
     private void checkRoomHeader(WebDriver webDriver, String code, String expectedHost, int expectedParticipants) {
@@ -642,14 +663,8 @@ public class RoomSystemTest {
     @Tag("system")
     void createRoomAndCheckHostDisplay() {
         String code = createRoomAsHost();
-
-        // Check the room overview as host
         checkHostDisplay(code, 0);
-
-        // Check that the room starts with an empty collaborative queue
         checkEmptyQueue(driver);
-
-        // Close the room
         closeRoom();
     }
 
@@ -744,37 +759,22 @@ public class RoomSystemTest {
     @Tag("system")
     void addTracksAndCheckFairPriorityQueue() {
         String code = createRoomAsHost();
-
         WebDriver participantDriver = createDriver();
-
         joinRoom(participantDriver, code, GUEST_USERNAME);
 
-        // Search for six tracks from the host session
-        List<WebElement> hostTracks = searchTracks(driver, 6);
+        // Search for four tracks from the host session
+        List<WebElement> hostTracks = searchTracks(driver, 4);
 
         String firstTrack = getTrackName(hostTracks.get(0));
         String secondTrack = getTrackName(hostTracks.get(1));
-        String thirdTrack = getTrackName(hostTracks.get(2));
-        String fourthTrack = getTrackName(hostTracks.get(3));
-        String fifthTrack = getTrackName(hostTracks.get(4));
-        String sixthTrack = getTrackName(hostTracks.get(5));
+        String fifthTrack = getTrackName(hostTracks.get(2));
+        String sixthTrack = getTrackName(hostTracks.get(3));
 
-        assertThat(List.of(
-            firstTrack, secondTrack, thirdTrack,
-            fourthTrack, fifthTrack, sixthTrack)).doesNotHaveDuplicates();
+        // Search for two tracks from the participant session
+        List<WebElement> participantTracks = searchTracks(participantDriver, 2);
 
-        // Search for the tracks from the participant session
-        List<WebElement> participantTracks = searchTracks(participantDriver, 6);
-
-        WebElement thirdTrackCard = participantTracks.stream()
-                .filter(card -> getTrackName(card).equals(thirdTrack))
-                .findFirst()
-                .orElseThrow();
-
-        WebElement fourthTrackCard = participantTracks.stream()
-                .filter(card -> getTrackName(card).equals(fourthTrack))
-                .findFirst()
-                .orElseThrow();
+        String thirdTrack = getTrackName(participantTracks.get(0));
+        String fourthTrack = getTrackName(participantTracks.get(1));
 
         // The host adds two tracks as a participant
         selectAddMode("As participant");
@@ -783,14 +783,10 @@ public class RoomSystemTest {
         addTrackToQueue(driver, hostTracks.get(1), List.of(firstTrack, secondTrack));
 
         // The participant adds the first track
-        addTrackToQueue(
-                participantDriver, thirdTrackCard,
-                List.of(firstTrack, thirdTrack, secondTrack));
+        addTrackToQueue(participantDriver, participantTracks.get(0), List.of(firstTrack, thirdTrack, secondTrack));
 
         // The participant adds the second track
-        addTrackToQueue(
-                participantDriver, fourthTrackCard,
-                List.of(firstTrack, thirdTrack, secondTrack, fourthTrack));
+        addTrackToQueue(participantDriver, participantTracks.get(1), List.of(firstTrack, thirdTrack, secondTrack, fourthTrack));
 
         // Refresh the host queue
         refreshRoom(driver);
@@ -799,48 +795,22 @@ public class RoomSystemTest {
 
         // Tracks added as host have priority over participant tracks
         selectAddMode("As host");
-
-        addTrackToQueue(
-                driver, hostTracks.get(4),
-                List.of(
-                        fifthTrack,
-                        firstTrack, thirdTrack,
-                        secondTrack, fourthTrack));
-
-        addTrackToQueue(
-                driver, hostTracks.get(5),
-                List.of(
-                        fifthTrack, sixthTrack,
-                        firstTrack, thirdTrack,
-                        secondTrack, fourthTrack));
+        addTrackToQueue(driver, hostTracks.get(2), List.of(fifthTrack, firstTrack, thirdTrack, secondTrack, fourthTrack));
+        addTrackToQueue(driver, hostTracks.get(3), List.of(fifthTrack, sixthTrack, firstTrack, thirdTrack, secondTrack, fourthTrack));
 
         // Check that both users see the same queue
         refreshRoom(participantDriver);
-
-        checkQueue(participantDriver, List.of(
-                fifthTrack, sixthTrack,
-                firstTrack, thirdTrack,
-                secondTrack, fourthTrack));
+        checkQueue(participantDriver, List.of(fifthTrack, sixthTrack, firstTrack, thirdTrack, secondTrack, fourthTrack));
 
         // Play the first track and check the new queue
         clickPlayerButton("skip_next");
-
         checkCurrentTrack(driver, fifthTrack);
-
-        checkQueue(driver, List.of(
-                sixthTrack,
-                firstTrack, thirdTrack,
-                secondTrack, fourthTrack));
+        checkQueue(driver, List.of(sixthTrack, firstTrack, thirdTrack, secondTrack, fourthTrack));
 
         // Refresh the participant player and queue
         refreshRoom(participantDriver);
-
         checkCurrentTrack(participantDriver, fifthTrack);
-
-        checkQueue(participantDriver, List.of(
-                sixthTrack,
-                firstTrack, thirdTrack,
-                secondTrack, fourthTrack));
+        checkQueue(participantDriver, List.of(sixthTrack, firstTrack, thirdTrack, secondTrack, fourthTrack));
 
         closeRoom();
     }
@@ -1220,5 +1190,105 @@ public class RoomSystemTest {
 
         assertThat(searchQuery)
                 .isEqualTo("search=" + firstTrack);
+    }
+
+    @Test
+    @Tag("system")
+    void cancelRoomCreationWithoutSpotify() {
+        // Given
+        register(driver, hostUsername);
+        createPlaylist(driver);
+
+        // When
+        openSpotifyWarning();
+
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".warning-container .back-btn"))).click();
+
+        // Then
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.className("warning-container")));
+
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/rooms");
+        assertThat(driver.findElements(By.tagName("app-overview"))).isEmpty();
+
+        // Verify that no active room was created
+        driver.navigate().refresh();
+
+        checkLobby(driver);
+
+        // Verify that the user can still create a room
+        String code = createRoom();
+
+        checkHostDisplay(code, 0);
+        checkEmptyQueue(driver);
+
+        closeRoom();
+    }
+
+    @Test
+    @Tag("system")
+    void playAndPauseRoomTracksWithoutSpotify() {
+        // Given
+        String code = createRoomAsHost();
+
+        checkHostDisplay(code, 0);
+        checkEmptyQueue(driver);
+
+        // No track is currently playing
+        checkCurrentTrack(driver, "---");
+        checkPlaybackState(driver, false);
+        checkPlayerButtonEnabled("play_arrow", false);
+        checkPlayerButtonEnabled("skip_previous", false);
+
+        // Search for two tracks
+        List<WebElement> tracks = searchTracks(driver, 2);
+
+        String firstTrack = getTrackName(tracks.get(0));
+        String secondTrack = getTrackName(tracks.get(1));
+
+        assertThat(firstTrack).isNotEqualTo(secondTrack);
+
+        // Add tracks as host
+        selectAddMode("As host");
+
+        addTrackToQueue(driver, tracks.get(0), List.of(firstTrack));
+        addTrackToQueue(driver, tracks.get(1), List.of(firstTrack, secondTrack));
+
+        // Start playback
+        checkPlayerButtonEnabled("skip_next", true);
+
+        clickPlayerButton("skip_next");
+
+        checkCurrentTrack(driver, firstTrack);
+        checkPlaybackState(driver, true);
+        checkQueue(driver, List.of(secondTrack));
+
+        // Pause playback
+        clickPlayerButton("pause");
+
+        checkPlaybackState(driver, false);
+        checkCurrentTrack(driver, firstTrack);
+
+        // Resume playback
+        clickPlayerButton("play_arrow");
+
+        checkPlaybackState(driver, true);
+        checkCurrentTrack(driver, firstTrack);
+
+        // Advance to the next track
+        clickPlayerButton("skip_next");
+
+        checkCurrentTrack(driver, secondTrack);
+        checkPlaybackState(driver, true);
+        checkEmptyQueue(driver);
+
+        // Return to the previous track
+        checkPlayerButtonEnabled("skip_previous", true);
+
+        clickPlayerButton("skip_previous");
+
+        checkCurrentTrack(driver, firstTrack);
+        checkPlaybackState(driver, true);
+
+        closeRoom();
     }
 }

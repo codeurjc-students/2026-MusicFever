@@ -97,7 +97,7 @@ describe('ArtistService Integration', () => {
         expect(artistService).toBeTruthy();
 
         const req = httpMock.expectOne(
-            'https://localhost:8443/api/v1/artists/1'
+            'https://127.0.0.1:8443/api/v1/artists/1'
         );
         req.flush(artist);
 
@@ -108,7 +108,7 @@ describe('ArtistService Integration', () => {
 
     it('should load and display the artist', () => {
         const req = httpMock.expectOne(
-            'https://localhost:8443/api/v1/artists/1'
+            'https://127.0.0.1:8443/api/v1/artists/1'
         );
 
         expect(req.request.method).toBe('GET');

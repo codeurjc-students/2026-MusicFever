@@ -98,6 +98,8 @@ jobs:
           SSL_KEY_PASSWORD: ${{ secrets.SSL_KEY_PASSWORD }}
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_TOKEN_ENCRYPTION_KEY: ${{ secrets.SPOTIFY_TOKEN_ENCRYPTION_KEY }}
+          SPOTIFY_REDIRECT_URI: https://127.0.0.1:8443/api/v1/spotify/callback
 
       - name: Wait for backend
         run: |
@@ -118,6 +120,11 @@ jobs:
         run: npm run test:coverage
         env:
           NODE_TLS_REJECT_UNAUTHORIZED: 0
+
+      - name: Show backend logs on failure
+        if: failure()
+        working-directory: backend/music-fever
+        run: tail -n 500 backend.log
 
       # System
       - name: Start frontend

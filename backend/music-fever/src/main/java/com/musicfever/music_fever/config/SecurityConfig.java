@@ -15,14 +15,17 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import jakarta.servlet.DispatcherType;
 
-import com.musicfever.music_fever.config.jwt.JwtRequestFilter;
-import com.musicfever.music_fever.config.jwt.UnauthorizedHandlerJwt;
+import com.musicfever.music_fever.security.SecurityUserDetails;
+import com.musicfever.music_fever.security.jwt.JwtRequestFilter;
+import com.musicfever.music_fever.security.jwt.UnauthorizedHandlerJwt;
+
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 public class SecurityConfig {
@@ -68,7 +71,9 @@ public class SecurityConfig {
 
             .cors(Customizer.withDefaults())
 
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(csrfTokenRepository())
+            )
 
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -102,6 +107,7 @@ public class SecurityConfig {
                     "/api/v1/rooms/*/queue",
                     "/api/v1/rooms/*/add-as-participant"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/rooms/active/code", "/api/v1/rooms/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/rooms/*/playing").permitAll()
@@ -139,5 +145,20 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
+    }
+
+    @Bean
+    public CookieCsrfTokenRepository csrfTokenRepository() {
+        CookieCsrfTokenRepository repository = new CookieCsrfTokenRepository();
+        repository.setCookieName("__Host-XSRF-TOKEN");
+
+        repository.setCookieCustomizer(cookie -> cookie
+            .httpOnly(true)
+            .secure(true)
+            .sameSite("None")
+            .path("/")
+        );
+
+        return repository;
     }
 }

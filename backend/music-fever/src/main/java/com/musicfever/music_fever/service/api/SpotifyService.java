@@ -21,7 +21,7 @@ import com.musicfever.music_fever.exception.SpotifyUnavailableException;
 @Service 
 public class SpotifyService {
     private final RestTemplate restTemplate;
-    private final TokenService tokenService;
+    private final AppTokenService tokenService;
 
     // URL
     private static final String SEARCH_URL = "https://api.spotify.com/v1/search";
@@ -33,7 +33,7 @@ public class SpotifyService {
     private static final int SEARCH_LIMIT = 3;
     private static final int TRACKS_LIMIT = 40;
 
-    public SpotifyService(RestTemplate restTemplate, TokenService tokenService){
+    public SpotifyService(RestTemplate restTemplate, AppTokenService tokenService){
         this.restTemplate = restTemplate;
         this.tokenService = tokenService;
     }

@@ -13,7 +13,8 @@ describe('MiniPlayer', () => {
   // Test track to display
   const track: TrackPlayer = {
     name: 'Test track',
-    duration: 210,
+    spotifyId: '1234567890123456789012',
+    duration: 210000,
     formatDuration: "3:30",
     album: {
       name: 'Test album',

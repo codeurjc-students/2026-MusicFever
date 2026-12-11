@@ -1,21 +1,27 @@
-import { Component, inject, input, computed, signal, output } from '@angular/core';
+import { Component, inject, input, computed, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { PlayerStateService } from '../../services/player-state.services';
-import { RoomService } from '../../services/room.services';
-import { TrackPlayer } from '../../model/track.model';
+import { RoomPlayerStateService } from '../../services/room-player-state.services';
+import { SpotifyPlaybackService } from '../../services/spotify-playback.service';
 
 @Component({
-    imports: [ MatIconModule, MatButtonModule, MatProgressBarModule ],
+    imports: [
+        MatIconModule,
+        MatButtonModule,
+        MatProgressBarModule
+    ],
     selector: 'app-player-component',
     styleUrl: './player-component.css',
     templateUrl: './player-component.html',
 })
 export class PlayerComponent {
     private readonly playerState = inject(PlayerStateService);
-    private readonly roomService = inject(RoomService);
+    private readonly roomPlayerState = inject(RoomPlayerStateService);
+    private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
 
     showControls = input<boolean>(true);
     mode = input<number>(1);
@@ -23,112 +29,136 @@ export class PlayerComponent {
     roomId = input<number>();
     queueChanged = output<void>();
 
-    private roomCurrentTrack = signal<TrackPlayer | null>(null);
-    private roomIsPlaying = signal<boolean>(false);
-    private roomCanGoPrevious = signal<boolean>(false);
-    private roomCanGoNext = signal<boolean>(false);
-
     currentTrack = computed(() =>
         this.mode() === 1
             ? this.playerState.currentTrack()
-            : this.roomCurrentTrack()
+            : this.roomPlayerState.roomCurrentTrack()
     );
 
     isPlaying = computed(() =>
         this.mode() === 1
             ? this.playerState.isPlaying()
-            : this.roomIsPlaying()
+            : this.roomPlayerState.isPlaying()
     );
 
     canGoPrevious = computed(() =>
         this.mode() === 1
             ? this.playerState.canGoPrevious()
-            : this.roomCanGoPrevious()
+            : this.roomPlayerState.roomCanGoPrevious()
     );
 
     canGoNext = computed(() =>
         this.mode() === 1
             ? this.playerState.canGoNext()
-            : this.roomCanGoNext()
+            : this.roomPlayerState.roomCanGoNext()
     );
 
+    constructor() {
+        this.roomPlayerState.queueChanged$
+            .pipe(takeUntilDestroyed())
+            .subscribe(() => {
+                if (this.mode() === 2 &&
+                    this.roomId() === this.roomPlayerState.roomId()) {
+                    this.queueChanged.emit();
+                }
+            });
+    }
+
     ngOnInit(): void {
-        if (this.mode() === 2) {
+        const id = this.roomId();
+
+        if (this.mode() === 2 && id !== undefined) {
+            this.roomPlayerState.initialize(id);
             this.loadRoomCurrentTrack();
             this.refreshRoomControls();
         }
     }
 
     refreshRoomControls(): void {
-        const id = this.roomId();
-        if (id === undefined || !this.showControls()) return;
-
-        this.roomService.queueHasNext(id).subscribe({
-            next: (response) => this.roomCanGoNext.set(response),
-            error: (error) => console.error(error)
-        });
-
-        this.roomService.queueHasPrevious(id).subscribe({
-            next: (response) => this.roomCanGoPrevious.set(response),
-            error: (error) => console.error(error)
-        });
+        this.roomPlayerState.refreshRoomControls();
     }
 
-    togglePlay(): void {
-        if (this.mode() === 1) {
-            this.playerState.togglePlay();
-        } else {
-            if (!this.showControls() || !this.roomCurrentTrack()) return;
+    loadRoomCurrentTrack(): void {
+        this.roomPlayerState.loadRoomCurrentTrack();
+    }
 
-            this.roomIsPlaying.update(playing => !playing);
+    async togglePlay(): Promise<void> {
+        if (this.mode() === 1) {
+            await this.playerState.togglePlay();
+        } else if (this.showControls()) {
+            await this.roomPlayerState.togglePlay();
         }
     }
 
-    nextTrack(): void {
+    nextTrack(userInitiated = true): void {
         if (this.mode() === 1) {
-            this.playerState.nextTrack();
-        } else {
-            const id = this.roomId();
-            if (id === undefined || !this.showControls()) return;
-
-            this.roomService.getNextRoomTrack(id).subscribe({
-                next: (track) => {
-                    this.roomCurrentTrack.set(track);
-                    this.refreshRoomControls();
-                    this.queueChanged.emit();
-                    this.roomIsPlaying.set(track != null);
-                },
-                error: (error) => console.error(error)
-            });
+            this.playerState.nextTrack(userInitiated);
+        } else if (this.showControls()) {
+            this.roomPlayerState.nextTrack(userInitiated);
         }
     }
 
     previousTrack(): void {
         if (this.mode() === 1) {
             this.playerState.previousTrack();
-        } else {
-            const id = this.roomId();
-            if (id === undefined || !this.showControls()) return;
-
-            this.roomService.getPreviousRoomTrack(id).subscribe({
-                next: (track) => {
-                    this.roomCurrentTrack.set(track);
-                    this.refreshRoomControls();
-                    this.queueChanged.emit();
-                    this.roomIsPlaying.set(track != null);
-                },
-                error: (error) => console.error(error)
-            });
+        } else if (this.showControls()) {
+            this.roomPlayerState.previousTrack();
         }
     }
 
-    loadRoomCurrentTrack(): void {
-        const id = this.roomId();
-        if (id === undefined) return;
+    /* Progress Bar */
 
-        this.roomService.getRoomPlayingTrack(id).subscribe({
-            next: (track) => this.roomCurrentTrack.set(track),
-            error: (error) => console.error(error)
-        });
+    readonly position = computed(() =>
+        this.mode() === 1
+            ? this.playerState.isRoomActive()
+                ? 0
+                : this.playerState.position()
+            : this.roomPlayerState.position()
+    );
+
+    readonly duration = computed(() =>
+        this.currentTrack()?.duration ?? 0
+    );
+
+    readonly playbackLoading = computed(() =>
+        this.mode() === 1
+            ? this.playerState.playbackLoading()
+            : this.roomPlayerState.roomPlaybackLoading()
+    );
+
+    readonly canSeek = computed(() => {
+        if (this.mode() === 2) {
+            return this.showControls() &&
+                this.roomPlayerState.canSeek();
+        }
+
+        const spotifyId = this.currentTrack()?.spotifyId;
+
+        return !this.playerState.isRoomActive() &&
+            !!spotifyId &&
+            !this.playbackLoading() &&
+            !this.spotifyPlaybackService.simulationMode() &&
+            this.spotifyPlaybackService.isReady() &&
+            spotifyId === this.spotifyPlaybackService.currentSpotifyId();
+    });
+
+    async seek(event: Event): Promise<void> {
+        if (!this.canSeek()) return;
+
+        const input = event.target as HTMLInputElement;
+
+        if (this.mode() === 1) {
+            await this.playerState.seek(input.valueAsNumber);
+        } else {
+            await this.roomPlayerState.seek(input.valueAsNumber);
+        }
+    }
+
+    formatDuration(milliseconds: number): string {
+        const totalSeconds = Math.floor(milliseconds / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
     }
 }

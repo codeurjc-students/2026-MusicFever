@@ -10,7 +10,7 @@ import { Room } from '../model/room.model';
 })
 export class UserService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:8443/api/v1/me';
+  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/me';
 
   getProfile(): Observable<UserDisplay> {
     return this.http.get<UserDisplay>(`${this.apiUrl}/profile`, {

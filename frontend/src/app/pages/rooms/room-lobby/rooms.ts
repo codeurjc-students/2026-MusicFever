@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators  } from '@angular/forms';
+import { of, filter, switchMap, finalize } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.services';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +12,9 @@ import { RestrictedAccess } from '../../../components/restricted-access/restrict
 import { PlaylistSelector } from '../../../components/playlist-selector/playlist-selector';
 import { Playlist } from '../../../model/playlist.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { SpotifyService } from '../../../services/spotify.services';
+import { SpotifyWarningDialog } from '../../../components/spotify-warning-dialog/spotify-warning-dialog';
 
 @Component({
   imports: [MatIconModule, MatFormFieldModule, MatInputModule, FormsModule, ReactiveFormsModule, RestrictedAccess, PlaylistSelector],
@@ -25,6 +29,11 @@ export class Rooms {
   private readonly router = inject(Router);
 
   private readonly snackBar = inject(MatSnackBar);
+
+  private readonly dialog = inject(MatDialog);
+  private readonly spotifyService = inject(SpotifyService);
+
+  readonly creatingRoom = signal(false);
 
   selectedOption = signal<'JOIN' | 'CREATE' | null>(null);
 
@@ -93,13 +102,34 @@ export class Rooms {
         return;
     }
 
-    this.roomService.createRoom(playlist).subscribe({
-        next: (room) => {
+    if (!this.authService.currentUser() || this.creatingRoom()) {
+        return;
+    }
+
+    this.creatingRoom.set(true);
+
+    this.spotifyService.getConnectionStatus().pipe(
+        switchMap(status => {
+            if (status === 'CONNECTED') {
+                return of(true);
+            }
+
+            return this.dialog.open(SpotifyWarningDialog, {
+                width: '420px',
+                maxWidth: '90vw',
+                panelClass: 'spotify-warning-dialog'
+            }).afterClosed();
+        }),
+        filter(confirmed => confirmed === true),
+        switchMap(() => this.roomService.createRoom(playlist)),
+        finalize(() => this.creatingRoom.set(false))
+    ).subscribe({
+        next: room => {
             this.router.navigate(['/rooms', room.code]);
         },
-        error: (err) => {
+        error: err => {
             this.snackBar.open(
-                err.error?.message ?? 'Error creating room',
+                err.error?.message ?? 'Unable to check Spotify connection or create room',
                 'OK',
                 { duration: 3000 }
             );

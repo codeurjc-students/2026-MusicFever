@@ -4,6 +4,9 @@ import { Router } from '@angular/router';
 
 import { ActiveUser, UserDisplay } from '../model/user.model'
 import { throwError } from 'rxjs';
+import { SpotifyPlaybackService } from './spotify-playback.service';
+import { SpotifyService } from './spotify.services';
+import { RoomPlayerStateService } from './room-player-state.services';
 
 interface Request {
   username: string | null;
@@ -22,12 +25,17 @@ interface AuthResponse {
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:8443/api/v1/auth';
+  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/auth';
+  private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
+  private readonly roomPlayerState = inject(RoomPlayerStateService);
 
   private _currentUser = signal<ActiveUser | null>(null);
   currentUser = this._currentUser.asReadonly();
 
   router = inject(Router);
+
+  private readonly spotifyService = inject(SpotifyService);
+  private playbackSession = 0;
 
   login(username: string | null, email: string | null, password: string) {
     const credentials: Request = { username, email, password };
@@ -47,7 +55,40 @@ export class AuthService {
   }
 
   setCurrentUser(user: ActiveUser | null) {
+    const previousUsername = this._currentUser()?.username;
+
     this._currentUser.set(user);
+
+    if (user && previousUsername === user.username) return;
+
+    const session = ++this.playbackSession;
+
+    this.spotifyPlaybackService.disconnect();
+    this.spotifyPlaybackService.activeRoomId.set(null);
+    this.roomPlayerState.reset();
+    this.spotifyPlaybackService.activeRoomRole.set(null);
+    this.spotifyPlaybackService.simulationMode.set(false);
+
+    if (!user) return;
+
+    this.spotifyService.getConnectionStatus().subscribe({
+      next: status => {
+        if (session !== this.playbackSession) return;
+
+        this.spotifyPlaybackService.simulationMode.set(
+          status !== 'CONNECTED'
+        );
+
+        if (status === 'CONNECTED') {
+          void this.spotifyPlaybackService.initialize();
+        }
+      },
+      error: () => {
+        if (session !== this.playbackSession) return;
+
+        this.spotifyPlaybackService.simulationMode.set(true);
+      }
+    });
   }
 
   register(username: string, email: string, password: string, confirm_password: string) {
@@ -63,16 +104,19 @@ export class AuthService {
     )
   }
 
-  logout(){
+  logout() {
+    this.playbackSession++;
+    this.spotifyPlaybackService.disconnect();
+
     this.http.post<AuthResponse>(
       `${this.apiUrl}/logout`,
       {},
       { withCredentials: true }
     ).subscribe({
-    next: () => {
-      this._currentUser.set(null);
-      void this.router.navigate(['/']);
-    }
-    })
+      next: () => {
+        this.setCurrentUser(null);
+        void this.router.navigate(['/']);
+      }
+    });
   }
 }

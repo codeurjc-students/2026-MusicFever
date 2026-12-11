@@ -21,4 +21,5 @@ export interface TrackPlayer {
   album: AlbumPlayer;
   duration: number;
   formatDuration: string;
+  spotifyId: string | null;
 }

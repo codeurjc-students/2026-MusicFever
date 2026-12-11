@@ -1,6 +1,7 @@
 package com.musicfever.music_fever.unit.api;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,6 +17,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import com.musicfever.music_fever.dto.api.spotify.ItemsPage;
@@ -24,8 +26,9 @@ import com.musicfever.music_fever.dto.api.spotify.SpotifyAlbumDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyArtistDTO;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.api.spotify.TracksResponse;
+import com.musicfever.music_fever.exception.SpotifyUnavailableException;
 import com.musicfever.music_fever.service.api.SpotifyService;
-import com.musicfever.music_fever.service.api.TokenService;
+import com.musicfever.music_fever.service.api.AppTokenService;
 
 @ActiveProfiles("unit")
 public class SpotifyServiceTest {
@@ -33,7 +36,7 @@ public class SpotifyServiceTest {
     // Mocks and tools
     SpotifyService service;
     RestTemplate restTemplate;
-    TokenService tokenService;
+    AppTokenService tokenService;
 
     // Test Objects
     private static final String BASE_URL = "https://api.spotify.com/v1";
@@ -50,7 +53,7 @@ public class SpotifyServiceTest {
     void setup() {
         // Given
         restTemplate = mock(RestTemplate.class);
-        tokenService = mock(TokenService.class);
+        tokenService = mock(AppTokenService.class);
 
         when(tokenService.getTokenType()).thenReturn("Bearer");
         when(tokenService.getAccessToken()).thenReturn("test-token");
@@ -237,5 +240,50 @@ public class SpotifyServiceTest {
         // Then
         assertSame(pageTest, result);
         verify(restTemplate).exchange(next, HttpMethod.GET, requestEntity, responseType);
+    }
+
+    @Test
+    @DisplayName("Handle Spotify service unavailable when getting an artist")
+    void getArtist_givenSpotifyUnavailable() {
+        // Given
+        String url = BASE_URL + "/artists/" + ARTIST_ID;
+        HttpServerErrorException.ServiceUnavailable exception = mock(HttpServerErrorException.ServiceUnavailable.class);
+
+        when(restTemplate.exchange(url, HttpMethod.GET, requestEntity, SpotifyArtistDTO.class)).thenThrow(exception);
+
+        // When & Then
+        assertThrows(SpotifyUnavailableException.class, () -> this.service.getArtistById(ARTIST_ID));
+
+        verify(restTemplate).exchange(url, HttpMethod.GET, requestEntity, SpotifyArtistDTO.class);
+    }
+
+    @Test
+    @DisplayName("Handle Spotify service unavailable when getting an album")
+    void getAlbum_givenSpotifyUnavailable() {
+        // Given
+        String url = BASE_URL + "/albums/" + ALBUM_ID;
+        HttpServerErrorException.ServiceUnavailable exception = mock(HttpServerErrorException.ServiceUnavailable.class);
+
+        when(restTemplate.exchange(url, HttpMethod.GET, requestEntity, SpotifyAlbumDTO.class)).thenThrow(exception);
+
+        // When & Then
+        assertThrows(SpotifyUnavailableException.class, () -> this.service.getAlbumById(ALBUM_ID));
+
+        verify(restTemplate).exchange(url, HttpMethod.GET, requestEntity, SpotifyAlbumDTO.class);
+    }
+
+    @Test
+    @DisplayName("Handle Spotify service unavailable when getting a track")
+    void getTrack_givenSpotifyUnavailable() {
+        // Given
+        String url = BASE_URL + "/tracks/" + TRACK_ID;
+        HttpServerErrorException.ServiceUnavailable exception = mock(HttpServerErrorException.ServiceUnavailable.class);
+
+        when(restTemplate.exchange(url, HttpMethod.GET, requestEntity, SpotifyTrackDTO.class)).thenThrow(exception);
+
+        // When & Then
+        assertThrows(SpotifyUnavailableException.class, () -> this.service.getTrackById(TRACK_ID));
+
+        verify(restTemplate).exchange(url, HttpMethod.GET, requestEntity, SpotifyTrackDTO.class);
     }
 }

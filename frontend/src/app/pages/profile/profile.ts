@@ -14,6 +14,8 @@ import { Router } from '@angular/router';
 import { Room } from '../../model/room.model';
 import { RoomCard } from '../../components/cards/room-card/room-card';
 import { RoomOverview } from '../../components/room-overview/room-overview';
+import { SpotifyConnectionStatus, SpotifyService } from '../../services/spotify.services';
+import { SpotifyPlaybackService } from '../../services/spotify-playback.service';
 
 @Component({
   imports: [MatTabsModule, MatIconModule, MatButtonModule, MatInputModule, 
@@ -92,6 +94,7 @@ export class Profile {
       next: (profile) => this.userProfile.set(profile),
     });
     this.loadRooms();
+    this.loadSpotifyStatus();
   }
 
   onPhotoSelected(event: Event) {
@@ -171,5 +174,72 @@ loadRooms(): void {
 
   closeOverview(): void {
       this.selectedRoom.set(null);
+  }
+
+  /* App Connections */
+  private readonly spotifyService = inject(SpotifyService);
+  private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
+
+  spotifyStatus = signal<SpotifyConnectionStatus | null>(null);
+  spotifyLoading = signal(false);
+  spotifyError = signal<string | null>(null);
+  
+  loadSpotifyStatus(): void {
+    this.spotifyService.getConnectionStatus().subscribe({
+      next: status => this.spotifyStatus.set(status),
+      error: () => this.spotifyError.set('Unable to load Spotify status')
+    });
+  }
+
+  connectSpotify(): void {
+    if (this.spotifyLoading()) return;
+
+    this.spotifyLoading.set(true);
+    this.spotifyError.set(null);
+
+    this.spotifyService.connectSpotify().subscribe({
+      next: response => {
+        try {
+          const url = new URL(response.authorizationUrl);
+
+          if (url.origin !== 'https://accounts.spotify.com' ||
+              url.pathname !== '/authorize' ||
+              url.username || url.password) {
+            throw new Error('Invalid authorization URL');
+          }
+
+          window.location.assign(url.href);
+
+        } catch {
+          this.spotifyLoading.set(false);
+          this.spotifyError.set('Invalid Spotify authorization URL');
+        }
+      },
+      error: () => {
+        this.spotifyLoading.set(false);
+        this.spotifyError.set('Unable to connect Spotify');
+      }
+    });
+  }
+
+  disconnectSpotify(): void {
+    if (this.spotifyLoading()) return;
+
+    this.spotifyLoading.set(true);
+    this.spotifyError.set(null);
+
+    this.spotifyPlaybackService.disconnect();
+
+    this.spotifyService.disconnectSpotify().subscribe({
+      next: () => {
+        this.spotifyStatus.set('DISCONNECTED');
+        this.spotifyLoading.set(false);
+        this.spotifyPlaybackService.simulationMode.set(true);
+      },
+      error: () => {
+        this.spotifyLoading.set(false);
+        this.spotifyError.set('Unable to disconnect Spotify');
+      }
+    });
   }
 }

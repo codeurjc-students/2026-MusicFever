@@ -25,11 +25,11 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
-import com.musicfever.music_fever.service.api.TokenService;
+import com.musicfever.music_fever.service.api.AppTokenService;
 
 @ActiveProfiles("test")
 @SpringBootTest(
-    classes = {TokenService.class, TokenIntegrationTest.Config.class},
+    classes = {AppTokenService.class, TokenIntegrationTest.Config.class},
     webEnvironment = SpringBootTest.WebEnvironment.NONE,
     properties = {
         "spotify.client-id=test-client",
@@ -41,12 +41,11 @@ import com.musicfever.music_fever.service.api.TokenService;
 public class TokenIntegrationTest {
 
     private static final String TOKEN_URL = "https://accounts.spotify.com/api/token";
-    private static final String REDIRECT_URI = "http://127.0.0.1:8080/spotify/callback";
 
-    private final TokenService service;
+    private final AppTokenService service;
     private final MockRestServiceServer server;
 
-    public TokenIntegrationTest(TokenService service, MockRestServiceServer server) {
+    public TokenIntegrationTest(AppTokenService service, MockRestServiceServer server) {
         this.service = service;
         this.server = server;
     }
@@ -56,7 +55,6 @@ public class TokenIntegrationTest {
         // Given
         server.reset();
         ReflectionTestUtils.setField(service, "accessToken", null);
-        ReflectionTestUtils.setField(service, "userAccessToken", null);
     }
 
     @AfterEach
@@ -87,49 +85,6 @@ public class TokenIntegrationTest {
         assertEquals("app-token", accessToken);
         assertEquals("Bearer", tokenType);
         assertEquals(accessToken, cachedToken);
-    }
-
-    @Test
-    void shouldExchangeCodeAndRefreshUserToken_whenItExpires() {
-        // Given
-        MultiValueMap<String, String> loginForm = new LinkedMultiValueMap<>();
-        loginForm.add("grant_type", "authorization_code");
-        loginForm.add("code", "test-code");
-        loginForm.add("redirect_uri", REDIRECT_URI);
-
-        expectTokenRequest(loginForm, """
-            {
-              "access_token": "user-token",
-              "refresh_token": "refresh-token",
-              "token_type": "Bearer",
-              "expires_in": 3600
-            }
-            """);
-
-        MultiValueMap<String, String> refreshForm = new LinkedMultiValueMap<>();
-        refreshForm.add("grant_type", "refresh_token");
-        refreshForm.add("refresh_token", "refresh-token");
-
-        expectTokenRequest(refreshForm, """
-            {
-              "access_token": "renewed-user-token",
-              "token_type": "Bearer",
-              "expires_in": 3600
-            }
-            """);
-
-        // When
-        this.service.exchangeCodeForUserTokens("test-code");
-        String initialToken = this.service.getUserAccessToken();
-
-        ReflectionTestUtils.setField(service, "userExpiresAt", 0L);
-        String renewedToken = this.service.getUserAccessToken();
-        String tokenType = this.service.getUserTokenType();
-
-        // Then
-        assertEquals("user-token", initialToken);
-        assertEquals("renewed-user-token", renewedToken);
-        assertEquals("Bearer", tokenType);
     }
 
     private void expectTokenRequest(MultiValueMap<String, String> form, String response) {

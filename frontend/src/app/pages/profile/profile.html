@@ -83,43 +83,89 @@
             <h5>Music Account</h5>
 
             <div class="app-container">
-              @if (user.musicProvider === 'SPOTIFY') {
-                <img class="icon-image" src="/spotify.webp" alt="Spotify" width="24" height="24">
-                <span>Spotify</span>
-                <div class="gap"></div>
-                <div class="tab">
-                  <mat-icon>check</mat-icon>
-                  <p>Connected</p>
-                </div>
-                @if(isEditing){
-                  <a href="">Disconnect the account</a>
+              @switch (spotifyStatus()) {
+                @case ('CONNECTED') {
+                  <img class="icon-image" src="/spotify.webp"
+                      alt="Spotify" width="24" height="24">
+                  <span>Spotify</span>
+                  <div class="gap"></div>
+
+                  <div class="tab">
+                    <mat-icon>check</mat-icon>
+                    <p id="tab-name">Connected</p>
+                  </div>
+
+                  @if (isEditing) {
+                    <button mat-button
+                            (click)="disconnectSpotify()"
+                            [disabled]="spotifyLoading()">
+                      Disconnect the account
+                    </button>
+                  }
                 }
-              } @else if (user.musicProvider === 'NONE') {
-                <mat-icon>link_off</mat-icon>
-                <span>No music account connected</span>
+
+                @case ('DISCONNECTED') {
+                  <mat-icon>link_off</mat-icon>
+                  <span>No music account connected</span>
+                }
+
+                @case ('RECONNECT_REQUIRED') {
+                  <img class="icon-image" src="/spotify.webp"
+                      alt="Spotify" width="24" height="24">
+                  <span>Spotify</span>
+                  <div class="gap"></div>
+
+                  <div class="tab">
+                    <mat-icon>warning</mat-icon>
+                    <p>Reconnection required</p>
+                  </div>
+                }
+
+                @default {
+                  <span>
+                    {{ spotifyError() ? 'Status unavailable' : 'Loading...' }}
+                  </span>
+                }
               }
             </div>
 
-            @if(isEditing){
+            @if (isEditing && (
+                spotifyStatus() === 'DISCONNECTED' ||
+                spotifyStatus() === 'RECONNECT_REQUIRED')) {
+
               <div class="column-display" style="gap: 10px;">
-                <p class="description">Link your account</p>
+                <p class="description">
+                  {{ spotifyStatus() === 'RECONNECT_REQUIRED'
+                      ? 'Reconnect your account'
+                      : 'Link your account' }}
+                </p>
+
                 <div class="row-display">
-                  <div class="app-container" id="clickable">
-                    <img class="icon-image" src="/spotify.webp" alt="Spotify" width="24" height="24">
+                  <button type="button"
+                          class="app-container"
+                          id="clickable"
+                          (click)="connectSpotify()"
+                          [disabled]="spotifyLoading()">
+
+                    <img class="icon-image" src="/spotify.webp"
+                        alt="Spotify" width="24" height="24">
                     <span>Spotify</span>
-                  </div>
+                  </button>
                 </div>
               </div>
+            }
+
+            @if (spotifyError(); as error) {
+              <p class="description" role="alert">{{ error }}</p>
             }
 
             <div class="row-display">
               <mat-icon class="lock-icon">lock</mat-icon>
               <div class="column-display" style="gap: 0;">
-                <p class="description">We never store your music or login details</p>
-                <p class="description">You can disconnect at anytime</p>
+                <p class="description">We never store your Spotify password</p>
+                <p class="description">You can disconnect at any time</p>
               </div>
             </div>
-
           </div>
         </div>
       </div>

@@ -93,7 +93,7 @@ describe('AlbumService Integration', () => {
     expect(albumService).toBeTruthy();
 
     httpMock.expectOne(
-      'https://localhost:8443/api/v1/albums/1'
+      'https://127.0.0.1:8443/api/v1/albums/1'
     ).flush(album);
 
     httpMock.expectOne(
@@ -103,7 +103,7 @@ describe('AlbumService Integration', () => {
 
   it('should load and display the album', () => {
     const req = httpMock.expectOne(
-      'https://localhost:8443/api/v1/albums/1'
+      'https://127.0.0.1:8443/api/v1/albums/1'
     );
 
     expect(req.request.method).toBe('GET');

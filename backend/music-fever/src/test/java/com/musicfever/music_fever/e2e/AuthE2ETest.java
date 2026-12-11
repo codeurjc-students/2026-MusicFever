@@ -1,19 +1,25 @@
 package com.musicfever.music_fever.e2e;
 
-import io.restassured.RestAssured;
-import io.restassured.http.ContentType;
-import io.restassured.response.Response;
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.util.Map;
-
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.is;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -22,104 +28,267 @@ public class AuthE2ETest {
     @LocalServerPort
     int port;
 
+    private static final String BASE_URL = "/api/v1/auth";
+    private static final String CSRF_COOKIE = "__Host-XSRF-TOKEN";
+
     @BeforeEach
     void setUp() {
         RestAssured.port = port;
     }
 
-    private Response login(boolean usernameMode){
-        Map<String, String> body = Map.of(
-                usernameMode ? "username" : "email",
-                usernameMode ? "armiiin" : "armin@gmail.com",
-                "password", "eras1325"
-        );
+    private RequestSpecification csrfRequest(Map<String, String> cookies) {
+        Response response = given().cookies(cookies).get(BASE_URL + "/csrf");
 
-        return given()
-                .contentType(ContentType.JSON)
-                .body(body)
-                .when()
-                .post("/api/v1/auth/login");
+        response.then().statusCode(200).body("token", notNullValue()).body("headerName", notNullValue());
+
+        cookies.putAll(response.getCookies());
+
+        String token = response.jsonPath().getString("token");
+        String headerName = response.jsonPath().getString("headerName");
+
+        return given().cookies(cookies).header(headerName, token);
     }
 
+    private Response login(boolean usernameMode) {
+        Map<String, String> body = Map.of(usernameMode ? "username" : "email", usernameMode ? "armiiin" : "armin@gmail.com", "password", "eras1325");
+
+        return csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+    }
+
+    /* Login */
+
     @Test
-    public void loginUser_withEmail_returns200() {
+    @DisplayName("Log in using an email address")
+    void loginUser_withEmail_returns200() {
+        // When
         Response response = this.login(false);
+
+        // Then
         response.then().statusCode(200);
     }
 
     @Test
-    public void loginUser_withUsername_returns200() {
+    @DisplayName("Log in using a username")
+    void loginUser_withUsername_returns200() {
+        // When
         Response response = this.login(true);
+
+        // Then
         response.then().statusCode(200);
     }
 
-    @Test 
-    void loginUser_returns409(){
-        Map<String, String> body = Map.of(
-                "username", "doesNotExist",
-                "password", "eras1325"
-        );
+    @Test
+    @DisplayName("Reject login when the user does not exist")
+    void loginUser_returns409() {
+        // Given
+        Map<String, String> body = Map.of("username", "doesNotExist", "password", "eras1325");
 
-        Response response = given()
-                .contentType(ContentType.JSON)
-                .body(body)
-                .when()
-                .post("/api/v1/auth/login");
+        // When
+        Response response = csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+
+        // Then
         response.then().statusCode(409);
     }
 
-    @Test
-    public void registerUser_returns200() {
-        Response response = given()
-                .contentType(ContentType.JSON)
-                .body("""
-                {
-                    "username": "test",
-                    "email": "test@gmail.com",
-                    "password": "test1234"
-                }
-                """)
-                .when()
-                .post("/api/v1/auth/register");
+    /* Register */
 
+    @Test
+    @DisplayName("Register a new user successfully")
+    void registerUser_returns200() {
+        // Given
+        String username = "Test" + UUID.randomUUID().toString().substring(0, 8);
+        Map<String, String> body = Map.of("username", username, "email", username + "@gmail.com", "password", "test1234");
+
+        // When
+        Response response = csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(body).post(BASE_URL + "/register");
+
+        // Then
         response.then().statusCode(200);
     }
 
-    @Test 
-    public void registerUser_returns409(){
-        Response response = given()
-                .contentType(ContentType.JSON)
-                .body("""
-                {
-                    "username": "armiiin",
-                    "email": "armiiin@gmail.com",
-                    "password": "test1234"
-                }
-                """)
-                .when()
-                .post("/api/v1/auth/register");
+    @Test
+    @DisplayName("Reject registration when the username already exists")
+    void registerUser_returns409() {
+        // Given
+        Map<String, String> body = Map.of("username", "armiiin", "email", "armiiin@gmail.com", "password", "test1234");
 
+        // When
+        Response response = csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(body).post(BASE_URL + "/register");
+
+        // Then
         response.then().statusCode(409);
     }
 
+    /* Active User */
+
     @Test
-    public void getActiveUser_returns200_withCorrectData(){
-        Response response = this.login(true);
-        Map<String, String> cookies = response.getCookies();
-        Response getResponse = given()
-                .cookies(cookies)
-                .get("/api/v1/auth/me");
-        getResponse.then().statusCode(200)
-                .body("username", is("armiiin"));
+    @DisplayName("Retrieve the authenticated user with the correct data")
+    void getActiveUser_returns200_withCorrectData() {
+        // Given
+        Response loginResponse = this.login(true);
+        loginResponse.then().statusCode(200);
+
+        Map<String, String> cookies = loginResponse.getCookies();
+
+        // When
+        Response response = given().cookies(cookies).get(BASE_URL + "/me");
+
+        // Then
+        response.then().statusCode(200).body("username", is("armiiin"));
     }
 
     @Test
-    public void logoutUser_returns204(){
-        Response response = this.login(true);
-        Map<String, String> cookies = response.getCookies();
-        Response logoutResponse = given()
-                .cookies(cookies)
-                .post("/api/v1/auth/logout");
-        logoutResponse.then().statusCode(204); //No Content
+    @DisplayName("Return no content when there is no authenticated user")
+    void getActiveUser_givenAnonymousUser_returns204() {
+        // When
+        Response response = given().get(BASE_URL + "/me");
+
+        // Then
+        response.then().statusCode(204);
+    }
+
+    /* Logout */
+
+    @Test
+    @DisplayName("Log out an authenticated user successfully")
+    void logoutUser_returns204() {
+        // Given
+        Response loginResponse = this.login(true);
+        loginResponse.then().statusCode(200);
+
+        Map<String, String> cookies = new HashMap<>(loginResponse.getCookies());
+
+        // When
+        Response response = csrfRequest(cookies).post(BASE_URL + "/logout");
+
+        // Then
+        response.then().statusCode(204);
+    }
+
+    @Test
+    @DisplayName("Reject logout requests from unauthenticated users")
+    void logoutUser_givenAnonymousUser_returns401() {
+        // When
+        Response response = csrfRequest(new HashMap<>()).post(BASE_URL + "/logout");
+
+        // Then
+        response.then().statusCode(401);
+    }
+
+    /* CSRF Token */
+
+    @Test
+    @DisplayName("Generate a CSRF token for anonymous users")
+    void getCsrfToken_returns200() {
+        // When
+        Response response = given().get(BASE_URL + "/csrf");
+
+        // Then
+        response.then().statusCode(200).body("token", not(emptyOrNullString()))
+            .body("headerName", is("X-XSRF-TOKEN"))
+            .header("Cache-Control", containsString("no-store"));
+
+        assertNotNull(response.getCookie(CSRF_COOKIE));
+    }
+
+    @Test
+    @DisplayName("Generate a secure HTTP-only CSRF cookie")
+    void getCsrfToken_returnsSecureCookie() {
+        // When
+        Response response = given().get(BASE_URL + "/csrf");
+
+        // Then
+        response.then().statusCode(200).header("Set-Cookie", containsString(CSRF_COOKIE + "=")).header("Set-Cookie", containsString("HttpOnly")).header("Set-Cookie", containsString("Secure")).header("Set-Cookie", containsString("SameSite=None")).header("Set-Cookie", containsString("Path=/"));
+    }
+
+    @Test
+    @DisplayName("Generate a CSRF token for authenticated users")
+    void getCsrfToken_givenAuthenticatedUser_returns200() {
+        // Given
+        Response loginResponse = this.login(true);
+        loginResponse.then().statusCode(200);
+
+        // When
+        Response response = given().cookies(loginResponse.getCookies()).get(BASE_URL + "/csrf");
+
+        // Then
+        response.then().statusCode(200).body("token", not(emptyOrNullString()))
+            .body("headerName", is("X-XSRF-TOKEN"));
+    }
+
+    /* CSRF Protection */
+
+    @Test
+    @DisplayName("Reject login requests without a CSRF token")
+    void loginUser_givenMissingCsrfToken_returns403() {
+        // Given
+        Map<String, String> body = Map.of("username", "armiiin", "password", "eras1325");
+
+        // When
+        Response response = given().contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+
+        // Then
+        response.then().statusCode(403);
+    }
+
+    @Test
+    @DisplayName("Reject registration requests without a CSRF token")
+    void registerUser_givenMissingCsrfToken_returns403() {
+        // Given
+        Map<String, String> body = Map.of("username", "test", "email", "test@gmail.com", "password", "test1234");
+
+        // When
+        Response response = given().contentType(ContentType.JSON).body(body).post(BASE_URL + "/register");
+
+        // Then
+        response.then().statusCode(403);
+    }
+
+    @Test
+    @DisplayName("Reject logout requests without a CSRF token")
+    void logoutUser_givenMissingCsrfToken_returns403() {
+        // Given
+        Response loginResponse = this.login(true);
+        loginResponse.then().statusCode(200);
+
+        // When
+        Response response = given().cookies(loginResponse.getCookies()).post(BASE_URL + "/logout");
+
+        // Then
+        response.then().statusCode(403);
+    }
+
+    @Test
+    @DisplayName("Reject requests containing an invalid CSRF token")
+    void loginUser_givenInvalidCsrfToken_returns403() {
+        // Given
+        Response csrfResponse = given().get(BASE_URL + "/csrf");
+        csrfResponse.then().statusCode(200);
+
+        Map<String, String> body = Map.of("username", "armiiin", "password", "eras1325");
+
+        // When
+        Response response = given().cookies(csrfResponse.getCookies()).header("X-XSRF-TOKEN", "invalid-token").contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+
+        // Then
+        response.then().statusCode(403);
+    }
+
+    @Test
+    @DisplayName("Reject requests containing a CSRF header but no CSRF cookie")
+    void loginUser_givenMissingCsrfCookie_returns403() {
+        // Given
+        Response csrfResponse = given().get(BASE_URL + "/csrf");
+        csrfResponse.then().statusCode(200);
+
+        String token = csrfResponse.jsonPath().getString("token");
+
+        Map<String, String> body = Map.of("username", "armiiin", "password", "eras1325");
+
+        // When
+        Response response = given().header("X-XSRF-TOKEN", token).contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+
+        // Then
+        response.then().statusCode(403);
     }
 }

@@ -1,295 +1,181 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient, withInterceptors, HttpInterceptorFn, HttpResponse, HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
-import { firstValueFrom, of, from, filter, take, timeout } from 'rxjs';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { firstValueFrom } from 'rxjs';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { Login } from '../../app/auth/login/login';
 import { Home } from '../../app/pages/home/home';
 import { AuthService } from '../../app/services/auth.services';
 
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support'
+
 describe('Login integration test', () => {
-  let fixture: ComponentFixture<Login>;
-  let component: Login;
-  let authService: AuthService;
+    let fixture: ComponentFixture<Login>;
+    let component: Login;
+    let authService: AuthService;
 
-  const apiUrl = 'https://localhost:8443/api/v1/auth';
+    let environment: ReturnType<typeof createAuthTestEnvironment>;
+    let spotify: ReturnType<typeof mockSpotifyPlayback>;
+    let credentials: Awaited<ReturnType<typeof registerTestUser>>;
 
-  const routerMock = {
-    navigate: vi.fn().mockResolvedValue(true),
-    navigateByUrl: vi.fn().mockResolvedValue(true)
-  };
+    beforeEach(async () => {
+        environment = createAuthTestEnvironment();
 
-  // Existing user in the real database
-  const credentials = {
-    username: 'armiiin',
-    email: 'armin@gmail.com',
-    password: 'eras1325'
-  };
+        await TestBed.configureTestingModule({
+            imports: [Login, Home],
+            providers: environment.providers
+        }).compileComponents();
 
-  // Cookie used only by the integration test
-  let authCookie: string | null = null;
+        authService = TestBed.inject(AuthService);
+        spotify = mockSpotifyPlayback();
 
-  const authInterceptor: HttpInterceptorFn = (req, next) => {
-    if (
-      req.url === `${apiUrl}/login` ||
-      req.url === `${apiUrl}/me`
-    ) {
-      return from(
-        (async () => {
-          const headers = new Headers();
+        credentials = await registerTestUser(authService);
 
-          headers.set('Content-Type', 'application/json');
+        environment.session.clear();
 
-          if (authCookie) {
-            headers.set('Cookie', authCookie);
-          }
+        fixture = TestBed.createComponent(Login);
+        component = fixture.componentInstance;
 
-          const response = await fetch(req.url, {
-            method: req.method,
-            headers,
-            body: req.method === 'POST'
-              ? JSON.stringify(req.body)
-              : undefined
-          });
-
-          if (req.url === `${apiUrl}/login`) {
-            const cookies = response.headers.getSetCookie();
-
-            const tokenCookie = cookies.find(cookie =>
-              cookie.startsWith('AuthToken=')
-            );
-
-            if (tokenCookie) {
-              authCookie = tokenCookie.split(';')[0];
-            }
-          }
-
-          const body = await response.json();
-
-          if (!response.ok) {
-            throw new HttpErrorResponse({
-              error: body,
-              status: response.status,
-              statusText: response.statusText,
-              url: req.url
-            });
-          }
-
-          return new HttpResponse({
-            body,
-            status: response.status,
-            url: req.url
-          });
-        })()
-      );
-    }
-
-    return next(req);
-  };
-
-  beforeEach(async () => {
-    vi.clearAllMocks();
-    authCookie = null;
-
-    await TestBed.configureTestingModule({
-      imports: [Login, Home],
-      providers: [
-        provideHttpClient(withInterceptors([authInterceptor])),
-        { provide: Router, useValue: routerMock },
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              queryParamMap: {
-                get: vi.fn().mockReturnValue(null)
-              }
-            },
-            queryParams: of({}),
-            params: of({}),
-            fragment: of(null),
-            data: of({})
-          }
-        }
-      ]
-    }).compileComponents();
-
-    authService = TestBed.inject(AuthService);
-
-    fixture = TestBed.createComponent(Login);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should login with email using the real API', async () => {
-    // First, verify the credentials against the real API
-    const response = await firstValueFrom(
-      authService.login(null, credentials.email, credentials.password)
-    );
-
-    expect(response.status).toBe('SUCCESS');
-
-    // Enter credentials through the DOM
-    const email = fixture.nativeElement.querySelector('input[type="email"]');
-    const password = fixture.nativeElement.querySelector('input[type="password"]');
-
-    email.value = credentials.email;
-    email.dispatchEvent(new Event('input', { bubbles: true }));
-
-    password.value = credentials.password;
-    password.dispatchEvent(new Event('input', { bubbles: true }));
-
-    fixture.detectChanges();
-
-    const userPromise = firstValueFrom(
-    TestBed.runInInjectionContext(() =>
-      toObservable(authService.currentUser)
-    ).pipe(
-      filter(user => user !== null),
-      take(1),
-      timeout(5000)
-    )
-  );
-
-    // Submit the real form
-    const form = fixture.nativeElement.querySelector('#login-form');
-
-    form.dispatchEvent(new Event('submit', {
-      bubbles: true,
-      cancelable: true
-    }));
-
-    await userPromise;
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(component.loading()).toBe(false);
-    expect(component.errorMessage()).toBe('');
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
-    expect(fixture.nativeElement.querySelector('.login-error')).toBeNull();
-  });
-
-  it('should login with username using the real API', async () => {
-    // Switch to username mode
-    fixture.nativeElement.querySelector('.toggle').click();
-    fixture.detectChanges();
-
-    const username = fixture.nativeElement.querySelector(
-      'input[autocomplete="username"]'
-    );
-    const password = fixture.nativeElement.querySelector(
-      'input[type="password"]'
-    );
-
-    username.value = credentials.username;
-    username.dispatchEvent(new Event('input', { bubbles: true }));
-
-    password.value = credentials.password;
-    password.dispatchEvent(new Event('input', { bubbles: true }));
-
-    fixture.detectChanges();
-
-    const userPromise = firstValueFrom(
-      TestBed.runInInjectionContext(() =>
-        toObservable(authService.currentUser)
-      ).pipe(
-        filter(user => user !== null),
-        take(1),
-        timeout(5000)
-      )
-    );
-
-    const form = fixture.nativeElement.querySelector('#login-form');
-
-    form.dispatchEvent(new Event('submit', {
-      bubbles: true,
-      cancelable: true
-    }));
-
-    await userPromise;
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(component.loading()).toBe(false);
-    expect(component.errorMessage()).toBe('');
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/');
-  });
-
-  it('should display the authenticated user in Home after login', async () => {
-    // Login using Node.js fetch to capture the authentication cookie
-    const loginResponse = await fetch(`${apiUrl}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        username: null,
-        email: credentials.email,
-        password: credentials.password
-      })
+        fixture.detectChanges();
     });
 
-    expect(loginResponse.ok).toBe(true);
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
 
-    const response = await loginResponse.json();
+    function fillInput(selector: string, value: string): void {
+        const input: HTMLInputElement = fixture.nativeElement.querySelector(selector);
 
-    expect(response.status).toBe('SUCCESS');
-
-    // Extract AuthToken from the Set-Cookie headers
-    const cookies = loginResponse.headers.getSetCookie();
-
-    const tokenCookie = cookies.find(cookie =>
-      cookie.startsWith('AuthToken=')
-    );
-
-    expect(tokenCookie).toBeDefined();
-
-    authCookie = tokenCookie!.split(';')[0];
-
-    // Verify that the authenticated user can be retrieved
-    const user = await firstValueFrom(authService.getCurrentUser());
-
-    expect(user).not.toBeNull();
-    expect(user!.username).toBe(credentials.username);
-
-    // Create Home after authentication
-    const homeFixture = TestBed.createComponent(Home);
-
-    try {
-      // Observe changes to the authenticated user
-      const userObservable = TestBed.runInInjectionContext(() =>
-        toObservable(authService.currentUser)
-      );
-
-      const userPromise = firstValueFrom(
-        userObservable.pipe(
-          filter(user => user?.username === credentials.username),
-          take(1),
-          timeout(5000)
-        )
-      );
-
-      // Initialize Home and retrieve the current user
-      homeFixture.detectChanges();
-
-      const homeUser = await userPromise;
-
-      homeFixture.detectChanges();
-
-      // Verify the authenticated user
-      expect(homeUser).not.toBeNull();
-      expect(homeUser?.username).toBe(credentials.username);
-      expect(authService.currentUser()?.username).toBe(credentials.username);
-
-      // Verify the welcome message in the DOM
-      const title = homeFixture.nativeElement.querySelector('#title');
-
-      expect(title).not.toBeNull();
-      expect(title.textContent).toContain('Welcome back,');
-      expect(title.textContent).toContain(credentials.username);
-    } finally {
-      homeFixture.destroy();
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
     }
-  });
+
+    function submitForm(): void {
+        fixture.detectChanges();
+
+        const form: HTMLFormElement = fixture.nativeElement.querySelector('#login-form');
+
+        form.dispatchEvent(new Event('submit', {
+            bubbles: true,
+            cancelable: true
+        }));
+    }
+
+    async function waitForLogin(): Promise<void> {
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+
+            expect(authService.currentUser()?.username).toBe(credentials.username);
+            expect(component.loading()).toBe(false);
+            expect(environment.routerMock.navigateByUrl).toHaveBeenCalledWith('/');
+            expect(spotify.playback.simulationMode()).toBe(true);
+        }, { timeout: 5000 });
+
+        fixture.detectChanges();
+    }
+
+    /* Login with email */
+
+    it('should login with email using the real API', async () => {
+        fillInput('input[type="email"]', credentials.email);
+        fillInput('input[type="password"]', credentials.password);
+
+        submitForm();
+
+        await waitForLogin();
+
+        expect(component.errorMessage()).toBe('');
+        expect(fixture.nativeElement.querySelector('.login-error')).toBeNull();
+        expect(environment.session.cookies.has('AuthToken')).toBe(true);
+    });
+
+    /* Login with username */
+
+    it('should login with username using the real API', async () => {
+        fixture.nativeElement.querySelector('.toggle').click();
+
+        fixture.detectChanges();
+
+        fillInput('input[autocomplete="username"]', credentials.username);
+        fillInput('input[type="password"]', credentials.password);
+
+        submitForm();
+
+        await waitForLogin();
+
+        expect(component.errorMessage()).toBe('');
+        expect(environment.session.cookies.has('AuthToken')).toBe(true);
+    });
+
+    /* Authentication and Home */
+
+    it('should display the authenticated user in Home after login', async () => {
+        const response = await firstValueFrom(authService.login(null, credentials.email, credentials.password));
+
+        expect(response.status).toBe('SUCCESS');
+        expect(environment.session.cookies.has('AuthToken')).toBe(true);
+
+        const user = await firstValueFrom(authService.getCurrentUser());
+
+        expect(user).not.toBeNull();
+        expect(user?.username).toBe(credentials.username);
+
+        const homeFixture = TestBed.createComponent(Home);
+
+        try {
+            homeFixture.detectChanges();
+
+            await vi.waitFor(() => {
+                homeFixture.detectChanges();
+
+                expect(authService.currentUser()?.username).toBe(credentials.username);
+                expect(spotify.playback.simulationMode()).toBe(true);
+
+                const title = homeFixture.nativeElement.querySelector('#title');
+
+                expect(title).not.toBeNull();
+                expect(title.textContent).toContain('Welcome back,');
+                expect(title.textContent).toContain(credentials.username);
+            }, { timeout: 5000 });
+        } finally {
+            homeFixture.destroy();
+        }
+    });
+
+    /* CSRF protection */
+
+    it('should include the CSRF token when submitting the login form', async () => {
+        fillInput('input[type="email"]', credentials.email);
+        fillInput('input[type="password"]', credentials.password);
+
+        submitForm();
+
+        await waitForLogin();
+
+        const requests = environment.session.requests;
+        const csrfRequest = requests.find(request => request.url.endsWith('/auth/csrf'));
+        const loginRequest = requests.find(request => request.url.endsWith('/auth/login'));
+
+        expect(csrfRequest).toBeDefined();
+        expect(csrfRequest?.method).toBe('GET');
+        expect(loginRequest).toBeDefined();
+        expect(loginRequest?.headers.get('X-XSRF-TOKEN')).toBeTruthy();
+        expect(loginRequest?.withCredentials).toBe(true);
+        expect(requests.indexOf(csrfRequest!)).toBeLessThan(requests.indexOf(loginRequest!));
+    });
+
+    /* Spotify initialization */
+
+    it('should enable simulation mode after login when Spotify is not connected', async () => {
+        fillInput('input[type="email"]', credentials.email);
+        fillInput('input[type="password"]', credentials.password);
+
+        submitForm();
+
+        await waitForLogin();
+
+        expect(spotify.playback.simulationMode()).toBe(true);
+        expect(spotify.initialize).not.toHaveBeenCalled();
+        expect(spotify.disconnect).toHaveBeenCalled();
+        expect(spotify.reset).toHaveBeenCalled();
+    });
 });
