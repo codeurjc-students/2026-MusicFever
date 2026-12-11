@@ -207,8 +207,10 @@ public class PlayerSystemTest {
         String thirdTrack = getTrackName(tracks.get(3));
         String fourthTrack = getTrackName(tracks.get(4));
         clickCardButton(tracks.get(3), "playlist_play");
+
         checkNotification(thirdTrack + " added next!");
         clickCardButton(tracks.get(4), "playlist_play");
+        checkSimulationPopup();
         checkNotification(fourthTrack + " added next!");
 
         // The last track added as next must be the first pending track
@@ -498,7 +500,6 @@ public class PlayerSystemTest {
 
         clickCardButton(playlistCard, "play_arrow");
 
-        checkSimulationPopup();
         checkCurrentTrack(playlistTracks.get(0));
         checkPlaybackState(true);
         checkQueue(List.of(playlistTracks.get(1)));
