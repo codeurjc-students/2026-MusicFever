@@ -121,6 +121,11 @@ jobs:
         env:
           NODE_TLS_REJECT_UNAUTHORIZED: 0
 
+      - name: Show backend logs on failure
+        if: failure()
+        working-directory: backend/music-fever
+        run: tail -n 500 backend.log
+
       # System
       - name: Start frontend
         working-directory: frontend
