@@ -6,7 +6,7 @@ import { Login } from '../../app/auth/login/login';
 import { Home } from '../../app/pages/home/home';
 import { AuthService } from '../../app/services/auth.services';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support.spec'
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support'
 
 describe('Login integration test', () => {
     let fixture: ComponentFixture<Login>;

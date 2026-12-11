@@ -7,7 +7,7 @@ import { provideHttpClient, HttpRequest, withInterceptors, withNoXsrfProtection 
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { csrfInterceptor } from '../../app/interceptors/csrf.interceptor';
-import { createBackendSession } from './support/auth-support.spec';
+import { createBackendSession } from './support/auth-support';
 import { SearchService } from '../../app/services/search.services';
 import { SearchBar } from '../../app/components/search-bar/search-bar';
 import { Search } from '../../app/pages/search/search';

@@ -8,7 +8,7 @@ import { Profile } from '../../app/pages/profile/profile';
 import { AuthService } from '../../app/services/auth.services';
 import { UserService } from '../../app/services/user.services';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser, generateCredentials } from './support/auth-support.spec';
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser, generateCredentials } from './support/auth-support';
 
 describe('UserService Integration', () => {
     let authService: AuthService;

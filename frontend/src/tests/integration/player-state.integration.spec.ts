@@ -19,7 +19,7 @@ import { SearchResponse } from '../../app/model/search.model';
 import { Track, TrackPlayer } from '../../app/model/track.model';
 import { ActiveUser } from '../../app/model/user.model';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support.spec';
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support';
 
 describe('PlayerStateService Backend Integration', () => {
     let playerState: PlayerStateService;

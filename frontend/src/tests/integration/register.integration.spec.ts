@@ -6,7 +6,7 @@ import { Register } from '../../app/auth/register/register';
 import { Home } from '../../app/pages/home/home';
 import { AuthService } from '../../app/services/auth.services';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, generateCredentials } from './support/auth-support.spec';
+import { createAuthTestEnvironment, mockSpotifyPlayback, generateCredentials } from './support/auth-support';
 
 describe('Register integration test', () => {
     let fixture: ComponentFixture<Register>;

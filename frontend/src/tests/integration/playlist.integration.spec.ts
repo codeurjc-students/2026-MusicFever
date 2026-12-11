@@ -21,7 +21,7 @@ import { PlaylistService } from '../../app/services/playlist.services';
 import { PlayerStateService } from '../../app/services/player-state.services';
 import { QueueService } from '../../app/services/queue.services';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support.spec';
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support';
 
 // Child component stubs
 

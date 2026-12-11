@@ -22,7 +22,7 @@ import { AuthService } from '../../app/services/auth.services';
 import { RoomService } from '../../app/services/room.services';
 import { PlaylistService } from '../../app/services/playlist.services';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support.spec';
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support';
 
 // Child component stubs
 

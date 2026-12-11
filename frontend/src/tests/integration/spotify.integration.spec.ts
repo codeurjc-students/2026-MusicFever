@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { SpotifyService } from '../../app/services/spotify.services';
 import { AuthService } from '../../app/services/auth.services';
 
-import { createAuthTestEnvironment, registerTestUser } from './support/auth-support.spec';
+import { createAuthTestEnvironment, registerTestUser } from './support/auth-support';
 
 describe('SpotifyService Integration', () => {
     let service: SpotifyService;
