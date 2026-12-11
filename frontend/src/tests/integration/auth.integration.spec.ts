@@ -6,7 +6,7 @@ import { AuthService } from '../../app/services/auth.services';
 import { SpotifyConnectionStatus } from '../../app/services/spotify.services';
 import { ActiveUser } from '../../app/model/user.model';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support.spec';
+import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support';
 
 describe('AuthService Integration', () => {
     let authService: AuthService;
