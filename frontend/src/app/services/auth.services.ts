@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 import { ActiveUser, UserDisplay } from '../model/user.model'
@@ -7,6 +7,7 @@ import { throwError } from 'rxjs';
 import { SpotifyPlaybackService } from './spotify-playback.service';
 import { SpotifyService } from './spotify.services';
 import { RoomPlayerStateService } from './room-player-state.services';
+import { LOCAL_ERROR_CODES } from '../interceptors/error.interceptor';
 
 interface Request {
   username: string | null;
@@ -43,7 +44,10 @@ export class AuthService {
     return this.http.post<AuthResponse>(
       `${this.apiUrl}/login`,
       credentials,
-      { withCredentials: true }
+      {
+        withCredentials: true,
+        context: new HttpContext().set(LOCAL_ERROR_CODES, [401, 409])
+      }
     );
   }
 
@@ -100,8 +104,11 @@ export class AuthService {
     return this.http.post<AuthResponse>(
       `${this.apiUrl}/register`,
       credentials,
-      { withCredentials: true }
-    )
+      {
+        withCredentials: true,
+        context: new HttpContext().set(LOCAL_ERROR_CODES, [409])
+      }
+    );
   }
 
   logout() {

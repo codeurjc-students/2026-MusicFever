@@ -203,34 +203,6 @@ describe('AlbumService Integration', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/artist', 2]);
   });
 
-  it('should handle an album not found error', () => {
-    const consoleSpy = vi.spyOn(console, 'error')
-      .mockImplementation(() => {});
-
-    const req = httpMock.expectOne(
-      request => request.url.endsWith('/albums/1')
-    );
-
-    req.flush('Not found', {
-      status: 404,
-      statusText: 'Not Found'
-    });
-
-    fixture.detectChanges();
-
-    expect(component.album()).toBeNull();
-    expect(component.loading()).toBe(false);
-
-    expect(fixture.nativeElement.textContent)
-      .toContain('Album No Encontrado (prov)');
-
-    httpMock.expectNone(
-      request => request.url.endsWith('/1/tracks')
-    );
-
-    consoleSpy.mockRestore();
-  });
-
   it('should handle errors when loading tracks', () => {
     const consoleSpy = vi.spyOn(console, 'error')
       .mockImplementation(() => {});

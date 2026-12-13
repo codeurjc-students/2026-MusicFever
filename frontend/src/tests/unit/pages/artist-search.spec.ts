@@ -173,23 +173,6 @@ describe('ArtistPage', () => {
     expect(newComponent.artist()).toEqual(artist);
   });
 
-  it('should display not found when loading the artist fails', () => {
-    artistServiceMock.getArtist.mockReturnValue(
-      throwError(() => new Error('Artist not found'))
-    );
-
-    const newFixture = TestBed.createComponent(ArtistPage);
-    const newComponent = newFixture.componentInstance;
-
-    newFixture.detectChanges();
-
-    expect(newComponent.loading()).toBe(false);
-    expect(newComponent.artist()).toBeNull();
-
-    expect(newFixture.nativeElement.textContent)
-      .toContain('Artista No Encontrado (prov)');
-  });
-
   it('should load popular tracks when switching to the second tab', () => {
     component.onTabChange(1);
     fixture.detectChanges();

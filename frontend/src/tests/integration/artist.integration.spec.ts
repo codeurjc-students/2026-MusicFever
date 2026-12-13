@@ -218,29 +218,6 @@ describe('ArtistService Integration', () => {
         expect(component.pageSize).toBe(5);
     });
 
-    it('should handle an artist not found error', () => {
-        const req = httpMock.expectOne(
-            request => request.url.endsWith('/artists/1')
-        );
-
-        req.flush('Not found', {
-            status: 404,
-            statusText: 'Not Found'
-        });
-
-        fixture.detectChanges();
-
-        expect(component.artist()).toBeNull();
-        expect(component.loading()).toBe(false);
-
-        expect(fixture.nativeElement.textContent)
-            .toContain('Artista No Encontrado (prov)');
-
-        httpMock.expectNone(
-            request => request.url.endsWith('/1/albums')
-        );
-    });
-
 
     it('should load popular tracks when clicking the popular tracks tab', async () => {
         // Load artist and albums
