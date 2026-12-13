@@ -19,6 +19,8 @@ import { Profile } from './pages/profile/profile';
 import { PlaylistEditor } from './pages/playlist/playlist';
 import { roomGuard } from './guards/room-guard';
 import { Overview } from './pages/rooms/room-overview/overview';
+import { ErrorPage } from './pages/error/error';
+import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
   {
@@ -29,7 +31,7 @@ export const routes: Routes = [
       { path: 'home', component: Home },
       { path: 'info', component: Info},
       { path: 'search', component: Search },
-      { path: 'profile', component: Profile },
+      { path: 'profile', component: Profile, canActivate: [authGuard] },
       { path: 'artist/:id', component: ArtistPage },
       { path: 'album/:id', component: AlbumPage },
       { path: 'player', component: Player },
@@ -44,5 +46,6 @@ export const routes: Routes = [
     ]
   },
   { path: 'login', component: Login },
-  { path: 'register', component: Register }
+  { path: 'register', component: Register },
+  { path: 'error', component: ErrorPage }
 ];

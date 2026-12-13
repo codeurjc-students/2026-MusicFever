@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Playlist } from '../model/playlist.model';
 import { Room, RoomTrack, RoomUserPage } from '../model/room.model';
 import { Observable } from 'rxjs';
 import { Track, TrackPlayer } from '../model/track.model';
+import { LOCAL_ERROR_CODES } from '../interceptors/error.interceptor';
 
 @Injectable({
     providedIn: 'root'
@@ -16,7 +17,10 @@ export class RoomService {
         return this.http.post<Room>(
             `${this.apiUrl}/create`,
             { playlistId: playlist.id },
-            { withCredentials: true }
+            {
+                withCredentials: true,
+                context: new HttpContext().set(LOCAL_ERROR_CODES, [409])
+            }
         );
     }
 
@@ -24,7 +28,10 @@ export class RoomService {
         return this.http.post<void>(
             `${this.apiUrl}/join`,
             { code, username },
-            { withCredentials: true }
+            {
+                withCredentials: true,
+                context: new HttpContext().set(LOCAL_ERROR_CODES, [404, 409])
+            }
         );
     }
 

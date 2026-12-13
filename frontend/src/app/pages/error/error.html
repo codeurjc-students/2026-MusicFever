@@ -1,0 +1,28 @@
+<div class="page">
+    <div class="pop-up">
+        <div class="row-display">
+            <img class='broken-disc' src="/broken_disc_icon.png" alt="vinyl-disc">
+
+            <div class="column-display">
+                <img class="logo" src="/logo.png" alt="Music Fever logo">
+                <h1 id="error-number">{{ errorResponse().number }}</h1>
+                <h4 id="error-name">{{ errorResponse().name }}</h4>
+
+                <p>
+                    <span id="error-song">{{ errorResponse().song }}</span> <br>
+                    <span id="error-artist">— {{ errorResponse().artist }}</span>
+                </p>
+
+                <p class="description">{{ errorResponse().description }}</p>
+
+                <div class="shift-right">
+                    <button mat-button class="purple-btn"
+                        (click)="goToHome()">
+                        <mat-icon>arrow_back</mat-icon>
+                        Back to home
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

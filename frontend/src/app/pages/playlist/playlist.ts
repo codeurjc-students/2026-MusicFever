@@ -14,9 +14,11 @@ import { PlaylistService } from '../../services/playlist.services';
 import { TrackCard } from '../../components/cards/track-card/track-card';
 import { SearchComponent } from '../../components/search-component/search-component';
 import { AuthService } from '../../services/auth.services';
+import { RestrictedAccess } from '../../components/restricted-access/restricted-access';
 
 @Component({
-  imports: [MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatExpansionModule, TrackCard, SearchComponent],
+  imports: [MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatExpansionModule, 
+    TrackCard, SearchComponent, RestrictedAccess ],
   selector: 'playlist',
   styleUrl: './playlist.css',
   templateUrl: './playlist.html',

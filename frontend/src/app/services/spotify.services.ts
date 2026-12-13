@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { LOCAL_ERROR_CODES } from '../interceptors/error.interceptor';
 
 export type SpotifyConnectionStatus =
   'DISCONNECTED' | 'CONNECTED' | 'RECONNECT_REQUIRED';
@@ -45,7 +46,10 @@ export class SpotifyService {
     return this.http.post<{ accessToken: string }>(
       `${this.apiUrl}/token`,
       {},
-      { withCredentials: true }
+      {
+        withCredentials: true,
+        context: new HttpContext().set(LOCAL_ERROR_CODES, [409, 502])
+      }
     ).pipe(
       map(response => response.accessToken)
     );
@@ -55,7 +59,10 @@ export class SpotifyService {
     return this.http.post<void>(
       `${this.apiUrl}/play`,
       { spotifyId, deviceId },
-      { withCredentials: true }
+      {
+        withCredentials: true,
+        context: new HttpContext().set(LOCAL_ERROR_CODES, [409, 502])
+      }
     );
   }
 }
