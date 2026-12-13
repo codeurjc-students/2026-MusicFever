@@ -283,22 +283,16 @@ public class PlaylistSystemTest {
         ));
 
         // Navigate back to My Playlists
-        wait.until(ExpectedConditions.elementToBeClickable(
-            By.linkText("My Playlists")
-        )).click();
+        wait.until(ExpectedConditions.elementToBeClickable(By.linkText("My Playlists"))).click();
 
         // Create a playlist
         createPlaylist();
 
         // Check the new playlist
-        wait.until(ExpectedConditions.elementToBeClickable(
-            By.linkText("My Playlists")
-        )).click();
+        wait.until(ExpectedConditions.elementToBeClickable(By.linkText("My Playlists"))).click();
 
         List<WebElement> playlists = wait.until(
-            ExpectedConditions.visibilityOfAllElementsLocatedBy(
-                By.tagName("app-playlist-card")
-            )
+            ExpectedConditions.visibilityOfAllElementsLocatedBy(By.tagName("app-playlist-card"))
         );
 
         assertThat(playlists).hasSize(1);
@@ -315,9 +309,7 @@ public class PlaylistSystemTest {
         assertThat(driver.getCurrentUrl()).endsWith("player");
 
         WebElement createPlaylistButton = wait.until(
-            ExpectedConditions.elementToBeClickable(
-                By.xpath("//button[contains(., 'Create Playlist')]")
-            )
+            ExpectedConditions.elementToBeClickable(By.xpath("//button[contains(., 'Create Playlist')]"))
         );
         createPlaylistButton.click();
 
@@ -329,13 +321,8 @@ public class PlaylistSystemTest {
             )
         );
 
-        WebElement descriptionInput = driver.findElement(
-            By.cssSelector("mat-form-field textarea")
-        );
-
-        WebElement tracklist = driver.findElement(
-            By.tagName("mat-panel-description")
-        );
+        WebElement descriptionInput = driver.findElement(By.cssSelector("mat-form-field textarea"));
+        WebElement tracklist = driver.findElement(By.tagName("mat-panel-description"));
 
         assertThat(nameInput.getDomProperty("value")).isEmpty();
         assertThat(descriptionInput.getDomProperty("value")).isEmpty();
@@ -351,13 +338,9 @@ public class PlaylistSystemTest {
         String imagePath = Paths.get("src/test/resources/test_image.jpg").toAbsolutePath().toString();
         photoInput.sendKeys(imagePath);
 
-        wait.until(ExpectedConditions.not(
-            ExpectedConditions.attributeToBe(image, "src", originalSrc)
-        ));
+        wait.until(ExpectedConditions.not(ExpectedConditions.attributeToBe(image, "src", originalSrc)));
 
-        assertThat(image.getDomProperty("src"))
-                .isNotEqualTo(originalSrc)
-                .startsWith("data:image/");
+        assertThat(image.getDomProperty("src")).isNotEqualTo(originalSrc).startsWith("data:image/");
 
         String trackName = addTrackToPlaylist(tracklist);
 
@@ -366,9 +349,7 @@ public class PlaylistSystemTest {
         tracklistHeader.click();
 
         WebElement addedTrack = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector("mat-expansion-panel app-track-card")
-            )
+            ExpectedConditions.visibilityOfElementLocated(By.cssSelector("mat-expansion-panel app-track-card"))
         );
 
         assertThat(addedTrack.findElement(By.id("main-name")).getText()).isEqualTo(trackName);
@@ -398,9 +379,7 @@ public class PlaylistSystemTest {
         assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/player");
 
         WebElement myPlaylistsTab = wait.until(
-            ExpectedConditions.elementToBeClickable(
-                By.xpath("//a[contains(., 'My Playlists')]")
-            )
+            ExpectedConditions.elementToBeClickable(By.xpath("//a[contains(., 'My Playlists')]"))
         );
 
         myPlaylistsTab.click();
