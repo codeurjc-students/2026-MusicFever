@@ -54,11 +54,15 @@ public class LayoutSystemTest {
 
     private void navigateTo(String section) {
         click(By.cssSelector("#" + section + " a"));
+
         wait.until(ExpectedConditions.urlToBe(BASE_URL + "/" + section));
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#" + section + " a.active")));
+
         assertThat(driver.findElements(By.cssSelector("#" + section + " a.active"))).isNotEmpty();
     }
 
     private void assertInactive(String section) {
+        wait.until(ExpectedConditions.numberOfElementsToBe(By.cssSelector("#" + section + " a.active"), 0));
         assertThat(driver.findElements(By.cssSelector("#" + section + " a.active"))).isEmpty();
     }
 
@@ -67,10 +71,9 @@ public class LayoutSystemTest {
     @DisplayName("Should navigate to home by default")
     void homeNavigationTest() {
         wait.until(ExpectedConditions.urlToBe(BASE_URL + "/home"));
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#home a.active")));
 
-        assertThat(driver.findElements(
-            By.cssSelector("#home a.active")
-        )).isNotEmpty();
+        assertThat(driver.findElements(By.cssSelector("#home a.active"))).isNotEmpty();
     }
 
     @Test
@@ -90,17 +93,24 @@ public class LayoutSystemTest {
     @DisplayName("Should navigate between main sections")
     void mainNavigationTest() {
         // Search
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("search-input"))).sendKeys("Test");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.id("search-input")
+        )).sendKeys("Test");
+
         click(By.id("submit-search"));
         wait.until(ExpectedConditions.urlContains("/search"));
 
-        wait.until(ExpectedConditions.presenceOfElementLocated(By.id("search")));
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+            By.cssSelector("#search a.active")
+        ));
+
         assertThat(driver.findElements(By.id("search"))).isNotEmpty();
         assertThat(driver.findElements(By.cssSelector("#search a.active"))).isNotEmpty();
         assertInactive("home");
 
         // Player
         navigateTo("player");
+        wait.until(ExpectedConditions.numberOfElementsToBe(By.id("search"), 0));
         assertThat(driver.findElements(By.id("search"))).isEmpty();
 
         // Rooms
