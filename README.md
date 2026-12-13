@@ -9,11 +9,8 @@ Music Fever is a music-streaming web application that includes the main features
 At this point, only the functional and technical objectives of the application have been defined. Also, the development has started, but the implementation of the web application has not been initialized yet.
 
 ## Content Guide
-- [Objectives](/docs/objectives.md)
 - [State of the Art](/docs/state_of_art.md)
-- [Web Analysis](/docs/analysis.md)
-- [Detailed Functionality](/docs/detailed_functionality.md)
-- [Development Methodology](/docs/methodology.md)
+- [Project Initiation](/docs/project_initiation.md)
 - [Development Guide](/docs/development_guide.md)
 - [Project Tracking](/docs/tracking.md)
 - [Authors](/docs/authors.md)
