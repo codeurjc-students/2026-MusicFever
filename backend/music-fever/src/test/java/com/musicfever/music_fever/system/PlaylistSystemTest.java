@@ -266,25 +266,21 @@ public class PlaylistSystemTest {
             By.linkText("My Playlists")
         )).click();
 
-        WebElement emptyDisplay = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(By.className("empty-display"))
-        );
-
-        assertThat(emptyDisplay.getText())
-            .isEqualTo("You haven't created any playlists yet");
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(
+            By.className("empty-display"), "You haven't created any playlists yet"
+        ));
 
         // Navigate to Music Fever Playlists
         wait.until(ExpectedConditions.elementToBeClickable(
             By.linkText("Music Fever Playlists")
         )).click();
 
-        if (driver.findElements(By.tagName("app-playlist-card")).isEmpty()) {
-            emptyDisplay = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(By.className("empty-display"))
-            );
-
-            assertThat(emptyDisplay.getText()).isEqualTo("No playlists available");
-        }
+        wait.until(ExpectedConditions.or(
+            ExpectedConditions.visibilityOfElementLocated(By.tagName("app-playlist-card")),
+            ExpectedConditions.textToBePresentInElementLocated(
+                By.className("empty-display"), "No playlists available"
+            )
+        ));
 
         // Navigate back to My Playlists
         wait.until(ExpectedConditions.elementToBeClickable(
