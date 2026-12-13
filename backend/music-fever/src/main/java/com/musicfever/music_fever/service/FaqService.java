@@ -20,7 +20,7 @@ public class FaqService {
     }
 
     public Page<FaqDTO> getFaqPage(Pageable pageable) {
-        Page<Faq> page = this.repository.findAllOrderById(pageable);
+        Page<Faq> page = this.repository.findAllByOrderByIdAsc(pageable);
         return page.map(mapper::toDTO);
     }
 }

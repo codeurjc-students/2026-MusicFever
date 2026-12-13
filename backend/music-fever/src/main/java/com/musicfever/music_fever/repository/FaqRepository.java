@@ -7,5 +7,5 @@ import org.springframework.data.domain.Pageable;
 import com.musicfever.music_fever.model.Faq;
 
 public interface FaqRepository extends JpaRepository<Faq, Long>{
-    public Page<Faq> findAllOrderById(Pageable pageable);
+    public Page<Faq> findAllByOrderByIdAsc(Pageable pageable);
 }

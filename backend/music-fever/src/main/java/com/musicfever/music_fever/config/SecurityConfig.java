@@ -105,7 +105,8 @@ public class SecurityConfig {
                     "/api/v1/rooms/join",
                     "/api/v1/rooms/leave-room",
                     "/api/v1/rooms/*/queue",
-                    "/api/v1/rooms/*/add-as-participant"
+                    "/api/v1/rooms/*/add-as-participant",
+                    "/api/v1/faqs"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/rooms/active/code", "/api/v1/rooms/*").permitAll()
