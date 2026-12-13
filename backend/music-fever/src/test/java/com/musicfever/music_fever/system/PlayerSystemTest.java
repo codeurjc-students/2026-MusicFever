@@ -349,17 +349,6 @@ public class PlayerSystemTest {
         waitForPlayer();
     }
 
-    private void checkSimulationPopup() {
-        WebDriverWait popupWait = new WebDriverWait(driver, Duration.ofSeconds(5));
-        popupWait.pollingEvery(Duration.ofMillis(50));
-
-        WebElement popup = popupWait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".simulation-popup[role='status']")));
-
-        assertThat(popup.getText()).isEqualTo("Spotify unavailable. Playback without audio.");
-
-        popupWait.until(ExpectedConditions.invisibilityOfElementLocated(By.className("simulation-popup")));
-    }
-
     private void checkPlaybackState(boolean playing) {
         String icon = playing ? "pause" : "play_arrow";
         WebElement button = wait

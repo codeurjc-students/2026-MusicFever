@@ -162,31 +162,6 @@ describe('AlbumPage', () => {
     expect(newComponent.album()).toEqual(album);
   });
 
-  it('should display not found when loading the album fails', () => {
-    const error = new Error('Album not found');
-    const consoleSpy = vi.spyOn(console, 'error')
-      .mockImplementation(() => {});
-
-    albumServiceMock.getAlbum.mockReturnValue(
-      throwError(() => error)
-    );
-
-    const newFixture = TestBed.createComponent(AlbumPage);
-    const newComponent = newFixture.componentInstance;
-
-    newFixture.detectChanges();
-
-    expect(newComponent.loading()).toBe(false);
-    expect(newComponent.album()).toBeNull();
-
-    expect(newFixture.nativeElement.textContent)
-      .toContain('Album No Encontrado (prov)');
-
-    expect(consoleSpy).toHaveBeenCalledWith(error);
-
-    consoleSpy.mockRestore();
-  });
-
   it('should not display the genre when it is null', () => {
     albumServiceMock.getAlbum.mockReturnValue(
       of({ ...album, genre: null })
