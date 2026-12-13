@@ -1,0 +1,88 @@
+h3 {
+    /* Layout */
+    margin-top: 12px;
+    margin-bottom: 4px;
+
+    /* Typography */
+    color: #000;
+    font-family: Inter;
+    font-size: 32px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}
+
+.description {
+    margin-top: 5px;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+:host {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.invisible-container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+}
+
+.scroll-content {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+}
+
+.invisible-container > :not(.scroll-content) {
+    flex-shrink: 0;
+}
+
+.contact-help {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: Inter, sans-serif;
+    font-size: 15px;
+    color: #707070;
+}
+
+.contact-help mat-icon {
+    color: #7C3AED;
+}
+
+.contact-help a {
+    color: #7C3AED;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.contact-help a:hover {
+    text-decoration: underline;
+}
+
+.faq-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    background: #F8F3FD;
+    padding-left: 16px;
+    box-sizing: border-box;
+}
+
+mat-paginator {
+    background: transparent;
+    margin-left: auto;
+}
+
+a {
+    cursor: pointer;
+}

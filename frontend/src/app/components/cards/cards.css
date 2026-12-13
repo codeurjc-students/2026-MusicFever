@@ -313,3 +313,35 @@ button.purple-btn mat-icon {
     margin: 0;
     text-align: center;
 }
+
+.shift-left {
+    justify-content: left;
+}
+
+/* FAQ text */
+.question {
+    /* Layout */
+    margin: 0;
+
+    /* Typography */
+    color: #2F2936;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}
+
+.answer {
+    /* Layout */
+    margin: 0;
+    text-align: left;
+
+    /* Typography */
+    color: #7A7480;
+    font-family: Inter;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}

@@ -1,5 +1,33 @@
-<div class="tbd-container">
-  <span class="tbd-icon" aria-hidden="true">✦</span>
-  <h2>Coming soon</h2>
-  <p>We're working on this feature. Stay tuned!</p>
+<div class="invisible-container">
+  <h3>Frequently Asked Questions</h3>
+  <p class="description">Everything you need to know about Music Fever</p>
+
+  <hr>
+
+  <div class="sep"></div>
+
+  <div class="scroll-content">
+      @for (faq of faqs(); track faq.id) {
+        <app-faq-card
+            [faq]="faq"
+        />
+      }
+  </div>
+
+  <div class="faq-bottom">
+    <div class="contact-help">
+        <mat-icon>chat_bubble_outline</mat-icon>
+        <span>Still have questions?</span>
+        <a routerLink="/contact">Contact us</a>
+    </div>
+
+    <mat-paginator
+        [length]="totalElements()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 25]"
+        [showFirstLastButtons]="true"
+        (page)="onPageChange($event)"
+    />
+  </div>
 </div>
