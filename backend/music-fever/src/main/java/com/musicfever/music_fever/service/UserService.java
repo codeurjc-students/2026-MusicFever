@@ -107,4 +107,9 @@ public class UserService {
         ActiveUserDTO dto = this.mapper.toPrincipalDTO(user);
         return new ActiveUserDTO(dto.username(), dto.profilePicture(), user.getRoles().contains("ADMIN"));
     }
+
+    public boolean checkIfActiveUserIsAdmin(String name) {
+        UserEntity user = this.getActiveUserByUsername(name);
+        return user.getRoles().contains("ADMIN");
+    }
 }

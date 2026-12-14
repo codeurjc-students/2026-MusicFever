@@ -1,7 +1,8 @@
 export interface Faq {
     id: number,
     question: string,
-    answer: string
+    answer: string,
+    visible: boolean
 }
 
 export interface FaqPage {

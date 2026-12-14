@@ -8,4 +8,6 @@ import com.musicfever.music_fever.model.Faq;
 
 public interface FaqRepository extends JpaRepository<Faq, Long>{
     public Page<Faq> findAllByOrderByIdAsc(Pageable pageable);
+
+    Page<Faq> findAllByVisibleTrueOrderByIdAsc(Pageable pageable);
 }

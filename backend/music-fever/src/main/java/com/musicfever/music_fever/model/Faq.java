@@ -17,11 +17,19 @@ public class Faq {
 
     private String question;
     private String answer;
+    private boolean visible;
 
     public Faq(){}
 
     public Faq(String question, String answer){
         this.question = question;
         this.answer = answer;
+        this.visible = true;
+    }
+
+    public Faq(String question, String answer, boolean visible){
+        this.question = question;
+        this.answer = answer;
+        this.visible = visible;
     }
 }

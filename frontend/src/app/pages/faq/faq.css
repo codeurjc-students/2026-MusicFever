@@ -86,3 +86,41 @@ mat-paginator {
 a {
     cursor: pointer;
 }
+
+.faq-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.add-faq-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid #B493FF;
+    background-color: rgba(124, 58, 237, 0.15);
+    color: #7C3AED;
+    cursor: pointer;
+}
+
+.add-faq-button mat-icon {
+    color: #7C3AED;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.add-faq-button:hover {
+    background-color: rgba(124, 58, 237, 0.25);
+}
+
+.add-faq-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

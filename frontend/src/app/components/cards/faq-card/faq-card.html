@@ -1,7 +1,71 @@
 <div class="container">
     <div class="info-container shift-left">
-        <p class="question">{{ faq().question }}</p>
-        <div class="sep"></div>
-        <p class="answer">{{ faq().answer }}</p>
+        @if (mode()) {
+            <input
+                #questionInput
+                class="question"
+                placeholder="Question"
+                [value]="question()"
+                (input)="question.set(questionInput.value)"
+                maxlength="150"
+                required
+            />
+
+            <div class="sep"></div>
+
+            <textarea
+                #answerInput
+                class="answer"
+                placeholder="Answer"
+                [value]="answer()"
+                (input)="answer.set(answerInput.value)"
+                maxlength="250"
+                required
+            ></textarea>
+
+            <div class="actions">
+                <button
+                    type="button"
+                    class="visibility-toggle"
+                    [class.open]="visible()"
+                    [class.closed]="!visible()"
+                    [attr.aria-label]="visible() ? 'Hide FAQ' : 'Show FAQ'"
+                    (click)="toggleVisibility()"
+                    [matTooltip]="visible() ? 'Hide FAQ' : 'Show FAQ'"
+                    matTooltipPosition="above"
+                >
+                    <mat-icon>
+                        {{ visible() ? 'visibility' : 'visibility_off' }}
+                    </mat-icon>
+                </button>
+
+                <button
+                    type="button"
+                    class="purple-btn"
+                    [disabled]="!canSave()"
+                    (click)="save()"
+                >
+                    {{ faq() === null ? 'Save' : 'Save Changes' }}
+                </button>
+
+                @if (faq() !== null) {
+                    <button
+                        type="button"
+                        class="delete-faq-button"
+                        matTooltip="Delete FAQ"
+                        matTooltipPosition="above"
+                        aria-label="Delete FAQ"
+                        (click)="deleteFaq()"
+                    >
+                        <mat-icon>delete_outline</mat-icon>
+                    </button>
+                }
+            </div>
+
+        } @else if (faq(); as item) {
+            <p class="question">{{ item.question }}</p>
+            <div class="sep"></div>
+            <p class="answer">{{ item.answer }}</p>
+        }
     </div>
 </div>
