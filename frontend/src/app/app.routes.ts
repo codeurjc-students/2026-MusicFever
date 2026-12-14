@@ -9,7 +9,7 @@ import { Player } from './pages/player/player';
 import { Rooms } from './pages/rooms/room-lobby/rooms';
 import { Stats } from './pages/stats/stats';
 import { Search } from './pages/search/search';
-import { FaqPage } from './pages/faq/faq';
+import { FaqUI } from './pages/faq/faq';
 import { Privacy } from './pages/legal/privacy/privacy';
 import { Terms } from './pages/legal/terms/terms';
 import { Info } from './pages/info/info';
@@ -40,7 +40,7 @@ export const routes: Routes = [
       { path: 'rooms', component: Rooms, canActivate: [roomGuard] },
       { path: 'rooms/:code', component: Overview, data: { hideTopHeader: true, hideFooter: true } },
       { path: 'stats', component: Stats },
-      { path: 'faq', component: FaqPage },
+      { path: 'faq', component: FaqUI },
       { path: 'privacy', component: Privacy },
       { path: 'terms', component: Terms }
     ]

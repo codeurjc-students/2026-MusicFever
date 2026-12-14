@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +16,7 @@ import com.musicfever.music_fever.service.UserService;
 import jakarta.annotation.PostConstruct;
 
 @Component
+@Profile("dev")
 public class DatabaseInitializer {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;

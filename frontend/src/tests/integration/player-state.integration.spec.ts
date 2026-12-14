@@ -208,7 +208,8 @@ describe('PlayerStateService Playback Integration', () => {
 
     const user: ActiveUser = {
         username: 'Test user',
-        profilePicture: 'test-user.jpg'
+        profilePicture: 'test-user.jpg',
+        isAdmin: false
     };
 
     const spotifyId = '1234567890123456789012';
@@ -1335,7 +1336,8 @@ describe('PlayerStateService Playback Integration', () => {
 
         authService.setCurrentUser({
             username: 'Another user',
-            profilePicture: 'another-user.jpg'
+            profilePicture: 'another-user.jpg',
+            isAdmin: false
         });
 
         response.next(track);

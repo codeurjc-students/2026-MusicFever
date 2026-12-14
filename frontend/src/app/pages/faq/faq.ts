@@ -21,7 +21,7 @@ import { AuthService } from '../../services/auth.services';
     templateUrl: './faq.html',
     styleUrl: './faq.css'
 })
-export class FaqPage implements OnInit {
+export class FaqUI implements OnInit {
     private faqService = inject(FaqService);
     authService = inject(AuthService);
 
