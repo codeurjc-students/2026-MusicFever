@@ -30,7 +30,7 @@ export class AuthService {
   private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
   private readonly roomPlayerState = inject(RoomPlayerStateService);
 
-  private _currentUser = signal<ActiveUser | null>(null);
+  private readonly _currentUser = signal<ActiveUser | null>(null);
   currentUser = this._currentUser.asReadonly();
 
   router = inject(Router);

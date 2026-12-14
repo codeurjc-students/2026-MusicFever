@@ -1,6 +1,8 @@
 package com.musicfever.music_fever.config;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -27,9 +29,14 @@ public class DatabaseInitializer {
     @PostConstruct 
     public void initDatabase(){
         // Users
-        UserEntity user = new UserEntity("armiiin", passwordEncoder.encode("eras1325"), "armin@gmail.com");
-        user.setAccountCreatedDate(LocalDate.of(2026, 7, 13));
-        this.userService.saveNewUser(user);
+        UserEntity user1 = new UserEntity("armiiin", passwordEncoder.encode("eras1325"), "armin@gmail.com");
+        user1.setAccountCreatedDate(LocalDate.of(2026, 7, 13));
+        this.userService.saveNewUser(user1);
+
+        UserEntity user2 = new UserEntity("fonssi", passwordEncoder.encode("yankees2009"), "fonssi@gmail.com");
+        user2.setAccountCreatedDate(LocalDate.of(2026, 4, 29));
+        user2.setRoles(new ArrayList<>(List.of("USER", "ADMIN")));
+        this.userService.saveNewUser(user2);
 
         // Faqs
         this.faqRepository.save(new Faq(
