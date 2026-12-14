@@ -140,10 +140,17 @@ public class AuthE2ETest {
     @DisplayName("Reject registration when the username already exists")
     void registerUser_returns409() {
         // Given
-        Map<String, String> body = Map.of("username", "armiiin", "email", "armiiin@gmail.com", "password", "test1234");
+        Map<String, String> body = Map.of(
+            "username", username,
+            "email", email,
+            "password", PASSWORD
+        );
 
         // When
-        Response response = csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(body).post(BASE_URL + "/register");
+        Response response = csrfRequest(new HashMap<>())
+            .contentType(ContentType.JSON)
+            .body(body)
+            .post(BASE_URL + "/register");
 
         // Then
         response.then().statusCode(409);
