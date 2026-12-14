@@ -39,9 +39,10 @@ public class UserIntegrationTest {
 
     @BeforeEach
     void setup(){
-        // Given
         repository.deleteAll();
+        repository.flush();
 
+        // Given
         for (UserEntity userEntity : usersTest) {
             this.service.saveUser(userEntity);
         }

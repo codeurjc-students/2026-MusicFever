@@ -66,6 +66,15 @@ public class RoomIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup() {
+        userRepository.deleteAll();
+        userRepository.flush();
+
+        playlistRepository.deleteAll();
+        playlistRepository.flush();
+
+        repository.deleteAll();
+        repository.flush();
+
         // Given
         hostTest = new UserEntity(
             "TestHost", "password", "host@test.com"
