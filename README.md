@@ -44,6 +44,10 @@ Music Fever is currently on version 0.1.0 (released on 20/12/2026). This version
 > [!NOTE]
 > Registered users without a linked Spotify account can simulate music playback. They can play songs, add them to the queue and skip between tracks using the music player, but no actual audio will be played. This functionality is provided due to the terms of use and restrictions imposed by the Spotify API, which limit access to five Spotify accounts registered in the Developer Dashboard.
 
+To view the features in greater detail, you can consult the following [document](/docs/features_v0.1.0.md)
+
+To view the changes and the current implementation status of the application's features, please refer to the following [document](/docs/feature_tracker.md).
+
 ### 📸 Screenshots
 The following screenshots showcase the application's design following the release of version 0.1.0.
 

@@ -6,6 +6,6 @@ This section consists of several documents that outline the initial ideas and do
 ## Content Guide
 - [Objectives](/docs/objectives.md)
 - [Development Methodology](/docs/methodology.md)
-- [Initial Features](/docs/detailed_functionality.md)
+- [Initial Features](/docs/initial_features.md)
 - [Web Analysis](/docs/analysis.md)
 
