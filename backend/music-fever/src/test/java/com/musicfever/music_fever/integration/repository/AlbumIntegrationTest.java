@@ -64,6 +64,15 @@ public class AlbumIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup() {
+        repository.deleteAll();
+        repository.flush();
+
+        artistRepository.deleteAll();
+        artistRepository.flush();
+
+        trackRepository.deleteAll();
+        trackRepository.flush();
+
         // Given
         Artist artist = new Artist();
         artist.setName("Test Artist");

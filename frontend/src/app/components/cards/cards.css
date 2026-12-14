@@ -240,6 +240,10 @@ button.purple-btn {
   box-shadow: none;
   padding: 6px 15px;
   height: auto;
+
+  /* Style */
+  border: 1.5px solid #B493FF;
+  border-radius: 12px;
 }
 
 button.purple-btn:hover,
@@ -312,4 +316,137 @@ button.purple-btn mat-icon {
 .room-track-details #tab-name {
     margin: 0;
     text-align: center;
+}
+
+.shift-left {
+    justify-content: left;
+}
+
+/* FAQ text */
+.question {
+    /* Layout */
+    margin: 0;
+
+    /* Typography */
+    color: #2F2936;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}
+
+.answer {
+    /* Layout */
+    margin: 0;
+    text-align: left;
+
+    /* Typography */
+    color: #7A7480;
+    font-family: Inter;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}
+
+/* FAQ Admin */
+/* FAQ Admin */
+.container:has(input.question) .info-container {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+input.question,
+textarea.answer {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: rgba(255, 255, 255, 0.6);
+    border: 1.5px solid rgba(124, 58, 237, 0.35);
+    border-radius: 8px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+input.question:focus,
+textarea.answer:focus {
+    border-color: #7C3AED;
+}
+
+textarea.answer {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.actions {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+/* FAQ Visibility */
+.visibility-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.visibility-toggle mat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7C3AED;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.visibility-toggle:hover {
+    background-image: none;
+    opacity: 0.75;
+}
+
+.actions .purple-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background-image: none;
+}
+
+.delete-faq-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.delete-faq-button mat-icon {
+    color: #7C3AED;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    transition: color 0.2s ease;
+}
+
+.delete-faq-button:hover {
+    background-image: none;
+}
+
+.delete-faq-button:hover mat-icon {
+    color: #DC2626;
 }

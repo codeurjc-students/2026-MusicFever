@@ -75,7 +75,8 @@ describe('TrackCard', () => {
   // Test authenticated user
   const activeUser: ActiveUser = {
     username: 'Test user',
-    profilePicture: 'test-user.jpg'
+    profilePicture: 'test-user.jpg',
+    isAdmin: false
   };
 
   // RouterMock

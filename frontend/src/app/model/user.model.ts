@@ -1,6 +1,7 @@
 export interface ActiveUser {
   username: string;
   profilePicture: string;
+  isAdmin: boolean;
 }
 
 export interface UserDisplay {

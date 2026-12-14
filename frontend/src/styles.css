@@ -29,6 +29,12 @@
     min-height: 0;
 }
 
+.content #page-layout:has(> app-faq) {
+    flex: 1 1 0;
+    min-height: 0;
+    padding-bottom: 4px;
+}
+
 .spotify-warning-dialog .mat-mdc-dialog-surface {
     background: transparent;
     border-radius: 24px;

@@ -7,6 +7,7 @@ import com.musicfever.music_fever.repository.TrackQueueRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.musicfever.music_fever.dto.user.ActiveUserDTO;
 import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
@@ -99,5 +100,16 @@ public class UserService {
             throw new UserNotFoundException();
         }
         return op.get();
+    }
+
+    public ActiveUserDTO getActiveUserDTOByUsername(String username) {
+        UserEntity user = this.getActiveUserByUsername(username);
+        ActiveUserDTO dto = this.mapper.toPrincipalDTO(user);
+        return new ActiveUserDTO(dto.username(), dto.profilePicture(), user.getRoles().contains("ADMIN"));
+    }
+
+    public boolean checkIfActiveUserIsAdmin(String name) {
+        UserEntity user = this.getActiveUserByUsername(name);
+        return user.getRoles().contains("ADMIN");
     }
 }

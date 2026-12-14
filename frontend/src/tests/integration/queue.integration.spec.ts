@@ -115,8 +115,7 @@ describe('QueueService Integration', () => {
     });
 
     afterEach(() => {
-        authService.setCurrentUser(null);
-
+        authService?.setCurrentUser(null);
         vi.restoreAllMocks();
     });
 

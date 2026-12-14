@@ -26,7 +26,8 @@ describe('Profile', () => {
 
     const activeUser: ActiveUser = {
         username: user.username,
-        profilePicture: user.profilePicture
+        profilePicture: user.profilePicture,
+        isAdmin: false
     };
 
     // UserServiceMock

@@ -12,7 +12,9 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
+    @Mapping(target = "isAdmin", ignore = true)
     ActiveUserDTO toPrincipalDTO(UserEntity user);
+    
     List<ActiveUserDTO> toPrincipalDTOs(Collection<UserEntity> users);
 
     @Mapping(target = "email", ignore = true)

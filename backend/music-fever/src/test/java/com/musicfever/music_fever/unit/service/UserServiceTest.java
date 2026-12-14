@@ -249,4 +249,111 @@ public class UserServiceTest {
             });
 
     }
+
+    @Test
+    @DisplayName("Get an active user by username")
+    void getActiveUserByUsername_successfully(){
+        // Given
+        when(repository.findByUsername("Test1"))
+            .thenReturn(Optional.of(usersTest[0]));
+
+        // When
+        UserEntity result = this.service.getActiveUserByUsername("Test1");
+
+        // Then
+        assertEquals(usersTest[0], result);
+        verify(repository, times(1)).findByUsername("Test1");
+    }
+
+    @Test
+    @DisplayName("Throw an exception when the active user does not exist")
+    void getActiveUserByUsername_userNotFound(){
+        // Given
+        when(repository.findByUsername("Unknown"))
+            .thenReturn(Optional.empty());
+
+        // When / Then
+        assertThrows(UserNotFoundException.class, () -> {
+            this.service.getActiveUserByUsername("Unknown");
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0, false",
+        "1, true"
+    })
+    @DisplayName("Get the active user's DTO with the correct administrator status")
+    void getActiveUserDTOByUsername_successfully(int index, boolean isAdmin){
+        // Given
+        UserEntity user = usersTest[index];
+
+        user.setRoles(isAdmin
+            ? java.util.List.of("USER", "ADMIN")
+            : java.util.List.of("USER"));
+
+        user.setProfilePicture("url/image.jpeg");
+
+        when(repository.findByUsername(user.getUsername()))
+            .thenReturn(Optional.of(user));
+
+        // When
+        com.musicfever.music_fever.dto.user.ActiveUserDTO result =
+            this.service.getActiveUserDTOByUsername(user.getUsername());
+
+        // Then
+        assertEquals(user.getUsername(), result.username());
+        assertEquals(user.getProfilePicture(), result.profilePicture());
+        assertEquals(isAdmin, result.isAdmin());
+
+        verify(repository, times(1)).findByUsername(user.getUsername());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0, false",
+        "1, true"
+    })
+    @DisplayName("Check whether the active user has administrator permissions")
+    void checkIfActiveUserIsAdmin_successfully(int index, boolean isAdmin){
+        // Given
+        UserEntity user = usersTest[index];
+
+        user.setRoles(isAdmin
+            ? java.util.List.of("USER", "ADMIN")
+            : java.util.List.of("USER"));
+
+        when(repository.findByUsername(user.getUsername()))
+            .thenReturn(Optional.of(user));
+
+        // When
+        boolean result = this.service.checkIfActiveUserIsAdmin(user.getUsername());
+
+        // Then
+        assertEquals(isAdmin, result);
+        verify(repository, times(1)).findByUsername(user.getUsername());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "dto",
+        "admin"
+    })
+    @DisplayName("Throw an exception when requesting information from a nonexistent user")
+    void activeUserOperations_userNotFound(String operation){
+        // Given
+        when(repository.findByUsername("Unknown"))
+            .thenReturn(Optional.empty());
+
+        // When / Then
+        assertThrows(UserNotFoundException.class, () -> {
+            switch (operation){
+                case "dto" ->
+                    this.service.getActiveUserDTOByUsername("Unknown");
+
+                case "admin" ->
+                    this.service.checkIfActiveUserIsAdmin("Unknown");
+            }
+        });
+    }
 }
