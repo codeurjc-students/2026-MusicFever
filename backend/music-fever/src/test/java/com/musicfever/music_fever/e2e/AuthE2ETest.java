@@ -31,16 +31,33 @@ public class AuthE2ETest {
     private static final String BASE_URL = "/api/v1/auth";
     private static final String CSRF_COOKIE = "__Host-XSRF-TOKEN";
 
+    private String username;
+    private String email;
+    private static final String PASSWORD = "test1234";
+
     @BeforeEach
     void setUp() {
         RestAssured.port = port;
+
+        username = "test" + UUID.randomUUID().toString().substring(0, 8);
+        email = username + "@gmail.com";
+
+        Map<String, String> body = Map.of(
+            "username", username,
+            "email", email,
+            "password", PASSWORD
+        );
+
+        csrfRequest(new HashMap<>())
+            .contentType(ContentType.JSON)
+            .body(body)
+            .post(BASE_URL + "/register")
+            .then().statusCode(200);
     }
 
     private RequestSpecification csrfRequest(Map<String, String> cookies) {
         Response response = given().cookies(cookies).get(BASE_URL + "/csrf");
-
         response.then().statusCode(200).body("token", notNullValue()).body("headerName", notNullValue());
-
         cookies.putAll(response.getCookies());
 
         String token = response.jsonPath().getString("token");
@@ -50,9 +67,16 @@ public class AuthE2ETest {
     }
 
     private Response login(boolean usernameMode) {
-        Map<String, String> body = Map.of(usernameMode ? "username" : "email", usernameMode ? "armiiin" : "armin@gmail.com", "password", "eras1325");
+        Map<String, String> body = Map.of(
+            usernameMode ? "username" : "email",
+            usernameMode ? username : email,
+            "password", PASSWORD
+        );
 
-        return csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+        return csrfRequest(new HashMap<>())
+            .contentType(ContentType.JSON)
+            .body(body)
+            .post(BASE_URL + "/login");
     }
 
     /* Login */
@@ -81,10 +105,16 @@ public class AuthE2ETest {
     @DisplayName("Reject login when the user does not exist")
     void loginUser_returns409() {
         // Given
-        Map<String, String> body = Map.of("username", "doesNotExist", "password", "eras1325");
+        Map<String, String> body = Map.of(
+            "username", "doesNotExist",
+            "password", PASSWORD
+        );
 
         // When
-        Response response = csrfRequest(new HashMap<>()).contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+        Response response = csrfRequest(new HashMap<>())
+            .contentType(ContentType.JSON)
+            .body(body)
+            .post(BASE_URL + "/login");
 
         // Then
         response.then().statusCode(409);
@@ -134,7 +164,7 @@ public class AuthE2ETest {
         Response response = given().cookies(cookies).get(BASE_URL + "/me");
 
         // Then
-        response.then().statusCode(200).body("username", is("armiiin"));
+        response.then().statusCode(200).body("username", is(username));
     }
 
     @Test
