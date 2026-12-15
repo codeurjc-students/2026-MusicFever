@@ -6,6 +6,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -37,9 +38,9 @@ public class AuthController {
         try {
             request = this.userService.resolveLoginIdentifier(request);
             return userLoginService.login(response, request);
-        } catch (UserNotFoundException e) {
+        } catch (UserNotFoundException | BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new AuthResponse(AuthResponse.Status.FAILURE, e.getMessage()));
+                .body(new AuthResponse(AuthResponse.Status.FAILURE,  "Username or password not valid"));
         }
     }
 
