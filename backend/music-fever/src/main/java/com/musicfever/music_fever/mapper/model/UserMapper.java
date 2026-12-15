@@ -28,5 +28,7 @@ public interface UserMapper {
     @Mapping(target = "activeRoom", ignore = true)
     UserEntity toDomain(ActiveUserDTO userDTO);
 
+    @Mapping(target = "isAdmin", ignore = true)
+    @Mapping(target = "accountCreatedDate", ignore = true)
     UserDTO toDTO(UserEntity user);
 }

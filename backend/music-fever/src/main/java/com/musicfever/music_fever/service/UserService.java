@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import com.musicfever.music_fever.model.queue.TrackQueue;
 import com.musicfever.music_fever.repository.TrackQueueRepository;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import com.musicfever.music_fever.mapper.model.UserMapper;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.UserRepository;
 import com.musicfever.music_fever.security.jwt.LoginRequest;
+import com.musicfever.music_fever.utils.FormatUtils;
 
 @Service 
 public class UserService {
@@ -91,7 +93,7 @@ public class UserService {
         }
 
         user = this.repository.save(user);
-        return this.mapper.toDTO(user);
+        return this.userToUserDTO(user);
     }
 
     public UserEntity getActiveUserByUsername(String username) {
@@ -111,5 +113,25 @@ public class UserService {
     public boolean checkIfActiveUserIsAdmin(String name) {
         UserEntity user = this.getActiveUserByUsername(name);
         return user.getRoles().contains("ADMIN");
+    }
+
+    public UserDTO findUserDTOByUsername(String username) {
+        Optional<UserEntity> user = this.findByUsername(username);
+
+        if (user.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
+        return this.userToUserDTO(user.get());
+    }
+
+    private UserDTO userToUserDTO(UserEntity user){
+        UserDTO baseDTO = mapper.toDTO(user);
+        UserDTO dto = new UserDTO(
+            baseDTO.username(), baseDTO.email(), 
+            FormatUtils.formatDate(user.getAccountCreatedDate()), 
+            baseDTO.musicProvider(), baseDTO.profilePicture(), user.getRoles().contains("ADMIN")
+        );
+        return dto;
     }
 }

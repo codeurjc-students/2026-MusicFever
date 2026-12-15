@@ -10,4 +10,5 @@ export interface UserDisplay {
   email: string;
   accountCreatedDate: string;
   musicProvider: string;
+  isAdmin: boolean;
 }
