@@ -35,6 +35,7 @@
                                 [playlist]="playlist"
                                 [selected]="selectedPlaylist()?.id === playlist.id"
                                 [mode]="mode()"
+                                [adminPlaylist]="true"
                                 (playlistSelected)="selectPlaylist($event)" />
                         }
                     </div>

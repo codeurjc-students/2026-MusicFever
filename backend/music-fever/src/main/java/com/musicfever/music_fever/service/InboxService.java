@@ -34,7 +34,7 @@ public class InboxService {
         Page<InboxMessage> page;
 
         if (filter == null){
-            page = this.repository.findAllOrderByCreatedAtDesc(pageable);
+            page = this.repository.findAllByOrderByCreatedAtDesc(pageable);
         } else if (filter.equals("UNREAD")){
             page = this.repository.findByReadFalseOrderByCreatedAtDesc(pageable);
         } else if (filter.equals("RESOLVED")){

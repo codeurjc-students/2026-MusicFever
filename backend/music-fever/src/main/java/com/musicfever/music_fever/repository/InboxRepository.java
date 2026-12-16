@@ -14,5 +14,5 @@ public interface InboxRepository extends JpaRepository<InboxMessage, Long>{
 
     public Page<InboxMessage> findByStatusOrderByCreatedAtDesc(InboxMessageStatus resolved, Pageable pageable);
 
-    public Page<InboxMessage> findAllOrderByCreatedAtDesc(Pageable pageable);
+    public Page<InboxMessage> findAllByOrderByCreatedAtDesc(Pageable pageable);
 }

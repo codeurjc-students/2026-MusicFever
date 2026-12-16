@@ -15,6 +15,7 @@ export class PlaylistCard {
   playlist = input.required<Playlist>();
   selected = input<boolean>(false);
   mode = input<number>(1);
+  readonly adminPlaylist = input<boolean>(false);
 
   private readonly router = inject(Router);
   private readonly playerState = inject(PlayerStateService);
@@ -23,13 +24,13 @@ export class PlaylistCard {
     this.playerState.playPlaylist(this.playlist().id);
   }
 
-  edit(){
+  edit() {
     this.router.navigate(['/modify', this.playlist().id]);
   }
 
   playlistSelected = output<Playlist>();
 
   selectPlaylist(): void {
-      this.playlistSelected.emit(this.playlist());
+    this.playlistSelected.emit(this.playlist());
   }
 }
