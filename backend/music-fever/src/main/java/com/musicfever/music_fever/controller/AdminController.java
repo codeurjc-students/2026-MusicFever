@@ -74,4 +74,16 @@ public class AdminController {
         this.service.makeAdmin(auth.getName(), userId);
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/inbox/{id}/read")
+    public ResponseEntity<Void> markInboxAsRead(Authentication auth, @PathVariable("id") Long inboxId) {
+        this.service.markInboxAsRead(auth.getName(), inboxId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/inbox/{id}/resolved")
+    public ResponseEntity<Void> markInboxAsResolved(Authentication auth, @PathVariable("id") Long inboxId) {
+        this.service.markInboxAsResolved(auth.getName(), inboxId);
+        return ResponseEntity.ok().build();
+    }
 }

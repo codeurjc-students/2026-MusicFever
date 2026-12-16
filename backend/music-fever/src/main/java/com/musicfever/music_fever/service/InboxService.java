@@ -1,5 +1,7 @@
 package com.musicfever.music_fever.service;
 
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -8,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.musicfever.music_fever.dto.inbox.InboxMessageDTO;
 import com.musicfever.music_fever.enums.InboxMessageStatus;
+import com.musicfever.music_fever.exception.InboxMessageNotFoundException;
 import com.musicfever.music_fever.mapper.model.InboxMapper;
 import com.musicfever.music_fever.model.InboxMessage;
 import com.musicfever.music_fever.repository.InboxRepository;
@@ -40,6 +43,28 @@ public class InboxService {
         }
 
         return page.map(mapper::toDTO);
+    }
+
+    public void setInboxMessageToRead(Long inboxId) {
+        Optional<InboxMessage> op = this.repository.findById(inboxId);
+
+        if (op.isEmpty()){
+            throw new InboxMessageNotFoundException();
+        }
+        InboxMessage message = op.get();
+        message.setRead(true);
+        this.repository.save(message);
+    }
+
+    public void setInboxMessageToResolved(Long inboxId) {
+        Optional<InboxMessage> op = this.repository.findById(inboxId);
+
+        if (op.isEmpty()){
+            throw new InboxMessageNotFoundException();
+        }
+        InboxMessage message = op.get();
+        message.setStatus(InboxMessageStatus.RESOLVED);
+        this.repository.save(message);
     }
     
 }

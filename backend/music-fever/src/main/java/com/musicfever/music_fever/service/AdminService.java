@@ -60,19 +60,21 @@ public class AdminService {
 
     public Page<AdminUserDTO> getUsers(String name, String search, String role, Pageable pageable) {
         checkIfActiveUserIsAdmin(name);
-        if (search == null || search.isEmpty()){
+
+        if (search == null || search.isEmpty()) {
             return this.userService.getUsersPage(role, pageable);
         } else {
-            return this.userService.getUserSearch(name, role, pageable);
+            return this.userService.getUserSearch(search, role, pageable);
         }
     }
 
     public Page<AdminTrackDTO> getTracks(String name, String search, TrackStatus filter, Pageable pageable) {
         checkIfActiveUserIsAdmin(name);
-        if (search == null || search.isEmpty()){
-            return this.trackService.getTracksBySearch(search, filter, pageable);
-        } else {
+
+        if (search == null || search.isEmpty()) {
             return this.trackService.getTracksByFilter(filter, pageable);
+        } else {
+            return this.trackService.getTracksBySearch(search, filter, pageable);
         }
     }
 
@@ -84,5 +86,15 @@ public class AdminService {
     public void makeAdmin(String name, Long userId) {
         checkIfActiveUserIsAdmin(name);
         this.userService.makeAdmin(userId);
+    }
+
+    public void markInboxAsRead(String name, Long inboxId) {
+        checkIfActiveUserIsAdmin(name);
+        this.inboxService.setInboxMessageToRead(inboxId);
+    }
+
+    public void markInboxAsResolved(String name, Long inboxId) {
+        checkIfActiveUserIsAdmin(name);
+        this.inboxService.setInboxMessageToResolved(inboxId);
     }
 }

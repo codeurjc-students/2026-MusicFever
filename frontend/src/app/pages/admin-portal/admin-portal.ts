@@ -245,6 +245,7 @@ export class AdminPortal {
     if (this.userUpdating() || user.role === 'ADMIN') return;
 
     this.userUpdating.set(true);
+    console.log("DEBUG");
 
     this.adminService.makeAdmin(user.id)
       .pipe(

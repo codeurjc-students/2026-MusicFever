@@ -1,0 +1,101 @@
+<div class="warning-container">
+    <div class="dialog-header">
+        <div class="inbox-dialog-icon">
+            <mat-icon>mail_outline</mat-icon>
+        </div>
+
+        <h2 mat-dialog-title class="title">
+            Inbox Message
+        </h2>
+
+        <span class="category">
+            {{ message.category.replaceAll('_', ' ') | titlecase }}
+        </span>
+    </div>
+
+    <mat-dialog-content>
+
+        <hr>
+
+        <div class="message-details">
+            <div class="detail">
+                <span class="detail-label">Username</span>
+                <span>{{ message.username }}</span>
+            </div>
+
+            <div class="detail">
+                <span class="detail-label">Email</span>
+                <span>{{ message.email }}</span>
+            </div>
+
+            <div class="detail">
+                <span class="detail-label">Received</span>
+                <span>{{ message.createdAt }}</span>
+            </div>
+
+            <div class="detail">
+                <span class="detail-label">Status</span>
+
+                <div class="status-container">
+                    <span class="message-status"
+                        [class.new]="message.status === 'NEW'"
+                        [class.in-progress]="message.status === 'IN_PROGRESS'"
+                        [class.resolved]="message.status === 'RESOLVED'">
+
+                        <span class="status-dot"></span>
+                        {{ message.status.replaceAll('_', ' ') | titlecase }}
+                    </span>
+
+                    <span class="read-status"> · {{ message.read ? 'Read' : 'Unread' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="message-content">
+            <span class="detail-label">Message</span>
+
+            <p class="description">
+                {{ message.message }}
+            </p>
+        </div>
+
+        @if (error()) {
+            <p class="error-message">
+                Unable to update the message.
+            </p>
+        }
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="center">
+
+        <button mat-button class="back-btn"
+            [disabled]="updating()"
+            [mat-dialog-close]="false">
+            Close
+        </button>
+
+        @if (!message.read) {
+            <button mat-button class="read-btn"
+                [disabled]="updating()"
+                (click)="markAsRead()">
+
+                <mat-icon>drafts</mat-icon>
+                Mark as read
+            </button>
+        }
+
+        @if (message.status !== 'RESOLVED') {
+            <button mat-button class="purple-btn"
+                [disabled]="updating()"
+                (click)="markAsResolved()">
+
+                <mat-icon>check_circle_outline</mat-icon>
+                Mark as resolved
+            </button>
+        }
+
+    </mat-dialog-actions>
+</div>

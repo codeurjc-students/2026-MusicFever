@@ -1,11 +1,11 @@
 import { Album, AlbumPlayer } from "./album.model";
 
 export interface Track {
-    id: number;
-    name: string;
-    number: number;
-    explicit: boolean;
-    album: Album;
+  id: number;
+  name: string;
+  number: number;
+  explicit: boolean;
+  album: Album;
 }
 
 export interface TrackPage {

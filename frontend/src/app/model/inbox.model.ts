@@ -1,13 +1,12 @@
 export interface InboxMessage {
-    id: number;
-    username: string;
-    email: string;
-    subject: string;
-    message: string;
-    category: string;
-    createdAt: string;
-    read: boolean;
-    status: 'NEW' | 'IN_PROGRESS' | 'RESOLVED';
+  id: number;
+  username: string;
+  email: string;
+  message: string;
+  category: string;
+  createdAt: string;
+  read: boolean;
+  status: 'NEW' | 'IN_PROGRESS' | 'RESOLVED';
 }
 
 export interface InboxPage {

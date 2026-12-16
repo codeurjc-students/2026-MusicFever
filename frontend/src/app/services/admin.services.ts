@@ -1,13 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Observable, EMPTY } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-import {
-    InboxFilter,
-    TrackStatusFilter,
-    UserRoleFilter,
-    UserStatusFilter
-} from '../model/filters.model';
+import { InboxFilter, TrackStatusFilter, UserRoleFilter, UserStatusFilter } from '../model/filters.model';
 
 import { AdminOverview, UserOverview } from '../model/overview.model';
 import { InboxPage } from '../model/inbox.model';
@@ -32,41 +27,51 @@ interface UsersRequest {
     providedIn: 'root'
 })
 export class AdminService {
-
-    private readonly snackBar = inject(MatSnackBar);
-
-    private simulate(message: string): Observable<never> {
-        this.snackBar.open(message, 'OK', {
-            duration: 3000
-        });
-
-        return EMPTY;
-    }
+    private readonly http = inject(HttpClient);
+    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/admin';
 
     getAdminOverview(): Observable<AdminOverview> {
-        return this.simulate(
-            'Loading administration overview'
+        return this.http.get<AdminOverview>(
+            `${this.apiUrl}/overview`,
+            { withCredentials: true }
         );
     }
 
     getInbox(request: InboxRequest): Observable<InboxPage> {
-        return this.simulate(
-            `Loading inbox | Filter: ${request.filter} | ` +
-            `Page: ${request.page + 1} | Size: ${request.size}`
+        let params = new HttpParams()
+            .set('page', request.page)
+            .set('size', request.size);
+
+        if (request.filter !== 'ALL') {
+            params = params.set('filter', request.filter);
+        }
+
+        return this.http.get<InboxPage>(
+            `${this.apiUrl}/inbox`,
+            { params, withCredentials: true }
         );
     }
 
     getUsersOverview(): Observable<UserOverview> {
-        return this.simulate(
-            'Loading users overview'
+        return this.http.get<UserOverview>(
+            `${this.apiUrl}/overview/users`,
+            { withCredentials: true }
         );
     }
 
     getUsers(request: UsersRequest): Observable<UserPage> {
-        return this.simulate(
-            `Loading users | Search: ${request.search || 'All'} | ` +
-            `Role: ${request.role} | Status: ${request.status} | ` +
-            `Page: ${request.page + 1} | Size: ${request.size}`
+        let params = new HttpParams()
+            .set('search', request.search)
+            .set('page', request.page)
+            .set('size', request.size);
+
+        if (request.role !== 'ALL') {
+            params = params.set('role', request.role);
+        }
+
+        return this.http.get<UserPage>(
+            `${this.apiUrl}/users`,
+            { params, withCredentials: true }
         );
     }
 
@@ -76,9 +81,18 @@ export class AdminService {
         page: number,
         size: number
     ): Observable<ModTrackPage> {
-        return this.simulate(
-            `Loading tracks | Search: ${query || 'All'} | ` +
-            `Filter: ${filter} | Page: ${page + 1} | Size: ${size}`
+        let params = new HttpParams()
+            .set('search', query)
+            .set('page', page)
+            .set('size', size);
+
+        if (filter !== 'ALL') {
+            params = params.set('filter', filter);
+        }
+
+        return this.http.get<ModTrackPage>(
+            `${this.apiUrl}/tracks`,
+            { params, withCredentials: true }
         );
     }
 
@@ -86,14 +100,34 @@ export class AdminService {
         trackId: Track['id'],
         blocked: boolean
     ): Observable<void> {
-        return this.simulate(
-            `${blocked ? 'Blocking' : 'Unblocking'} track ${trackId}`
+        return this.http.post<void>(
+            `${this.apiUrl}/track/${trackId}`,
+            null,
+            { withCredentials: true }
         );
     }
 
     makeAdmin(userId: number): Observable<void> {
-        return this.simulate(
-            `Promoting user ${userId} to administrator`
+        return this.http.post<void>(
+            `${this.apiUrl}/user/${userId}`,
+            null,
+            { withCredentials: true }
+        );
+    }
+
+    markAsRead(messageId: number): Observable<void> {
+        return this.http.post<void>(
+            `${this.apiUrl}/inbox/${messageId}/read`,
+            null,
+            { withCredentials: true }
+        );
+    }
+
+    markAsResolved(messageId: number): Observable<void> {
+        return this.http.post<void>(
+            `${this.apiUrl}/inbox/${messageId}/resolved`,
+            null,
+            { withCredentials: true }
         );
     }
 }

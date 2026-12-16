@@ -1,1 +1,54 @@
-<p>inbox-card works!</p>
+<div class="container inbox-display"
+    [class.unread]="!message().read">
+
+    <div class="bubble inbox-icon">
+        <mat-icon>
+            {{ message().read ? 'drafts' : 'mail_outline' }}
+        </mat-icon>
+    </div>
+
+    <div class="inbox-identity">
+        <div class="row-display">
+            <p id="main-name">{{ message().username }}</p>
+
+            @if (!message().read) {
+                <span class="unread-dot"></span>
+            }
+        </div>
+
+        <p id="secondary-text">{{ message().email }}</p>
+    </div>
+
+    <div class="inbox-content">
+        <span class="inbox-category">
+            {{ message().category.replaceAll('_', ' ') | titlecase }}
+        </span>
+
+        <p class="inbox-message" [matTooltip]="message().message">
+            {{ message().message }}
+        </p>
+    </div>
+
+    <div class="inbox-date">
+        {{ message().createdAt }}
+    </div>
+
+    <div class="inbox-status"
+        [class.new]="message().status === 'NEW'"
+        [class.in-progress]="message().status === 'IN_PROGRESS'"
+        [class.resolved]="message().status === 'RESOLVED'">
+
+        <span class="status-dot"></span>
+
+        {{ message().status.replaceAll('_', ' ') | titlecase }}
+    </div>
+
+    <button class="purple-btn inbox-open-button"
+        type="button"
+        (click)="openMessage()"
+        matTooltip="Open message">
+
+        <mat-icon>open_in_new</mat-icon>
+        Open
+    </button>
+</div>
