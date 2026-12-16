@@ -1,0 +1,184 @@
+# AI Usage in Phase 3
+
+## Configure HTTPS
+### 1. Help connecting keystore to test environments and GitHub Secrets
+#### Entry Details
+
+| Entry details | Value |
+| --- | --- |
+| **Date** | 2026-10-06 |
+| **Phase** | 3 (Basic functionalities development) |
+| **Objective** | Configure HTTPS for the Spring Boot backend, adapt local and CI test execution to the new SSL setup, and manage sensitive configuration through environment variables and GitHub Actions secrets. |
+| **AI Tool** | ChatGPT |
+| **Tool version** | GPT-5.6 Sol |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-5.6 Sol |
+| **Reasoning level** | Default |
+| **Interaction mode** | Chat |
+| **Agent mode** | No |
+| **Plan mode** | No |
+| **Web search** | No |
+| **Connected tools** | None |
+
+#### Usage
+I used ChatGPT to help configure HTTPS in the backend, diagnose certificate and keystore errors, manage SSL passwords with environment variables, adapt integration and system tests to the HTTPS backend, and update the GitHub Actions workflow so the required keystore and secrets are available during CI execution.
+
+## Basic Implementation
+### 1. Login Implementation
+#### Entry Details
+
+| Entry details | Value |
+| --- | --- |
+| **Date** | 10–11 October 2026 |
+| **Phase** | 3 (Basic functionality development) |
+| **Objective** | Implementation of Login and Register structure, user authentication and frontend-backend integration |
+| **AI Tool** | ChatGPT |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Conversational, step-by-step assistance |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used |
+| **Connected tools** | None used |
+
+#### Usage
+The AI was used to guide the implementation of Music Fever's authentication functionality. Assistance focused on organizing Angular components, configuring navigation routes, adapting Angular Material inputs, implementing form validation, and connecting the frontend to the Spring Boot backend.
+
+It also helped configure email-based authentication with Spring Security and JWT, implement the Login and `/me` endpoints, troubleshoot CORS and cookie-related issues, integrate MapStruct for DTO mapping, and display the authenticated user's username on the Home page.
+
+The interaction followed a step-by-step, collaborative approach. In several stages, I chose to implement the code independently, using ChatGPT afterward to review my work, identify mistakes, and suggest corrections. This allowed me to maintain control over the implementation while using AI as a learning and debugging assistant rather than relying entirely on AI-generated code.
+
+### 2. Error Solventation
+#### Entry Details
+| Entry details | Value |
+| --- | --- |
+| **Date** | 12/10/2026 |
+| **Phase** | 3 (Basic functionality development) |
+| **Objective** | Handle backend authentication errors in the frontend |
+| **AI Tool** | ChatGPT |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used |
+| **Connected tools** | Not used |
+
+#### Usage
+The AI was used to troubleshoot issues encountered when handling backend authentication errors in the Angular frontend. The assistance focused on identifying why HTTP error responses were not displaying the expected backend messages, checking the interaction between Spring Boot and Angular, and correctly retrieving and displaying error messages to users.
+
+### 3. Frontend Testing Errors
+#### Entry Details
+| Entry details | Value |
+| --- | --- |
+| **Date** | 2026-10-13 |
+| **Phase** | 3 (Basic functionality development) |
+| **Objective** | Frontend unit and integration testing |
+| **AI Tool** | ChatGPT |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Conversational |
+| **Agent mode** | Disabled |
+| **Plan mode** | Disabled |
+| **Web search** | Not used |
+| **Connected tools** | None |
+
+#### Usage
+The AI assisted in identifying and resolving errors during test execution, particularly those related to testing configuration, service mocking, and authentication with the real REST API.
+
+### 4. Layout Style
+#### Entry Details
+| Entry details | Value |
+| --- | --- |
+| **Date** | 16/10/2026 |
+| **Phase** | 3 (Basic functionality development) |
+| **Objective** | Implement the main application layout based on the Figma prototype |
+| **AI Tool** | ChatGPT |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Conversational |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used |
+| **Connected tools** | None |
+
+#### Usage
+The AI was used to guide the implementation of the app's main layout in Angular, ensuring that the interface followed the original Figma design. The assistance focused on organizing the fixed navigation headers, displaying different pages within the main content area, implementing reusable navigation items with active states, and keeping the login and registration pages separate from the main layout. It also helped adapt Figma's visual styles to CSS and resolve layout and styling issues.
+
+### 5. Layout Fixes and Responsive Figma Design
+#### Entry Details
+| Entry details | Value |
+|---|---|
+| **Date** | 24/10/2026 |
+| **Phase** | 3 (Basic functionality development) |
+| **Objective** | Responsive UI development and layout refinement |
+| **AI Tool** | ChatGPT |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+|---|---|
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Conversational |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used |
+| **Connected tools** | None |
+
+#### Usage
+The AI was used to support the adaptation of static CSS styles exported from Figma into responsive layouts, primarily by converting fixed dimensions and spacing into flexible values using `clamp()`. It also assisted in resolving layout issues such as overlapping elements, content overflow and duplicate scrollbars, adjusting background image positioning and scaling, and customizing Angular Material buttons to match the application's visual design.
+
+### 6. Debug and API Endpoints
+#### Entry Details
+| Entry details | Value |
+| --- | --- |
+| **Date** | November 1–2, 2026 |
+| **Phase** | 3 (Basic functionality development) |
+| **Objective** | Implementation and debugging of music search functionality, integration with Spotify and iTunes APIs, DTO mapping, database persistence, and service architecture. |
+| **AI Tool** | ChatGPT |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Interactive chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used for development assistance |
+| **Connected tools** | None used |
+
+#### Usage
+The AI was used to assist in the development of the `iTunesService`, specifically with implementing the HTTP requests to retrieve album information from the iTunes API. It also provided the necessary Spring beans for the service to work properly. Additionally, it helped identify and resolve several minor errors that arose during implementation, most of which were simple coding mistakes.
+
+> TODO: QR implementation on frontend
+> TODO: Spotify Playback entry
+> TODO: Strengthening Application Security with CSRF + guards
+> TODO: Help designing the interceptor
+> TODO: Refactoring frontend components into independent, reusable components
+> TODO: Help changing Angular Material styles
