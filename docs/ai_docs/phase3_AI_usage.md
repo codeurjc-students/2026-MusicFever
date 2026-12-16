@@ -176,9 +176,148 @@ The AI was used to support the adaptation of static CSS styles exported from Fig
 #### Usage
 The AI was used to assist in the development of the `iTunesService`, specifically with implementing the HTTP requests to retrieve album information from the iTunes API. It also provided the necessary Spring beans for the service to work properly. Additionally, it helped identify and resolve several minor errors that arose during implementation, most of which were simple coding mistakes.
 
-> TODO: QR implementation on frontend
-> TODO: Spotify Playback entry
-> TODO: Strengthening Application Security with CSRF + guards
-> TODO: Help designing the interceptor
-> TODO: Refactoring frontend components into independent, reusable components
-> TODO: Help changing Angular Material styles
+He recuperado las fechas de las consultas que he podido identificar. Los datos históricos de configuración que no he podido verificar aparecen como `Not recorded`.
+
+### 7. QR Code Implementation on the Frontend
+#### Entry Details
+| Entry details    | Value                                        |
+| --- | ---- |
+| **Date**         | 09/12/2026                                   |
+| **Phase**        | 3 (Basic functionality development)          |
+| **Objective**    | Implement QR code generation for room access |
+| **AI Tool**      | ChatGPT                                      |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Interactive chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used for development assistance |
+| **Connected tools** | None used |
+
+#### Usage
+AI assistance was requested to implement QR code generation and downloading on the frontend, allowing room hosts to easily share access to their rooms and simplifying the joining process for participants.
+
+### 8. Spotify Playback Integration
+#### Entry Details
+| Entry details    | Value                                                 |
+| --- | ---- |
+| **Date**         | 09/12/2026                                            |
+| **Phase**        | 3 (Basic functionality development)                   |
+| **Objective**    | Integrate Spotify music playback into the application |
+| **AI Tool**      | ChatGPT                                               |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Interactive chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used for development assistance |
+| **Connected tools** | None used |
+
+#### Usage
+AI assistance was requested to understand and implement the Spotify Web Playback SDK within the application, including music playback, playback controls and synchronization with the application's individual and collaborative playback functionalities.
+
+## 9. Strengthening Application Security
+#### Entry Details
+| Entry details    | Value                                                                 |
+| --- | ---- |
+| **Date**         | 08/12/2026                                                            |
+| **Phase**        | 3 (Basic functionality development)                                   |
+| **Objective**    | Improve application security through CSRF protection and route guards |
+| **AI Tool**      | ChatGPT                                                               |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Interactive chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used for development assistance |
+| **Connected tools** | None used |
+
+#### Usage
+AI assistance was requested to strengthen the application's existing security mechanisms through CSRF protection and Angular route guards, ensuring that protected resources and functionalities are only accessible under the appropriate conditions.
+
+## 10. HTTP Interceptor Design
+#### Entry Details
+| Entry details    | Value                                 |
+| --- | ---- |
+| **Date**         | Not recorded                          |
+| **Phase**        | 3 (Basic functionality development)   |
+| **Objective**    | Design a centralized HTTP interceptor |
+| **AI Tool**      | ChatGPT                               |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Interactive chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used for development assistance |
+| **Connected tools** | None used |
+
+#### Usage
+AI assistance was requested to design an HTTP interceptor that centralizes common aspects of communication between the frontend and backend, simplifying request management and ensuring consistent application-wide behavior.
+
+## 11. Frontend Component Refactoring and Reusability
+#### Entry Details
+| Entry details    | Value                                                                 |
+| --- | ---- |
+| **Date**         | Not recorded                                                          |
+| **Phase**        | 3 (Basic functionality development)                                   |
+| **Objective**    | Refactor frontend components into independent and reusable components |
+| **AI Tool**      | ChatGPT                                                               |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Interactive chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used for development assistance |
+| **Connected tools** | None used |
+
+#### Usage
+AI assistance was requested to identify opportunities for refactoring existing frontend components into independent and reusable components, reducing code duplication and improving the maintainability, modularity and consistency of the application.
+
+## 12. Angular Material Style Customization
+#### Entry Details
+| Entry details    | Value                                                                            |
+| --- | ---- |
+| **Date**         | Not recorded                                                                     |
+| **Phase**        | 3 (Basic functionality development)                                              |
+| **Objective**    | Customize Angular Material components to match the application's visual identity |
+| **AI Tool**      | ChatGPT                                                                          |
+| **Tool version** | GPT-6 |
+
+#### Tool Configuration
+| Setting | Value |
+| --- | --- |
+| **Model** | GPT-6 |
+| **Reasoning level** | Not specified |
+| **Interaction mode** | Interactive chat |
+| **Agent mode** | Not used |
+| **Plan mode** | Not used |
+| **Web search** | Not used for development assistance |
+| **Connected tools** | None used |
+
+#### Usage
+AI assistance was requested to understand how to customize the default styles of Angular Material components and adapt their appearance to the application's visual identity, maintaining a consistent user interface throughout the different views.
