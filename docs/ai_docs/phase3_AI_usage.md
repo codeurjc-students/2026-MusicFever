@@ -321,3 +321,29 @@ AI assistance was requested to identify opportunities for refactoring existing f
 
 #### Usage
 AI assistance was requested to understand how to customize the default styles of Angular Material components and adapt their appearance to the application's visual identity, maintaining a consistent user interface throughout the different views.
+
+
+## 13. Application Pop-Ups
+#### **Entry Details**
+| Entry details    | Value                                            |
+| ---------------- | ------------------------------------------------ |
+| **Date**         | 16/12/2026                                    |
+| **Phase**        | 3 (Basic functionality development)              |
+| **Objective**    | Design and implementation of application pop-ups |
+| **AI Tool**      | ChatGPT                                          |
+| **Tool version** | GPT-6.2                                   |
+
+#### **Tool Configuration**
+
+| Setting              | Value          |
+| -------------------- | -------------- |
+| **Model**            | GPT-6.2        |
+| **Reasoning level**  | Not available  |
+| **Interaction mode** | Conversational |
+| **Agent mode**       | Not used       |
+| **Plan mode**        | Not used       |
+| **Web search**       | Disabled       |
+| **Connected tools**  | None used      |
+
+#### **Usage**
+ChatGPT was used to assist in the design and implementation of the application's pop-ups, particularly those related to message management in the administration portal and the contact form. The assistance focused on maintaining visual consistency with Music Fever's design, improving the layout, validating user inputs, and providing feedback after user actions.
