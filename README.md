@@ -65,10 +65,12 @@ It should be noted that the application is still under development. The followin
 - Advanced search functionality.
 - Automated integration of new music releases every Friday.
 
-## Content Guide
+## 📑 Content Guide
 - [State of the Art](/docs/state_of_art.md)
 - [Project Initiation](/docs/project_initiation.md)
 - [Development Guide](/docs/development_guide.md)
+- [Installation and Execution Guide](/docs/app_execution.md)
 - [Project Tracking](/docs/tracking.md)
+- [AI as a Development Ally](/docs/ai_docs/AI_usage.md)
 - [Authors](/docs/authors.md)
 - [License](/LICENSE)
