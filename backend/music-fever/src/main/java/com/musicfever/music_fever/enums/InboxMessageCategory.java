@@ -1,0 +1,6 @@
+package com.musicfever.music_fever.enums;
+
+public enum InboxMessageCategory {
+    ACCOUNT_ISSUES, CONNECTION, PLAYBACK_ISSUES, ROOM_ISSUES, PLAYLIST_ISSUES, BUG_REPORT, REPORT_A_USER,
+    FEATURE_REQUEST, PRIVACY_n_SECURITY, GENERAL_INQUIRY
+}

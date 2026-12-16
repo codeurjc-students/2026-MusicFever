@@ -1,14 +1,19 @@
 package com.musicfever.music_fever.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import com.musicfever.music_fever.model.queue.TrackQueue;
 import com.musicfever.music_fever.repository.TrackQueueRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.user.ActiveUserDTO;
+import com.musicfever.music_fever.dto.user.AdminUserDTO;
 import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
@@ -133,5 +138,52 @@ public class UserService {
             baseDTO.musicProvider(), baseDTO.profilePicture(), user.getRoles().contains("ADMIN")
         );
         return dto;
+    }
+
+    public int getNumberOfUsers() {
+        return (int) this.repository.count();
+    }
+
+    public int getNumberOfAdmins() {
+        return this.repository.countByRolesContaining("ADMIN");
+    }
+
+    public Page<AdminUserDTO> getUsersPage(String role, Pageable pageable) {
+        Page<UserEntity> page;
+        if (role == null){
+            page = this.repository.findAll(pageable);
+        } else {
+            page = this.repository.findByRolesContaining(role, pageable);
+        }   
+        return page.map(mapper::toAdminDTO);
+    }
+
+    public Page<AdminUserDTO> getUserSearch(String search, String role, Pageable pageable) {
+        Page<UserEntity> page;
+        if (role == null) {
+            page = this.repository
+                    .findByUsernameContainingIgnoreCaseOrEmailContainingIgnoreCase(search, search, pageable);
+        } else {
+            page = this.repository
+                    .findByUsernameContainingIgnoreCaseAndRolesContainingOrEmailContainingIgnoreCaseAndRolesContaining(
+                            search, role, search, role, pageable);
+        }
+
+        return page.map(mapper::toAdminDTO);
+    }
+
+    public void makeAdmin(Long userId) {
+        Optional<UserEntity> dto = this.repository.findById(userId);
+
+        if (dto.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
+        UserEntity user = dto.get();
+        List<String> roles = new ArrayList<>(user.getRoles());
+        roles.add("ADMIN");
+        user.setRoles(roles);
+
+        this.repository.save(user);
     }
 }

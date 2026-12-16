@@ -31,6 +31,7 @@ import org.springframework.data.domain.Pageable;
 
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
+import com.musicfever.music_fever.enums.TrackStatus;
 import com.musicfever.music_fever.exception.TrackNotFoundException;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
 import com.musicfever.music_fever.model.Album;
@@ -94,12 +95,12 @@ public class TrackServiceTest {
     @DisplayName("Find tracks containing a search string in its name")
     void givenSearchString_getTracksContainingSearch(String search, Track track){
         // When
-        when(repository.findByNameContainingIgnoreCase(search))
+        when(repository.findByNameContainingIgnoreCaseAndStatus(search, TrackStatus.AVAILABLE))
             .thenReturn(track == null ? List.of() : List.of(track));
         List<Track> result = this.service.searchName(search);
 
         // Then
-        verify(repository, times(1)).findByNameContainingIgnoreCase(anyString());
+        verify(repository, times(1)).findByNameContainingIgnoreCaseAndStatus(anyString(), TrackStatus.AVAILABLE);
         if (track == null){
             assertTrue(result.isEmpty());
         } else {
@@ -240,7 +241,7 @@ public class TrackServiceTest {
     @DisplayName("Get artist's popular tracks from the repository")
     void getArtistPopularTracks(){
         // When
-        when(this.repository.findTopTracksByArtist(artistTest.getId(), pageable))
+        when(this.repository.findTopTracksByArtistAndStatus(artistTest.getId(), TrackStatus.AVAILABLE, pageable))
             .thenReturn(new PageImpl<Track>(List.of(trackTestArray)));
 
         Page<TrackDTO> results = this.service.getArtistPopularTracks(artistTest, pageable);
@@ -257,7 +258,7 @@ public class TrackServiceTest {
     @DisplayName("Get album's tracklist from the repository")
     void getAlbumTracklist(){
         // When
-        when(this.repository.findByAlbumIdOrderByDiscNumberAscNumberAsc(albumTest.getId(), pageable))
+        when(this.repository.findByAlbumIdAndStatusOrderByDiscNumberAscNumberAsc(albumTest.getId(), TrackStatus.AVAILABLE,pageable))
             .thenReturn(new PageImpl<Track>(List.of(trackTestArray)));
 
         Page<TrackDTO> results = this.service.getAlbumTracklist(albumTest, pageable);

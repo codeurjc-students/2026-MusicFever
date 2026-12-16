@@ -6,6 +6,7 @@ import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import com.musicfever.music_fever.dto.track.AdminTrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
 import com.musicfever.music_fever.model.Track;
@@ -23,7 +24,10 @@ public interface TrackMapper {
     @Mapping(target = "discNumber", ignore = true)
     @Mapping(target = "totalDiscCount", ignore = true)
     @Mapping(target = "album", ignore = true)
+    @Mapping(target = "status", ignore = true)
     Track toDomain(TrackDTO trackDTO);
 
     TrackDisplayDTO toDisplayDTO(Track track);
+
+    AdminTrackDTO toAdminDisplayDTO(Track track);
 }
