@@ -111,6 +111,34 @@
 
                 </div>
             }
+        } @else if (mode() === 7) {
+            <div class="moderation-details">
+
+                <div class="track-status"
+                    [class.blocked]="blocked()"
+                    [class.available]="!blocked()">
+
+                    <span class="status-dot"></span>
+                    {{ blocked() ? 'Blocked' : 'Available' }}
+
+                </div>
+
+                <button class="moderation-button"
+                        [class.unblock-button]="blocked()"
+                        [class.block-button]="!blocked()"
+                        [disabled]="updating()"
+                        (click)="emitTrack()"
+                        [matTooltip]="blocked() ? 'Unblock track' : 'Block track'">
+
+                    <mat-icon>
+                        {{ blocked() ? 'lock_open' : 'block' }}
+                    </mat-icon>
+
+                    {{ blocked() ? 'Unblock' : 'Block' }}
+
+                </button>
+
+            </div>
         }
     </div>
 </div>

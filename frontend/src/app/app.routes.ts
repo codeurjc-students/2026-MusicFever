@@ -21,6 +21,7 @@ import { roomGuard } from './guards/room-guard';
 import { Overview } from './pages/rooms/room-overview/overview';
 import { ErrorPage } from './pages/error/error';
 import { authGuard } from './guards/auth-guard';
+import { AdminPortal } from './pages/admin-portal/admin-portal';
 
 export const routes: Routes = [
   {
@@ -32,6 +33,7 @@ export const routes: Routes = [
       { path: 'info', component: Info},
       { path: 'search', component: Search },
       { path: 'profile', component: Profile, canActivate: [authGuard] },
+      { path: 'admin-portal', component: AdminPortal, canActivate: [authGuard] },
       { path: 'artist/:id', component: ArtistPage },
       { path: 'album/:id', component: AlbumPage },
       { path: 'player', component: Player },

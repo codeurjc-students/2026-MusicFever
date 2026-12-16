@@ -23,3 +23,15 @@ export interface TrackPlayer {
   formatDuration: string;
   spotifyId: string | null;
 }
+
+export type ModerationTrack = Track & {
+  blocked: boolean;
+};
+
+export interface ModTrackPage{
+  content: ModerationTrack[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}

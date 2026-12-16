@@ -35,6 +35,25 @@
     padding-bottom: 4px;
 }
 
+.content #page-layout:has(> app-admin-portal) {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#page-layout app-admin-portal .mat-mdc-tab-body-wrapper {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+}
+
+#page-layout app-admin-portal .mat-mdc-tab-body-content {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
 .spotify-warning-dialog .mat-mdc-dialog-surface {
     background: transparent;
     border-radius: 24px;

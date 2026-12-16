@@ -1,6 +1,7 @@
 .app-layout {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 100vh;
   overflow: hidden;
 }

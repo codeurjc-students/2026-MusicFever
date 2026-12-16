@@ -8,11 +8,22 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   return authService.getCurrentUser().pipe(
-    map(user => user
-      ? true
-      : router.createUrlTree(['/login'], {
+    map(user => {
+      if (!user) {
+        return router.createUrlTree(['/login'], {
           queryParams: { returnUrl: state.url }
-        })
-    )
+        });
+      }
+
+      if (user.isAdmin && route.routeConfig?.path === 'profile') {
+        return router.createUrlTree(['/admin-portal']);
+      }
+
+      if (!user.isAdmin && route.routeConfig?.path === 'admin-portal') {
+        return router.createUrlTree(['/profile']);
+      }
+
+      return true;
+    })
   );
 };

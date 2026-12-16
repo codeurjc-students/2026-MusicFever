@@ -1,0 +1,75 @@
+<div class="container">
+    <div class="section-header">
+        <h4>Track Moderation</h4>
+        
+        <mat-button-toggle-group
+            class="section-filter"
+            aria-label="Track status"
+            [value]="trackFilter()"
+            (change)="changeFilter($event.value)">
+
+            <mat-button-toggle value="ALL">
+                All
+            </mat-button-toggle>
+
+            <mat-button-toggle value="AVAILABLE">
+                Available
+            </mat-button-toggle>
+
+            <mat-button-toggle value="BLOCKED">
+                Blocked
+            </mat-button-toggle>
+        </mat-button-toggle-group>
+    </div>
+
+    <hr>
+
+    <app-search-bar
+        [navigateOnSearch]="false"
+        (searchQuery)="search($event)" />
+
+    @if (actionError()) {
+        <span class="action-error" role="alert">
+            Unable to change track status
+        </span>
+    }
+
+    <div class="scroll-content">
+        @if (loading()) {
+            <div class="empty-state">
+                <mat-spinner diameter="35" />
+                <span>Loading tracks...</span>
+            </div>
+
+        } @else if (error()) {
+            <div class="empty-state">
+                <mat-icon>error_outline</mat-icon>
+                <span>Unable to load tracks</span>
+            </div>
+
+        } @else {
+            @for (track of tracks(); track track.id) {
+                <app-track-card
+                    [track]="track"
+                    [mode]="7"
+                    [blocked]="track.blocked"
+                    [updating]="updating()"
+                    (addTrack)="changeTrackStatus($event)" />
+            } @empty {
+                <div class="empty-state">
+                    <mat-icon>music_off</mat-icon>
+                    <span>No tracks found</span>
+                </div>
+            }
+        }
+    </div>
+
+    <mat-paginator
+        [length]="totalElements()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 20, 50]"
+        [showFirstLastButtons]="true"
+        (page)="onPageChange($event)"
+        aria-label="Select track page" />
+</div>

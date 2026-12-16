@@ -14,7 +14,11 @@
             </button>
 
           } @else {
-            <h4>Your Profile (admin debug: {{user.isAdmin}} )</h4>
+            @if (user.isAdmin){
+              <h4>Administrator Profile</h4>
+            } @else {
+              <h4>Your Profile</h4>
+            }
             <div class="gap"></div>
             <button matFab extended class="purple-btn" (click)="startEditing()">
               <mat-icon>edit</mat-icon>
