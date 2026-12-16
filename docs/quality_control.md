@@ -64,7 +64,6 @@ To be able to generate the JaCoCo report, its plugin should be on the `pom.xml` 
 - **__E2E Tests__**: test the user interface by verifying that the expected data is correctly displayed on the main page.
 
 #### Test Traceability
-
 | Test File | Type | Number of Tests |
 | --- | --- | --- |
 | `tracklist.spec.ts` | Unit | F00 - Minimal Functionality |
