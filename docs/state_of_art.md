@@ -47,3 +47,5 @@ Apple Music uses a cleaner and more spacious interface, with fewer elements comp
 The central area is dedicated to the content of the currently selected page and can be vertically scrolled. Compared with Spotify, the layout makes greater use of empty space and presents fewer controls and shortcuts simultaneously, resulting in a lower visual density.
 
 The music player is positioned at the bottom of the interface, remaining accessible while the user navigates through the different sections.
+
+[<-- Back to README](../README.md)

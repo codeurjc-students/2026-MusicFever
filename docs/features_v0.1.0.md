@@ -147,3 +147,5 @@ Instead of a Profile page, administrators have access to an Admin Portal, where 
 
 ## 🔗 External Links
 Through the images and links in the application's footer, users can access the Music Fever blog, GitHub repository and Instagram profile.
+
+[<-- Back to README](../README.md)

@@ -23,3 +23,5 @@ Last version: 0.1.0
 - Artist similarity graph
 - Advanced search functionality
 - Automated retrieval and import of newly released albums
+
+[<-- Back to README](../README.md)

@@ -31,3 +31,5 @@ In addition to the blog mentioned above, an Instagram account has also been crea
 
 > [!IMPORTANT]
 > The account is currently private in order to protect the project’s privacy, as it forms part of a Final Degree Project, and to preserve the integrity of the Spotify and Apple Music brands, even though their respective design and branding guidelines are being followed. Access therefore requires sending a follow request. However, there are currently no strict restrictions on accepting requests, and most will generally be approved. The account may be made public in the future.
+
+[<-- Back to README](../README.md)

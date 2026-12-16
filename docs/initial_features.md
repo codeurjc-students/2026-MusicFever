@@ -22,4 +22,5 @@
 - Advanced search functionality.
 - Automated retrieval and import of newly released albums.
 
+
 [<-- Back to README](../README.md)
