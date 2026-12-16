@@ -1,6 +1,8 @@
 # 📖 Installation, Execution and Development Guide
 
 ## 🐳 Docker Execution
+> TODO: docker execution guide
+
 ### 📦 Requirements
 ### ⚙️ Configuration
 ### ▶️ Run the Application
@@ -59,8 +61,10 @@ The default _application.properties_ file contains only configuration shared bet
 For local development, PostgreSQL must be running and the development database must exist before starting the backend: _musicfever_dev_
 
 #### Environment Variables
+> TODO: environment variables section
 
 #### Database Configuration
+> TODO: database config
 
 #### HTTPS Configuration
 The backend is served through HTTPS and requires a local Java keystore.
