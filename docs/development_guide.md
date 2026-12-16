@@ -5,9 +5,9 @@
 - [Technologies](#-technologies)
 - [Tools](#-tools)
 - [Architecture](#-architecture)
-- [Quality Control](#-quality-control)
+- [Quality Control](/docs/quality_control.md)
 - [Development Process](#-development-process)
-- [Local Execution](#-local-execution)
+- [Local Execution](/docs/app_execution.md)
 
 ## 📘 Introduction
 Music Fever is a web application based on a __Single-Page Application (SPA) architecture__. This means that the application loads a single HTML document and, as the user navigates or interacts with it, different parts of the content are dynamically updated in the browser using JavaScript — or TypeScript in this case. Instead of requesting a complete new page from the server for every interaction, the frontend retrieves the required data through API calls and updates the user interface dynamically.
@@ -31,7 +31,7 @@ At a high level, the application follows a __client-server architecture__. The f
 | Tests | Unit, integration and system (E2E) tests |
 | Testing Libraries | JUnit, AssertJ, Mockito, REST Assured, Selenium, Testcontainers, Vitest |
 | API Documentation | OpenAPI / Swagger UI |
-| Packaging Technology | Docker (TBD)|
+| Packaging Technology | Docker |
 | Deployment | Railway (TBD)|
 | Development Process | Iterative and incremental process using `git` as the version control system |
 | CI/CD | GitHub Actions |
@@ -112,6 +112,10 @@ flowchart LR
     DB -->|SQL Result| R
 ```
 
+Focusing on Music Fever, the following diagram illustrates the actual classes of the application's backend (all controllers, services, and repositories) and the relationships between them that enable the application to function.
+
+> TODO: DIAGRAMA ARQUITECTURA DEL SERVIDOR
+
 The frontend also follows a __monolithic architecture__, using services to communicate with the backend API.
 
 ```mermaid
@@ -131,10 +135,18 @@ flowchart LR
     API -->|JSON Response| H
 ```
 
+As can be seen, this monolithic architecture is internally organized using a layered architecture. The following diagram illustrates the actual components of the application's frontend and their interconnections.
+
+> TODO: DIAGRAMA ARQUITECTURA DEL CLIENTE
+
+Finally, the internal structure of the database is presented, showing the application's persistent entities along with their attributes and relationships.
+
+> TODO: MODELO DE DOMINIO
+
 ### 🚀 Deployment
 | Component | Port |
 | --- | --- |
-| Backend | 8080 |
+| Backend | 8443 |
 | Frontend | 4200 |
 | Database | 5432 |
 
@@ -146,117 +158,7 @@ The backend communicates with the __PostgreSQL__ database through _JDBC_, using 
 ### 🌐 API REST
 The backend exposes a `REST API` as communication method with the frontend. This API have been decoumented using `OPEN API (Swagger)` and the documenation can be accessible through this [link](https://raw.githack.com/codeurjc-students/2026-MusicFever/refs/heads/main/docs/api/index.html).
 
-## 🧪 Quality Control
-
-This section describes the quality control measures applied throughout the project.
-
-### ⚙️ Backend Tests
-
-- **__Unit Tests__**: test the business logic implemented in the service layer using mocked database dependencies.
-- **__Integration Tests__**: test the integration between the service layer and the database through the repository layer.
-- **__E2E Tests__**: test the REST API by verifying that the expected entity data is correctly retrieved.
-
-#### Test Traceability
-
-| Test | Type | Related Functionality |
-| --- | --- | --- |
-| `TrackServiceTest` | Unit | F00 - Minimal Functionality |
-| `TrackIntegrationTest` | Integration | F00 - Minimal Functionality |
-| `TrackE2ETest` | E2E | F00 - Minimal Functionality |
-
-#### Test Metrics
-| Metric | Value |
-| --- | ---: |
-| Unit Tests | 1 |
-| Integration Tests | 1 |
-| E2E Tests | 1 |
-| Total Tests | 3 |
-| Failed Tests | 0 |
-| Skipped Tests | 0 |
-
-`JaCoCo` has been used to analyze the code coverage achieved by the implemented tests:
-
-![JaCoCo report](./src/jacoco_phase2.png)
-
-> [!WARNING]
-> As can be seen, at the current stage of the project, test coverage does not yet reach the threshold required to be considered good code coverage. This is mainly due to methods such as `equals()` and `hashCode()` implemented in the application entities, which are not directly tested.
-
-To be able to generate the JaCoCo report, its plugin should be on the `pom.xml` file:
-```xml
-<plugin>
-    <groupId>org.jacoco</groupId>
-    <artifactId>jacoco-maven-plugin</artifactId>
-    <version>0.8.12</version>
-    <executions>
-        <execution>
-            <goals>
-                <goal>prepare-agent</goal>
-            </goals>
-        </execution>
-
-        <execution>
-            <id>report</id>
-            <phase>verify</phase>
-            <goals>
-                <goal>report</goal>
-            </goals>
-        </execution>
-    </executions>
-</plugin>
-```
-
-> [!NOTE]
-> The generation of the `JaCoCo` report is explained in the [local executions](#test-execution) section.
-
-### 🖼️ Frontend Tests
-
-- **__Unit Tests__**: test component functionality using mocked services or stores and a virtual DOM.
-- **__Integration Tests__**: test the integration between frontend components and the real REST API.
-- **__E2E Tests__**: test the user interface by verifying that the expected data is correctly displayed on the main page.
-
-#### Test Traceability
-
-| Test | Type | Related Functionality |
-| --- | --- | --- |
-| `tracklist.spec.ts` | Unit | F00 - Minimal Functionality |
-| `track.integration.spec.ts` | Integration | F00 - Minimal Functionality |
-| `TrackSystemTest` | System | F00 - Minimal Functionality |
-
-#### Test Metrics
-| Metric | Value |
-| --- | ---: |
-| Unit Tests | 1 |
-| Integration Tests | 1 |
-| E2E Tests | 1 |
-| Total Tests | 3 |
-| Failed Tests | 0 |
-| Skipped Tests | 0 |
-
-`Vitest` has been used to analyze the code coverage achieved by the implemented tests:
-
-![Frontend Coverage](./src/frontend_coverage.png)
-
-> [!NOTE]
-> The generation of the `Vitest` report is explained in the [local executions](#test-execution) section.
-
-### 🔍 Static Code Analysis
-
-In addition to test coverage analysis, the project has been integrated with **SonarCloud** to continuously monitor its code quality.
-
-#### Code Size Metrics
-
-The following metrics summarize the size of the current implementation:
-
-| Metric | Value |
-| --- | ---: |
-| Total Lines of Code | 259 |
-| Java | 182 |
-| TypeScript | 64 |
-| HTML | 13 |
-| Clases | 10 |
-
-These metrics correspond to the current development stage, which only includes the synchronization module of Music Fever.
-![Sonar ScreenShot](./src/sonar_phase2.png)
+> TODO: update URL
 
 ## 🔄 Development Process
 This section describes the main technical aspects of the project’s development process.
@@ -329,6 +231,8 @@ The following metrics correspond to the state of the repository at the time of s
 | Active Branches | 2 |
 | Merged pull requests | 5 |
 
+> TODO: update metrics
+
 ### ⚙️ Continuous Integration
 Continuous Integration is implemented using __GitHub Actions__, which automatically executes quality checks whenever relevant changes are pushed or proposed for integration into `main`.
 
@@ -340,282 +244,10 @@ The workflows that govern the development and quality control processes of this 
 | `full-quality` | Runs on pull requests targeting `main`. It executes unit, integration, and system (E2E) tests for both the backend and frontend, generates code coverage reports, and sends the analysis results to SonarCloud. This workflow can be configured as a required quality check so that the pull request cannot be merged if any validation fails. |
 | `sonar-main-analysis` | Runs whenever a commit is pushed to `main` and synchronizes the latest code quality analysis with SonarCloud. Under the adopted GitHub Flow strategy, commits to `main` should normally result from merged pull requests. |
 
-## ▶️ Local Execution
-The following steps describe how to run the application locally from the source code available in the repository.
-
-### 📦 Requirements
-
-Before running the application locally, make sure the following tools are installed:
-
-| Tool | Version | Purpose |
-|---|---:|---|
-| Java | 21 | Required to run the Spring Boot backend. |
-| Maven | 3.9+ | Used to manage backend dependencies, run the application, and execute backend tests. |
-| Node.js | 22+ | Required to run the Angular frontend. |
-| npm | 12.0.1 | Used to install and manage frontend dependencies. |
-| Angular CLI | 22.0.8 | Used to run and manage the Angular application. |
-| PostgreSQL | 16+ | Relational database used by the application during local development. |
-| Docker Desktop | Latest stable | Required to execute backend integration and E2E tests, since PostgreSQL test databases are created dynamically using Testcontainers. |
-
-### ⚙️ Execution Environments
-
-The backend uses different Spring profiles depending on the execution context. Each profile isolates the corresponding database configuration and prevents development and test data from interfering with each other.
-
-| Profile | Database | Purpose |
-|---|---|---|
-| `dev` | PostgreSQL | Local development and manual execution of the backend. |
-| `unit` | H2 in-memory database | Unit testing. |
-| `test` | PostgreSQL through Testcontainers | Backend integration and E2E tests. |
-| `system` | PostgreSQL | System tests executed with Selenium against a running backend and frontend. |
-
-The corresponding configuration files are located in:
-
-```text
-src/main/resources/
-├── application.properties
-├── application-dev.properties
-├── application-unit.properties
-├── application-test.properties
-└── application-system.properties
-```
-
-The default application.properties file contains only configuration shared between environments. The active profile must therefore be selected explicitly when the application is started.
-
-For local development, PostgreSQL must be running and the development database must exist before starting the backend: musicfever_dev
-
-### 📥 Clone the Repository
-Clone the repository to your local machine:
-```bash
-git clone https://github.com/codeurjc-students/2026-MusicFever.git
-```
-
-Then, move into the project directory:
-```bash
-cd 2026-MusicFever
-```
-
-### ⚡ Run the Application
-First, make sure the local PostgreSQL server is running and the `musicfever_dev` database is available.
-
-Navigate to the backend directory:
-```bash
-cd ./backend/music-fever
-```
-The backend is served through HTTPS and requires a local Java keystore.
-
-Generate the development keystore:
-```bash
-keytool -genkeypair \
-  -alias selfsigned \
-  -keyalg RSA \
-  -keysize 2048 \
-  -storetype JKS \
-  -keystore keystore.jks \
-  -storepass my_password \
-  -keypass my_password \
-  -validity 360 \
-  -dname "CN=localhost, OU=MusicFever, O=MusicFever, L=Madrid, ST=Madrid, C=ES" \
-  -ext "SAN=dns:localhost,ip:127.0.0.1"
-```
-The `keystore.jks` file contains private key material and must not be committed to the repository.
-
-Create a local `.env` file inside the backend directory containing the SSL passwords:
-```env
-SSL_KEYSTORE_PASSWORD=password
-SSL_KEY_PASSWORD=password
-```
-
-Both .env and keystore.jks must remain excluded from Git.
-Start the Spring Boot application using:
-
-```bash
-./run-dev.sh
-```
-
-The startup script loads the variables from `.env` and runs the application using the __dev__ profile:
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-The `dev` profile connects the application to the local PostgreSQL development database.
-
-Once started, the backend will be available locally at: [https://localhost:8443](https://localhost:8443)
-
-The development certificate is self-signed, so the browser may display a security warning the first time the backend is accessed. The certificate must be accepted locally before accessing the application through the browser.
-
-To run the frontend, open a new terminal and navigate to the frontend directory:
-```bash
-cd ./frontend
-```
-
-Install the dependencies:
-```bash
-npm install
-```
-
-Then, start the Angular development server:
-```bash
-ng serve
-```
-
-The web application will then be available locally at: [http://localhost:4200](http://localhost:4200)
-
-### 🌐 Interacting with the REST API
-The REST API can be tested using the **REST Client** extension for Visual Studio Code.
-
-To use this tool, the extension must first be installed in the IDE. Once installed, API requests can be defined in a `.http` file inside the project. This file contains the HTTP requests that will be sent to the server, including the required method (`GET`, `POST`, `PUT`, `DELETE`, etc.), endpoint, headers, and request body when necessary. Each request can be executed directly from Visual Studio Code by clicking the __Send Request__ option provided by the extension. The response returned by the backend is displayed inside the IDE, allowing the API endpoints to be tested without using an external application.
-
-An example file containing sample requests for some of the available REST API operations can be found in the following link: [REST API examples](../backend/music-fever/src/request/trackRequests.http)
-
-> [!Note]
-> Other tools such as __Postman__ can also be used to interact with the REST API. In that case, the required configurations (base URL, headers, authentication, request body, etc.) must be adapted according to the selected tool.
-
-### 🧪 Test Execution
-
-The project includes automated tests for both the backend and frontend applications.
-
-#### Backend Tests
-
-Backend tests are implemented using Spring Boot Test, JUnit, Mockito, REST Assured, H2, PostgreSQL, and Testcontainers.
-
-The backend test suite contains different types of tests:
-
-| Test type | Spring profile | Database |
-|---|---|---|
-| Unit | `unit` | H2 in-memory database |
-| Integration | `test` | PostgreSQL Testcontainer |
-| E2E | `test` | PostgreSQL Testcontainer |
-| System | `system` | PostgreSQL with externally running backend and frontend |
-
-To execute the standard backend test suite, navigate to the backend directory:
-
-```bash
-cd ./backend/music-fever
-```
-
-Before running the tests, make sure __Docker Desktop__ is running.
-
-Integration and E2E tests use __Testcontainers__, which automatically creates temporary PostgreSQL containers for the duration of the tests. These databases are isolated from the local development database and are automatically removed after the tests finish.
-
-Then, run:
-```bash
-mvn test
-```
-This command executes:
-- unit tests using H2;
-- integration tests using PostgreSQL through Testcontainers;
-- backend E2E tests using PostgreSQL through Testcontainers.
-
-System tests are excluded from the standard mvn test execution because they require both the backend and frontend applications to be running.
-
->[!IMPORTANT]
-> Docker must be available before executing `mvn test`. Otherwise, integration and E2E tests cannot create their PostgreSQL containers and will fail.
-
-If only unit tests need to be executed, Docker is not required. They can be run independently with:
-
-```bash
-mvn test -Dsurefire.includes="**/unit/**/*.java"
-```
-
-##### System Tests
-System tests use Selenium to interact with the complete application through the browser.
-
-Unlike integration and backend E2E tests, system tests do not start the application themselves. They require:
-1. a __PostgreSQL__ database configured for the system profile;
-2. the backend running on port `8443`;
-3. the frontend running on port `4200`.
-
-Make sure the local `keystore.jks` and the required _SSL_ environment variables are available.
-
-Start the backend using the system profile:
-```bash
-./run-system.sh
-```
-
-The startup script loads the variables from `.env` and runs the application using the __system__ profile:
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=system
-```
-
-Start the frontend in another terminal:
-```bash
-ng serve
-```
-
-Then execute the system tests with:
-```bash
-mvn test -Dgroups=system -Dtest.excludedGroups=
-```
-
-The `system` tests are tagged separately so that they are not executed as part of the normal backend test suite.
-
-#### Backend Test Coverage
-Code coverage reports are generated using **JaCoCo**. 
-
-Before running the complete backend verification process, make sure Docker Desktop is running because integration and E2E tests use PostgreSQL containers through Testcontainers.
-
-Run:
-```bash
-mvn clean verify
-```
-
-After execution, the generated HTML coverage report can be found at:
-```text
-target/site/jacoco/index.html
-```
-
-Opening this file in a browser provides detailed information about the covered classes, methods, and lines of code.
-
-#### Frontend Tests
-Frontend tests are implemented using Angular testing utilities and Vitest.
-
-To execute the frontend tests, navigate to the frontend directory:
-```bash
-cd ./frontend
-```
-
-Then, install the required dependencies (if not install on previous steps)
-```bash
-npm install
-```
-
-Run the frontend tests using:
-```bash
-NODE_TLS_REJECT_UNAUTHORIZED=0 npm test
-```
-
-or alternatively:
-```bash
-NODE_TLS_REJECT_UNAUTHORIZED=0 ng test
-```
-
-#### Frontend Test Coverage
-To generate the frontend test coverage report, run:
-```bash
-npm run test:coverage
-```
-
-The `NODE_TLS_REJECT_UNAUTHORIZED=0` configuration is used only in the local testing environment to allow the integration tests to communicate with the self-signed HTTPS backend.
-
-The coverage report will be generated in the following directory:
-```text
-coverage/
-```
-
-The HTML coverage report can be opened at:
-```text
-coverage/index.html
-```
-Coverage reports are generated locally and are not committed to the repository.
-
-### 🏷️ Make a Release
-Project releases are managed through the GitHub Releases system. To create a new release:
-1. Navigate to the __Releases__ section of the GitHub repository.
-2. Select __Create a new release__.
-3. Create a new version tag following semantic versioning principles (for example, `v1.0.0`).
-4. Add a title and a description summarizing the changes included in the release.
-5. Publish the release.
-
-Each release is associated with a specific Git commit, allowing the source code version corresponding to a delivered version of the application to be identified.
+### 🔄 Continuous Development
+> TODO: section
+
+### 🏷️ Versioning
+> TODO: section
 
 [<-- Back to README](../README.md)
