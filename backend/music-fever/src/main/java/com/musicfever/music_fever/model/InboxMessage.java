@@ -37,4 +37,14 @@ public class InboxMessage {
 
     public InboxMessage(){}
 
+    public InboxMessage(String username, String email, InboxMessageCategory category, String message){
+        this.username = username;
+        this.email = email;
+        this.category = category;
+        this.message = message;
+        this.createdAt = LocalDate.now();
+        this.read = false;
+        this.status = InboxMessageStatus.NEW;
+    }
+
 }

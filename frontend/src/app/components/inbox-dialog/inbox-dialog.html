@@ -9,7 +9,7 @@
         </h2>
 
         <span class="category">
-            {{ message.category.replaceAll('_', ' ') | titlecase }}
+            {{ (message.category ?? 'UNKNOWN').replaceAll('_', ' ') | titlecase }}
         </span>
     </div>
 
@@ -43,7 +43,7 @@
                         [class.resolved]="message.status === 'RESOLVED'">
 
                         <span class="status-dot"></span>
-                        {{ message.status.replaceAll('_', ' ') | titlecase }}
+                        {{ (message.category ?? 'UNKNOWN').replaceAll('_', ' ') | titlecase }}
                     </span>
 
                     <span class="read-status"> · {{ message.read ? 'Read' : 'Unread' }}</span>

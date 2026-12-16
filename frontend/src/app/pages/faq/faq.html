@@ -45,7 +45,7 @@
         <div class="contact-help">
             <mat-icon>chat_bubble_outline</mat-icon>
             <span>Still have questions?</span>
-            <a routerLink="/contact">Contact us</a>
+            <a (click)="contactUs(authService.currentUser())">Contact us</a>
         </div>
 
         <mat-paginator

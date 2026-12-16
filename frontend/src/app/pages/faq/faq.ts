@@ -8,16 +8,12 @@ import { FaqService } from '../../services/faq.services';
 import { Faq } from '../../model/faq.model';
 import { FaqCard } from '../../components/cards/faq-card/faq-card';
 import { AuthService } from '../../services/auth.services';
+import { MatDialog } from '@angular/material/dialog';
+import { ContactDialog, ContactUser } from '../../components/contact-dialog/contact-dialog';
 
 @Component({
     selector: 'app-faq',
-    imports: [
-        MatPaginatorModule,
-        FaqCard,
-        MatIconModule,
-        MatTooltipModule,
-        RouterLink
-    ],
+    imports: [ MatPaginatorModule, FaqCard, MatIconModule, MatTooltipModule ],
     templateUrl: './faq.html',
     styleUrl: './faq.css'
 })
@@ -70,6 +66,16 @@ export class FaqUI implements OnInit {
     deleteFaq(id: number): void {
         this.faqService.deleteFaq(id).subscribe(() => {
             this.loadFaqs();
+        });
+    }
+
+    private readonly dialog = inject(MatDialog);
+    contactUs(user: ContactUser | null): void {
+        this.dialog.open(ContactDialog, {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: user
         });
     }
 }

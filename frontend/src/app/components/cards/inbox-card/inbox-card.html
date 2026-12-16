@@ -21,7 +21,7 @@
 
     <div class="inbox-content">
         <span class="inbox-category">
-            {{ message().category.replaceAll('_', ' ') | titlecase }}
+            {{ (message().category ?? 'UNKNOWN').replaceAll('_', ' ') | titlecase }}
         </span>
 
         <p class="inbox-message" [matTooltip]="message().message">
@@ -40,7 +40,7 @@
 
         <span class="status-dot"></span>
 
-        {{ message().status.replaceAll('_', ' ') | titlecase }}
+        {{ (message().category ?? 'UNKNOWN').replaceAll('_', ' ') | titlecase }}
     </div>
 
     <button class="purple-btn inbox-open-button"

@@ -19,7 +19,6 @@ public interface UserMapper {
     
     List<ActiveUserDTO> toPrincipalDTOs(Collection<UserEntity> users);
 
-    @Mapping(target = "email", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "password", ignore = true)
     @Mapping(target = "profilePicture", ignore = true)

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.musicfever.music_fever.controller.InboxController.InboxMessageRequest;
 import com.musicfever.music_fever.dto.inbox.InboxMessageDTO;
 import com.musicfever.music_fever.enums.InboxMessageStatus;
 import com.musicfever.music_fever.exception.InboxMessageNotFoundException;
@@ -33,11 +34,11 @@ public class InboxService {
         Page<InboxMessage> page;
 
         if (filter == null){
-            page = this.repository.findAll(pageable);
+            page = this.repository.findAllOrderByCreatedAtDesc(pageable);
         } else if (filter.equals("UNREAD")){
-            page = this.repository.findByReadFalse(pageable);
+            page = this.repository.findByReadFalseOrderByCreatedAtDesc(pageable);
         } else if (filter.equals("RESOLVED")){
-            page = this.repository.findByStatus(InboxMessageStatus.RESOLVED, pageable);
+            page = this.repository.findByStatusOrderByCreatedAtDesc(InboxMessageStatus.RESOLVED, pageable);
         } else {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid inbox filter");
         }
@@ -64,6 +65,17 @@ public class InboxService {
         }
         InboxMessage message = op.get();
         message.setStatus(InboxMessageStatus.RESOLVED);
+        this.repository.save(message);
+    }
+
+    public void addMessage(InboxMessageRequest request) {
+        InboxMessage message = new InboxMessage(
+            request.username(),
+            request.email(),
+            request.category(),
+            request.message()
+        );
+
         this.repository.save(message);
     }
     

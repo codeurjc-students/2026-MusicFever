@@ -10,7 +10,9 @@ import com.musicfever.music_fever.model.InboxMessage;
 public interface InboxRepository extends JpaRepository<InboxMessage, Long>{
     public int countByReadFalse();
 
-    public Page<InboxMessage> findByReadFalse(Pageable pageable);
+    public Page<InboxMessage> findByReadFalseOrderByCreatedAtDesc(Pageable pageable);
 
-    public Page<InboxMessage> findByStatus(InboxMessageStatus resolved, Pageable pageable);
+    public Page<InboxMessage> findByStatusOrderByCreatedAtDesc(InboxMessageStatus resolved, Pageable pageable);
+
+    public Page<InboxMessage> findAllOrderByCreatedAtDesc(Pageable pageable);
 }

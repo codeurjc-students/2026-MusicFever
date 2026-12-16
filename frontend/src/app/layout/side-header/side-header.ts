@@ -8,6 +8,8 @@ import {MatSlideToggle} from '@angular/material/slide-toggle';
 import { MenuItem } from '../../components/menu-item/menu-item';
 import { AuthService } from '../../services/auth.services';
 import { SearchService } from '../../services/search.services';
+import { MatDialog } from '@angular/material/dialog';
+import { ContactDialog, ContactUser } from '../../components/contact-dialog/contact-dialog';
 
 @Component({
   selector: 'app-side-header',
@@ -49,8 +51,14 @@ export class SideHeader {
     this.router.navigate(['/info']);
   }
 
-  contactUs() {
-    // Pending implementation
+  private readonly dialog = inject(MatDialog);
+  contactUs(user: ContactUser | null): void {
+    this.dialog.open(ContactDialog, {
+      width: '500px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: user
+    });
   }
 
   readonly isProfileActive = isActive('/profile', this.router);

@@ -1,5 +1,6 @@
 export interface ActiveUser {
   username: string;
+  email: string;
   profilePicture: string;
   isAdmin: boolean;
 }
