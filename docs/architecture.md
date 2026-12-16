@@ -490,9 +490,500 @@ flowchart LR
 
 As can be seen, this monolithic architecture is internally organized using a layered architecture. The following diagram illustrates the actual components of the application's frontend and their interconnections.
 
-> TODO: DIAGRAMA ARQUITECTURA DEL CLIENTE
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class Login
+        class Register
+        class ErrorPage
+        class FaqPage
+        class HomePage
+        class InfoPage
+        class PrivacyPage
+        class TermsPage
+        class PlayerPage
+        class PlaylistPage
+        class ProfilePage
+        class SearchPage
+        class ArtistPage
+        class AlbumPage
+        class RoomLobbyPage
+        class RoomPage
+    }
 
-Finally, the internal structure of the database is presented, showing the application's persistent entities along with their attributes and relationships.
+    namespace Components {
+        class EmailInput
+        class PasswordInput
+        class UsernameInput
+        class AlbumCard
+        class ArtistCard
+        class ParticipantCard
+        class RoomCard
+        class PlaylistCard
+        class RoomCard
+        class TrackCard
+        class MenuItem
+        class MiniPlayer
+        class PlayerComponent
+        class PlaylistSelector
+        class RestrictedAccess
+        class RoomOverview
+        class SearchBar
+        class SearchComponent
+        class SpotifyWarningDialog
+    }
+
+    namespace Layout {
+        class MainLayout
+        class Footer
+        class SideHeader
+        class TopHeader
+    }
+
+    namespace Services {
+        class AlbumService
+        class ArtistService
+        class PlayerStateService
+        class PlaylistService
+        class QueueService
+        class RoomPlayerStateService
+        class RoomService
+        class SearchService
+        class SpotifyPlaybackService
+        class SpotifyService
+        class TrackService
+        class UserService
+        class AuthService
+    }
+
+    EmailInput --> Login
+    PasswordInput --> Login
+    UsernameInput --> Login
+    Login --> AuthService
+
+    EmailInput --> Register
+    PasswordInput --> Register
+    UsernameInput --> Register
+    Register --> AuthService
+
+    PlaylistCard --> PlayerStateService
+
+    TrackCard --> QueueService
+    TrackCard --> PlayerStateService
+    TrackCard --> PlaylistService
+    TrackCard --> AuthService
+    TrackCard --> SearchService
+
+    MiniPlayer --> PlayerStateService
+
+    PlayerComponent --> PlayerStateService
+    PlayerComponent --> RoomPlayerStateService
+    PlayerComponent --> SpotifyPlaybackService
+
+    PlaylistSelector --> PlaylistService
+    PlaylistCard --> PlaylistSelector
+
+    RoomOverview --> RoomService
+    TrackCard --> RoomOverview
+    ParticipantCard --> RoomOverview
+
+    SearchBar --> SearchService
+
+    SearchComponent --> ArtistService
+    SearchComponent --> AlbumService
+    SearchComponent --> SearchService
+    SearchBar --> SearchComponent
+    ArtistCard --> SearchComponent
+    AlbumCard --> SearchComponent
+    TrackCard --> SearchComponent
+
+    Footer --> MainLayout
+    SideHeader --> MainLayout
+    TopHeader --> MainLayout
+
+    MenuItem --> SideHeader
+    SideHeader --> AuthService
+    SideHeader --> SearchService
+
+    MiniPlayer --> TopHeader
+    SearchBar --> TopHeader
+    TopHeader --> AuthService
+
+    HomePage --> AuthService
+
+    PlayerPage --> PlayerStateService
+    TrackCard --> PlayerPage
+    PlayerPage --> AuthService
+    PlayerComponent --> PlayerPage
+    PlaylistSelector --> PlayerPage
+    RestrictedAccess --> PlayerPage
+
+    PlaylistPage --> PlaylistService
+    TrackCard --> PlaylistPage
+    SearchComponent --> PlaylistPage
+    PlaylistPage --> AuthService
+    RestrictedAccess --> PlaylistPage
+
+    ProfilePage --> UserService
+    ProfilePage --> AuthService
+    ProfilePage --> SpotifyService
+    ProfilePage --> SpotifyPlaybackService
+    RoomCard --> ProfilePage
+    RoomOverview --> ProfilePage
+
+    RoomLobbyPage --> AuthService
+    RoomLobbyPage --> RoomService
+    RoomLobbyPage --> SpotifyService
+    RestrictedAccess --> RoomLobbyPage
+    PlaylistSelector --> RoomLobbyPage
+    SpotifyWarningDialog --> RoomLobbyPage
+
+    RoomPage --> RoomService
+    PlayerComponent --> RoomPage
+    SearchComponent --> RoomPage
+    TrackCard --> RoomPage
+    RoomPage --> SpotifyPlaybackService
+    RoomPage --> RoomPlayerStateService
+
+    SearchPage --> SearchService
+    ArtistCard --> SearchPage
+    AlbumCard --> SearchPage
+    TrackCard --> SearchPage
+
+    TrackCard --> AlbumPage
+    AlbumPage --> AlbumService
+
+    ArtistPage --> ArtistService
+    AlbumCard --> ArtistPage
+    TrackCard --> ArtistPage
+```
+
+As with the server-side class diagram, the client-side class diagram is extensive and complex. Therefore, it has been divided into smaller subdiagrams organized by application views and functionalities to improve readability and facilitate understanding.
+
+### 1. Authentication & Registration
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class Login
+        class Register
+    }
+
+    namespace Components {
+        class EmailInput
+        class PasswordInput
+        class UsernameInput
+    }
+
+    namespace Services {
+        class AuthService
+    }
+
+    EmailInput --> Login
+    PasswordInput --> Login
+    UsernameInput --> Login
+    Login --> AuthService
+
+    EmailInput --> Register
+    PasswordInput --> Register
+    UsernameInput --> Register
+    Register --> AuthService
+```
+
+### 2. Public Pages
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class ErrorPage
+        class FaqPage
+        class HomePage
+        class InfoPage
+        class PrivacyPage
+        class TermsPage
+    }
+
+    namespace Services {
+        class AuthService
+    }
+
+    HomePage --> AuthService
+```
+
+### 3. Application Layout
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Components {
+        class MenuItem
+        class MiniPlayer
+        class SearchBar
+    }
+
+    namespace Layout {
+        class MainLayout
+        class Footer
+        class SideHeader
+        class TopHeader
+    }
+
+    namespace Services {
+        class AuthService
+        class SearchService
+    }
+
+    Footer --> MainLayout
+    SideHeader --> MainLayout
+    TopHeader --> MainLayout
+
+    MenuItem --> SideHeader
+    SideHeader --> AuthService
+    SideHeader --> SearchService
+
+    MiniPlayer --> TopHeader
+    SearchBar --> TopHeader
+    TopHeader --> AuthService
+```
+
+### 4. Playback Components
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Components {
+        class PlaylistCard
+        class TrackCard
+        class MiniPlayer
+        class PlayerComponent
+        class PlaylistSelector
+    }
+
+    namespace Services {
+        class PlayerStateService
+        class PlaylistService
+        class QueueService
+        class RoomPlayerStateService
+        class SearchService
+        class SpotifyPlaybackService
+        class TrackService
+        class AuthService
+    }
+
+    PlaylistCard --> PlayerStateService
+
+    TrackCard --> QueueService
+    TrackCard --> PlayerStateService
+    TrackCard --> PlaylistService
+    TrackCard --> AuthService
+    TrackCard --> SearchService
+
+    MiniPlayer --> PlayerStateService
+
+    PlayerComponent --> PlayerStateService
+    PlayerComponent --> RoomPlayerStateService
+    PlayerComponent --> SpotifyPlaybackService
+
+    PlaylistSelector --> PlaylistService
+    PlaylistCard --> PlaylistSelector
+```
+
+### 5. Music Catalogue & Search
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class SearchPage
+        class ArtistPage
+        class AlbumPage
+    }
+
+    namespace Components {
+        class AlbumCard
+        class ArtistCard
+        class TrackCard
+        class SearchBar
+        class SearchComponent
+    }
+
+    namespace Services {
+        class AlbumService
+        class ArtistService
+        class SearchService
+    }
+
+    SearchBar --> SearchService
+
+    SearchComponent --> ArtistService
+    SearchComponent --> AlbumService
+    SearchComponent --> SearchService
+    SearchBar --> SearchComponent
+    ArtistCard --> SearchComponent
+    AlbumCard --> SearchComponent
+    TrackCard --> SearchComponent
+
+    SearchPage --> SearchService
+    ArtistCard --> SearchPage
+    AlbumCard --> SearchPage
+    TrackCard --> SearchPage
+
+    TrackCard --> AlbumPage
+    AlbumPage --> AlbumService
+
+    ArtistPage --> ArtistService
+    AlbumCard --> ArtistPage
+    TrackCard --> ArtistPage
+```
+
+### 6. Player & Playlist Management
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class PlayerPage
+        class PlaylistPage
+    }
+
+    namespace Components {
+        class TrackCard
+        class PlayerComponent
+        class PlaylistSelector
+        class RestrictedAccess
+        class SearchComponent
+    }
+
+    namespace Services {
+        class PlayerStateService
+        class PlaylistService
+        class AuthService
+    }
+
+    PlayerPage --> PlayerStateService
+    TrackCard --> PlayerPage
+    PlayerPage --> AuthService
+    PlayerComponent --> PlayerPage
+    PlaylistSelector --> PlayerPage
+    RestrictedAccess --> PlayerPage
+
+    PlaylistPage --> PlaylistService
+    TrackCard --> PlaylistPage
+    SearchComponent --> PlaylistPage
+    PlaylistPage --> AuthService
+    RestrictedAccess --> PlaylistPage
+```
+
+### 7. User Profile
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class ProfilePage
+    }
+
+    namespace Components {
+        class RoomCard
+        class RoomOverview
+    }
+
+    namespace Services {
+        class UserService
+        class AuthService
+        class SpotifyService
+        class SpotifyPlaybackService
+    }
+
+    ProfilePage --> UserService
+    ProfilePage --> AuthService
+    ProfilePage --> SpotifyService
+    ProfilePage --> SpotifyPlaybackService
+    RoomCard --> ProfilePage
+    RoomOverview --> ProfilePage
+```
+
+### 8. Rooms & Collaborative Playback
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class RoomLobbyPage
+        class RoomPage
+    }
+
+    namespace Components {
+        class ParticipantCard
+        class TrackCard
+        class PlayerComponent
+        class PlaylistSelector
+        class RestrictedAccess
+        class RoomOverview
+        class SearchComponent
+        class SpotifyWarningDialog
+    }
+
+    namespace Services {
+        class RoomPlayerStateService
+        class RoomService
+        class SpotifyPlaybackService
+        class SpotifyService
+        class AuthService
+    }
+
+    RoomOverview --> RoomService
+    TrackCard --> RoomOverview
+    ParticipantCard --> RoomOverview
+
+    RoomLobbyPage --> AuthService
+    RoomLobbyPage --> RoomService
+    RoomLobbyPage --> SpotifyService
+    RestrictedAccess --> RoomLobbyPage
+    PlaylistSelector --> RoomLobbyPage
+    SpotifyWarningDialog --> RoomLobbyPage
+
+    RoomPage --> RoomService
+    PlayerComponent --> RoomPage
+    SearchComponent --> RoomPage
+    TrackCard --> RoomPage
+    RoomPage --> SpotifyPlaybackService
+    RoomPage --> RoomPlayerStateService
+```
+
+## 🗃️ Domain Model
+The following diagram illustrates the application's domain model, representing its persistent entities, their attributes, and the relationships between them.
 
 > TODO: MODELO DE DOMINIO
 
