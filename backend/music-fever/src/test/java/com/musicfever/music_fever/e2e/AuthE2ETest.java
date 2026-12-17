@@ -120,7 +120,7 @@ public class AuthE2ETest {
         response.then()
             .statusCode(409)
             .body("status", is("FAILURE"))
-            .body("message", is("Username or password not valid"));
+            .body("message", is("Invalid username or password"));
     }
 
     /* Register */
@@ -317,7 +317,7 @@ public class AuthE2ETest {
         response.then()
             .statusCode(409)
             .body("status", is("FAILURE"))
-            .body("message", is("Username or password not valid"));
+            .body("message", is("Invalid username or password"));
     }
 
     @Test

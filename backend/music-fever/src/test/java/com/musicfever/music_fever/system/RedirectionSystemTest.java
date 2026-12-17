@@ -265,20 +265,11 @@ public class RedirectionSystemTest {
         // Then
         String errorMessage = getAuthenticationError();
 
-        assertThat(driver.getCurrentUrl())
-                .isEqualTo(BASE_URL + "/login");
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/login");
+        assertThat(errorMessage).isEqualTo("Invalid email or password");
+        assertThat(driver.findElement(By.id("login-form")).isDisplayed()).isTrue();
 
-        if (existingUser) {
-            assertThat(errorMessage).isNotBlank();
-        } else {
-            assertThat(errorMessage).isEqualTo("Invalid username or email");
-        }
-
-        assertThat(driver.findElement(By.id("login-form")).isDisplayed())
-                .isTrue();
-
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.id("login-button")));
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("login-button")));
 
         assertThat(driver.findElements(By.id("error-number"))).isEmpty();
 
