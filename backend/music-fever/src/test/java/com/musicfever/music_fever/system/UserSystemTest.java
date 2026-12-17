@@ -27,6 +27,8 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import com.musicfever.music_fever.utils.FormatUtils;
+
 public class UserSystemTest {
     private static final String BASE_URL = "http://localhost:4200";
     private static final String PASSWORD = "passTest123";
@@ -196,7 +198,7 @@ public class UserSystemTest {
 
         checkProfileField("Username", username);
         checkProfileField("Email", email);
-        checkProfileField("Member since", LocalDate.now().toString());
+        checkProfileField("Member since", FormatUtils.formatDate(LocalDate.now()));
 
         // Check the default profile picture
         WebElement profilePicture = driver.findElement(By.cssSelector(".profile-info img#profile-picture"));
