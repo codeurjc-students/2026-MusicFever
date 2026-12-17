@@ -56,6 +56,9 @@ classDiagram
         class RoomController
         class SearchController
         class SpotifyController
+        class FaqController
+        class InboxController
+        class AdminController
     }
 
     namespace Services {
@@ -75,6 +78,9 @@ classDiagram
         class RoomService
         class SearchService
         class UserLoginService
+        class FaqService
+        class InboxService
+        class AdminService
     }
 
     namespace Repositories {
@@ -86,6 +92,8 @@ classDiagram
         class TrackRepository
         class UserRepository
         class PlaylistRepository
+        class FaqRepository
+        class InboxRepository
     }
 
     namespace Models {
@@ -100,6 +108,8 @@ classDiagram
         class SpotifyConnection
         class RoomQueue
         class TrackQueue
+        class FAQ
+        class InboxMessage
     }
 
     namespace External APIs {
@@ -122,6 +132,9 @@ classDiagram
     SpotifyController --> SpotifyPlaybackService
     UserController --> RoomService
     UserController --> UserService
+    AdminController --> AdminService
+    FaqController --> FaqService
+    InboxController --> InboxService
 
     ApiService --> SpotifyService
     ApiService --> iTunesService
@@ -158,6 +171,13 @@ classDiagram
     TrackService --> MusicService
     UserService --> UserRepository
     UserService --> TrackQueueRepository
+    FaqService --> FaqRepository
+    FaqService --> UserService
+    InboxService --> InboxRepository
+    AdminService --> UserService
+    AdminService --> RoomService
+    AdminService --> TrackService
+    AdminService --> InboxService
 
     AlbumRepository <-- Album
     ArtistRepository <-- Artist
@@ -167,6 +187,9 @@ classDiagram
     TrackQueueRepository <-- TrackQueue
     TrackRepository <-- Track
     UserRepository <-- User
+    FaqRepository <-- FAQ
+    InboxRepository <-- InboxMessage
+
 
     Artist *-- Album
     Album *-- Track
@@ -468,6 +491,74 @@ classDiagram
     RoomQueue o-- RoomTrack
 ```
 
+### User Support & Communication
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Controllers {
+        class FaqController
+        class InboxController
+    }
+
+    namespace Services {
+        class UserService
+        class FaqService
+        class InboxService
+    }
+
+    namespace Repositories {
+        class FaqRepository
+        class InboxRepository
+    }
+
+    namespace Models {
+        class FAQ
+        class InboxMessage
+    }
+
+    FaqController --> FaqService
+    InboxController --> InboxService
+
+    FaqService --> FaqRepository
+    FaqService --> UserService
+    InboxService --> InboxRepository
+
+    FaqRepository <-- FAQ
+    InboxRepository <-- InboxMessage
+```
+
+### Administration & Moderation
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Controllers {
+        class AdminController
+    }
+
+    namespace Services {
+        class UserService
+        class TrackService
+        class RoomService
+        class InboxService
+        class AdminService
+    }
+
+    AdminController --> AdminService
+
+    AdminService --> UserService
+    AdminService --> RoomService
+    AdminService --> TrackService
+    AdminService --> InboxService
+```
+
 ## 🖥️ Frontend Architecture
 The frontend also follows a __monolithic architecture__, using services to communicate with the backend API.
 
@@ -514,6 +605,7 @@ classDiagram
         class AlbumPage
         class RoomLobbyPage
         class RoomPage
+        class AdminPortalPage
     }
 
     namespace Components {
@@ -536,6 +628,13 @@ classDiagram
         class SearchBar
         class SearchComponent
         class SpotifyWarningDialog
+        class ProfileInformation
+        class UserCard
+        class InboxCard
+        class TrackModeration
+        class InboxDialog
+        class ContactDialog
+        class FaqCard
     }
 
     namespace Layout {
@@ -559,6 +658,9 @@ classDiagram
         class TrackService
         class UserService
         class AuthService
+        class ContactService
+        class AdminService
+        class FaqService
     }
 
     EmailInput --> Login
@@ -579,6 +681,12 @@ classDiagram
     TrackCard --> AuthService
     TrackCard --> SearchService
 
+    InboxDialog --> InboxCard
+
+    ContactDialog --> ContactService
+
+    InboxDialog --> AdminService
+
     MiniPlayer --> PlayerStateService
 
     PlayerComponent --> PlayerStateService
@@ -587,6 +695,14 @@ classDiagram
 
     PlaylistSelector --> PlaylistService
     PlaylistCard --> PlaylistSelector
+
+    ProfileInformation --> UserService
+    ProfileInformation --> AuthService
+    ProfileInformation --> SpotifyPlaybackService
+
+    TrackCard --> TrackModeration
+    SearchBar --> TrackModeration
+    TrackModeration --> AdminService
 
     RoomOverview --> RoomService
     TrackCard --> RoomOverview
@@ -609,12 +725,27 @@ classDiagram
     MenuItem --> SideHeader
     SideHeader --> AuthService
     SideHeader --> SearchService
+    ContactDialog --> SideHeader
 
     MiniPlayer --> TopHeader
     SearchBar --> TopHeader
     TopHeader --> AuthService
 
     HomePage --> AuthService
+
+    ContactDialog --> InfoPage
+
+    ProfileInformation --> AdminPortalPage
+    InboxCard --> AdminPortalPage
+    UserCard --> AdminPortalPage
+    TrackModeration --> AdminPortalPage
+    AdminPortalPage --> UserService
+    AdminPortalPage --> AdminService
+
+    ContactDialog --> FaqPage
+    FaqCard --> FaqPage
+    FaqPage --> AuthService
+    FaqPage --> FaqService
 
     PlayerPage --> PlayerStateService
     TrackCard --> PlayerPage
@@ -635,6 +766,7 @@ classDiagram
     ProfilePage --> SpotifyPlaybackService
     RoomCard --> ProfilePage
     RoomOverview --> ProfilePage
+    ProfileInformation --> ProfilePage
 
     RoomLobbyPage --> AuthService
     RoomLobbyPage --> RoomService
@@ -716,11 +848,26 @@ classDiagram
         class TermsPage
     }
 
+    namespace Components {
+        class ContactDialog
+        class FaqCard
+    }
+
     namespace Services {
         class AuthService
+        class ContactService
+        class FaqService
     }
 
     HomePage --> AuthService
+
+    ContactDialog --> ContactService
+    ContactDialog --> InfoPage
+
+    ContactDialog --> FaqPage
+    FaqCard --> FaqPage
+    FaqPage --> AuthService
+    FaqPage --> FaqService
 ```
 
 ### 3. Application Layout
@@ -735,6 +882,7 @@ classDiagram
         class MenuItem
         class MiniPlayer
         class SearchBar
+        class ContactDialog
     }
 
     namespace Layout {
@@ -756,6 +904,7 @@ classDiagram
     MenuItem --> SideHeader
     SideHeader --> AuthService
     SideHeader --> SearchService
+    ContactDialog --> SideHeader
 
     MiniPlayer --> TopHeader
     SearchBar --> TopHeader
@@ -914,6 +1063,7 @@ classDiagram
     namespace Components {
         class RoomCard
         class RoomOverview
+        class ProfileInformation
     }
 
     namespace Services {
@@ -923,12 +1073,17 @@ classDiagram
         class SpotifyPlaybackService
     }
 
+    ProfileInformation --> UserService
+    ProfileInformation --> AuthService
+    ProfileInformation --> SpotifyPlaybackService
+
     ProfilePage --> UserService
     ProfilePage --> AuthService
     ProfilePage --> SpotifyService
     ProfilePage --> SpotifyPlaybackService
     RoomCard --> ProfilePage
     RoomOverview --> ProfilePage
+    ProfileInformation --> ProfilePage
 ```
 
 ### 8. Rooms & Collaborative Playback
@@ -980,6 +1135,48 @@ classDiagram
     TrackCard --> RoomPage
     RoomPage --> SpotifyPlaybackService
     RoomPage --> RoomPlayerStateService
+```
+
+### 9. Administration & Moderation
+```mermaid
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    namespace Pages {
+        class AdminPortalPage
+    }
+
+    namespace Components {
+        class ProfileInformation
+        class UserCard
+        class InboxCard
+        class InboxDialog
+        class TrackModeration
+        class TrackCard
+        class SearchBar
+    }
+
+    namespace Services {
+        class AdminService
+        class UserService
+    }
+
+    InboxDialog --> InboxCard
+    InboxDialog --> AdminService
+
+    TrackCard --> TrackModeration
+    SearchBar --> TrackModeration
+    TrackModeration --> AdminService
+
+    ProfileInformation --> AdminPortalPage
+    InboxCard --> AdminPortalPage
+    UserCard --> AdminPortalPage
+    TrackModeration --> AdminPortalPage
+    AdminPortalPage --> UserService
+    AdminPortalPage --> AdminService
 ```
 
 ## 🗃️ Domain Model
