@@ -51,15 +51,7 @@ public class UserController {
 
     @GetMapping("/profile")
     public ResponseEntity<UserDTO> getUserProfile(Authentication auth) {
-        String username = auth.getName();
-        Optional<UserEntity> user = userService.findByUsername(username);
-
-        if (user.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        UserDTO dto = mapper.toDTO(user.get());
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(this.userService.findUserDTOByUsername(auth.getName()));
     }
 
     @PatchMapping("")

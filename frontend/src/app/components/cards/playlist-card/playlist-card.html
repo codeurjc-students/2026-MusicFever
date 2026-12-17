@@ -25,9 +25,11 @@
                     <mat-icon>play_arrow</mat-icon>
                 </button>
 
-                <button class="bubble" (click)="edit()">
-                    <mat-icon>edit</mat-icon>
-                </button>
+                @if (!adminPlaylist()){
+                    <button class="bubble" (click)="edit()">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                }
             </div>
         }
     </div>

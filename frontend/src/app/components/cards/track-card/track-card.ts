@@ -32,6 +32,8 @@ export class TrackCard {
   roomTrack = input<RoomTrack | null>(null);
   addTrack = output<Track>();
   deleteTrack = output<Track>();
+  blocked = input<boolean>(false);
+  updating = input<boolean>(false);
 
   /*
     Mode 1: search display

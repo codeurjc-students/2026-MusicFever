@@ -9,8 +9,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
+import com.musicfever.music_fever.dto.track.AdminTrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
+import com.musicfever.music_fever.enums.TrackStatus;
 import com.musicfever.music_fever.exception.TrackNotFoundException;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
 import com.musicfever.music_fever.model.Album;
@@ -39,7 +41,7 @@ public class TrackService {
     }
 
     public List<Track> searchName(String searchString) {
-        return this.repository.findByNameContainingIgnoreCase(searchString);
+        return this.repository.findByNameContainingIgnoreCaseAndStatus(searchString, TrackStatus.AVAILABLE);
     }
 
     public List<Track> searchTracks(List<SpotifyTrackDTO> tracks) {
@@ -61,12 +63,13 @@ public class TrackService {
     }
 
     public Page<TrackDTO> getArtistPopularTracks(Artist artist, Pageable pageable) {
-        Page<Track> page = this.repository.findTopTracksByArtist(artist.getId(), pageable);
+        Page<Track> page = this.repository.findTopTracksByArtistAndStatus(artist.getId(), TrackStatus.AVAILABLE, pageable);
         return page.map(mapper::toDTO);
     }
 
     public Page<TrackDTO> getAlbumTracklist(Album album, Pageable pageable) {
-        Page<Track> page = this.repository.findByAlbumIdOrderByDiscNumberAscNumberAsc(album.getId(), pageable);
+        Page<Track> page = 
+            this.repository.findByAlbumIdAndStatusOrderByDiscNumberAscNumberAsc(album.getId(), TrackStatus.AVAILABLE , pageable);
         return page.map(mapper::toDTO);
     }
 
@@ -102,5 +105,45 @@ public class TrackService {
             tracks.add(this.getTrackById(dto.id()));
         }
         return tracks;
+    }
+
+    public int getNumberOfBlockedTracks() {
+        return this.repository.countByStatus(TrackStatus.BLOCKED);
+    }
+
+    public Page<AdminTrackDTO> getTracksBySearch(String search, TrackStatus filter, Pageable pageable) {
+        Page<Track> page;
+        if (filter == null){
+            page = this.repository.findByNameContainingIgnoreCase(search, pageable);
+        } else {
+            page = this.repository.findByNameContainingIgnoreCaseAndStatus(search, filter, pageable);
+        }
+        return page.map(mapper::toAdminDisplayDTO);
+    }
+
+    public Page<AdminTrackDTO> getTracksByFilter(TrackStatus filter, Pageable pageable) {
+        Page<Track> page;
+        if (filter == null){
+            page = this.repository.findAll(pageable);
+        } else {
+            page = this.repository.findByStatus(filter, pageable);
+        }
+        return page.map(mapper::toAdminDisplayDTO);
+    }
+
+    public void changeStatus(Long trackId) {
+        Optional<Track> op = this.repository.findById(trackId);
+
+        if (op.isEmpty()){
+            throw new TrackNotFoundException("Track not found");
+        }
+        Track track = op.get();
+
+        if (track.getStatus() == TrackStatus.AVAILABLE){
+            track.setStatus(TrackStatus.BLOCKED);
+        } else {
+            track.setStatus(TrackStatus.AVAILABLE);
+        }
+        this.repository.save(track);
     }
 }

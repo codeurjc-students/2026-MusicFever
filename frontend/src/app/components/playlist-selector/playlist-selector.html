@@ -3,13 +3,15 @@
         <nav mat-tab-nav-bar [tabPanel]="tabPanel">
             <a mat-tab-link
                 [active]="selectedTab === 'global'"
-                (click)="onTabChange('global')">
+                (click)="onTabChange('global')"
+                id="global-playlists-tab">
                 Music Fever Playlists
             </a>
 
             <a mat-tab-link
                 [active]="selectedTab === 'personal'"
-                (click)="onTabChange('personal')">
+                (click)="onTabChange('personal')"
+                id="personal-playlists-tab">
                 My Playlists
             </a>
         </nav>
@@ -18,7 +20,8 @@
             <div class="gap"></div>
 
             <button mat-button class="purple-btn"
-                (click)="createPlaylist()">
+                (click)="createPlaylist()"
+                id="open-playlist-editor-button">
                 <mat-icon>add</mat-icon>
                 Create Playlist
             </button>
@@ -35,6 +38,7 @@
                                 [playlist]="playlist"
                                 [selected]="selectedPlaylist()?.id === playlist.id"
                                 [mode]="mode()"
+                                [adminPlaylist]="true"
                                 (playlistSelected)="selectPlaylist($event)" />
                         }
                     </div>

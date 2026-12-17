@@ -6,11 +6,14 @@ import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import com.musicfever.music_fever.dto.track.AdminTrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDisplayDTO;
+import com.musicfever.music_fever.enums.TrackStatus;
 import com.musicfever.music_fever.model.Track;
+import com.musicfever.music_fever.utils.FormatUtils;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", imports = {FormatUtils.class, TrackStatus.class})
 public interface TrackMapper {
     TrackDTO toDTO(Track track);
 
@@ -23,7 +26,12 @@ public interface TrackMapper {
     @Mapping(target = "discNumber", ignore = true)
     @Mapping(target = "totalDiscCount", ignore = true)
     @Mapping(target = "album", ignore = true)
+    @Mapping(target = "status", ignore = true)
     Track toDomain(TrackDTO trackDTO);
 
     TrackDisplayDTO toDisplayDTO(Track track);
+
+    @Mapping(target = "blocked", expression = "java(track.getStatus() == TrackStatus.BLOCKED)")
+    @Mapping(target = "formatDuration", expression = "java(FormatUtils.formatDuration(track.getDuration()))")
+    AdminTrackDTO toAdminDisplayDTO(Track track);
 }

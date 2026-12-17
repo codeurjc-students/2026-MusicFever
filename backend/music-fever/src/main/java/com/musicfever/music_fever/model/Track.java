@@ -1,9 +1,12 @@
 package com.musicfever.music_fever.model;
 
+import com.musicfever.music_fever.enums.TrackStatus;
 import com.musicfever.music_fever.utils.FormatUtils;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -32,10 +35,15 @@ public class Track {
     private int discNumber;
     private int totalDiscCount;
 
+    @Enumerated(EnumType.STRING)
+    private TrackStatus status;
+
     @ManyToOne
     private Album album;
 
-    public Track(){}
+    public Track(){
+        this.status = TrackStatus.AVAILABLE;
+    }
 
     public String getFormatDuration(){
         return FormatUtils.formatDuration(this.duration);

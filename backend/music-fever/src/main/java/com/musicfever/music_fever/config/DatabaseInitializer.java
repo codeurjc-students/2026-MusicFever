@@ -8,9 +8,13 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.musicfever.music_fever.enums.InboxMessageStatus;
+import com.musicfever.music_fever.enums.InboxMessageCategory;
 import com.musicfever.music_fever.model.Faq;
+import com.musicfever.music_fever.model.InboxMessage;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.FaqRepository;
+import com.musicfever.music_fever.repository.InboxRepository;
 import com.musicfever.music_fever.service.UserService;
 
 import jakarta.annotation.PostConstruct;
@@ -21,11 +25,15 @@ public class DatabaseInitializer {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final FaqRepository faqRepository;
+    private final InboxRepository inboxRepository;
 
-    public DatabaseInitializer(UserService userService, PasswordEncoder encoder, FaqRepository faqRepository) {
+    public DatabaseInitializer(UserService userService, PasswordEncoder encoder, FaqRepository faqRepository,
+        InboxRepository inboxRepository
+    ) {
         this.userService = userService;
         this.passwordEncoder = encoder;
         this.faqRepository = faqRepository;
+        this.inboxRepository = inboxRepository;
     }
 
     @PostConstruct 
@@ -75,5 +83,36 @@ public class DatabaseInitializer {
             "What is the difference between a guest and registered user?", 
             "Room participants can be registered users or guests. Registered users join with their Music Fever account and can revisit room details in their personal history. Guests join without an account, using a name of their choice, and can participate."
         ));
+
+        // Inbox
+        InboxMessage message1 = new InboxMessage();
+        message1.setEmail("john@example.com");
+        message1.setUsername("john");
+        message1.setCategory(InboxMessageCategory.PLAYBACK_ISSUES);
+        message1.setMessage("Songs stop playing unexpectedly when I skip to the next track.");
+        message1.setCreatedAt(LocalDate.now());
+        message1.setRead(false);
+        message1.setStatus(InboxMessageStatus.NEW);
+
+        InboxMessage message2 = new InboxMessage();
+        message2.setEmail("emma@example.com");
+        message2.setUsername("emma");
+        message2.setCategory(InboxMessageCategory.ROOM_ISSUES);
+        message2.setMessage("I cannot join a room even though the invitation code is correct.");
+        message2.setCreatedAt(LocalDate.now().minusDays(2));
+        message2.setRead(true);
+        message2.setStatus(InboxMessageStatus.IN_PROGRESS);
+
+        InboxMessage message3 = new InboxMessage();
+        message3.setEmail("alex@example.com");
+        message3.setUsername("alex");
+        message3.setCategory(InboxMessageCategory.CONNECTION);
+        message3.setMessage("I was unable to connect my Spotify account.");
+        message3.setCreatedAt(LocalDate.now().minusDays(5));
+        message3.setRead(true);
+        message3.setStatus(InboxMessageStatus.RESOLVED);
+
+        this.inboxRepository.saveAll(List.of(message1, message2, message3));
+
     }
 }

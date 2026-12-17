@@ -1,13 +1,19 @@
 package com.musicfever.music_fever.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import com.musicfever.music_fever.model.queue.TrackQueue;
 import com.musicfever.music_fever.repository.TrackQueueRepository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.user.ActiveUserDTO;
+import com.musicfever.music_fever.dto.user.AdminUserDTO;
 import com.musicfever.music_fever.dto.user.UserDTO;
 import com.musicfever.music_fever.exception.UserAlreadyExistsException;
 import com.musicfever.music_fever.exception.UserNotFoundException;
@@ -15,6 +21,7 @@ import com.musicfever.music_fever.mapper.model.UserMapper;
 import com.musicfever.music_fever.model.UserEntity;
 import com.musicfever.music_fever.repository.UserRepository;
 import com.musicfever.music_fever.security.jwt.LoginRequest;
+import com.musicfever.music_fever.utils.FormatUtils;
 
 @Service 
 public class UserService {
@@ -91,7 +98,7 @@ public class UserService {
         }
 
         user = this.repository.save(user);
-        return this.mapper.toDTO(user);
+        return this.userToUserDTO(user);
     }
 
     public UserEntity getActiveUserByUsername(String username) {
@@ -105,11 +112,78 @@ public class UserService {
     public ActiveUserDTO getActiveUserDTOByUsername(String username) {
         UserEntity user = this.getActiveUserByUsername(username);
         ActiveUserDTO dto = this.mapper.toPrincipalDTO(user);
-        return new ActiveUserDTO(dto.username(), dto.profilePicture(), user.getRoles().contains("ADMIN"));
+        return new ActiveUserDTO(dto.username(), dto.profilePicture(), user.getEmail(), user.getRoles().contains("ADMIN"));
     }
 
     public boolean checkIfActiveUserIsAdmin(String name) {
         UserEntity user = this.getActiveUserByUsername(name);
         return user.getRoles().contains("ADMIN");
+    }
+
+    public UserDTO findUserDTOByUsername(String username) {
+        Optional<UserEntity> user = this.findByUsername(username);
+
+        if (user.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
+        return this.userToUserDTO(user.get());
+    }
+
+    private UserDTO userToUserDTO(UserEntity user){
+        UserDTO baseDTO = mapper.toDTO(user);
+        UserDTO dto = new UserDTO(
+            baseDTO.username(), baseDTO.email(), 
+            FormatUtils.formatDate(user.getAccountCreatedDate()), 
+            baseDTO.musicProvider(), baseDTO.profilePicture(), user.getRoles().contains("ADMIN")
+        );
+        return dto;
+    }
+
+    public int getNumberOfUsers() {
+        return (int) this.repository.count();
+    }
+
+    public int getNumberOfAdmins() {
+        return this.repository.countByRolesContaining("ADMIN");
+    }
+
+    public Page<AdminUserDTO> getUsersPage(String role, Pageable pageable) {
+        Page<UserEntity> page;
+        if (role == null){
+            page = this.repository.findAll(pageable);
+        } else {
+            page = this.repository.findByRolesContaining(role, pageable);
+        }   
+        return page.map(mapper::toAdminDTO);
+    }
+
+    public Page<AdminUserDTO> getUserSearch(String search, String role, Pageable pageable) {
+        Page<UserEntity> page;
+        if (role == null) {
+            page = this.repository
+                    .findByUsernameContainingIgnoreCaseOrEmailContainingIgnoreCase(search, search, pageable);
+        } else {
+            page = this.repository
+                    .findByUsernameContainingIgnoreCaseAndRolesContainingOrEmailContainingIgnoreCaseAndRolesContaining(
+                            search, role, search, role, pageable);
+        }
+
+        return page.map(mapper::toAdminDTO);
+    }
+
+    public void makeAdmin(Long userId) {
+        Optional<UserEntity> dto = this.repository.findById(userId);
+
+        if (dto.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
+        UserEntity user = dto.get();
+        List<String> roles = new ArrayList<>(user.getRoles());
+        roles.add("ADMIN");
+        user.setRoles(roles);
+
+        this.repository.save(user);
     }
 }

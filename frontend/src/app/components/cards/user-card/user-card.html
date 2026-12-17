@@ -1,0 +1,58 @@
+<div class="container user-display">
+    <div class="user-identity">
+        @if (user().profilePicture) {
+            <img class="user-picture"
+                 [src]= "user().profilePicture ?? '/image_not_found.png'"
+                 alt="Profile picture">
+        } @else {
+            <div class="participant-picture">
+                <mat-icon>person</mat-icon>
+            </div>
+        }
+
+        <div class="info-container">
+            <p id="main-name">{{ user().username }}</p>
+            <p id="secondary-text">{{ user().email }}</p>
+        </div>
+    </div>
+
+    <div class="user-role">
+        <span class="role-label" [class.admin-role]="user().role === 'ADMIN'">
+            {{ user().role === 'ADMIN' ? 'Admin' : 'User' }}
+        </span>
+
+        <div class="music-status" [class.connected]="user().musicProvider">
+            <mat-icon>music_note</mat-icon>
+
+            {{ user().musicProvider === 'NONE' ? 'Not connected' : (user().musicProvider ?? 'Not connected') }}
+
+        </div>
+
+    </div>
+
+    <div class="user-date">
+        {{ user().accountCreatedDate }}
+    </div>
+
+    <div class="track-status"
+        [class.available]="user().status === 'ACTIVE'"
+        [class.blocked]="user().status === 'SUSPENDED'">
+
+        <span class="status-dot"></span>
+
+        {{ user().status === 'ACTIVE' ? 'Active' : 'Suspended' }}
+    </div>
+
+    <div class="user-actions">
+        @if (user().role !== 'ADMIN') {
+            <button class="purple-btn make-admin-button"
+                [disabled]="updating()"
+                (click)="emitRoleChange()"
+                matTooltip="Make administrator">
+
+                <mat-icon>admin_panel_settings</mat-icon>
+                Make Admin
+            </button>
+        }
+    </div>
+</div>

@@ -1,11 +1,11 @@
 import { Album, AlbumPlayer } from "./album.model";
 
 export interface Track {
-    id: number;
-    name: string;
-    number: number;
-    explicit: boolean;
-    album: Album;
+  id: number;
+  name: string;
+  number: number;
+  explicit: boolean;
+  album: Album;
 }
 
 export interface TrackPage {
@@ -22,4 +22,16 @@ export interface TrackPlayer {
   duration: number;
   formatDuration: string;
   spotifyId: string | null;
+}
+
+export type ModerationTrack = Track & {
+  blocked: boolean;
+};
+
+export interface ModTrackPage{
+  content: ModerationTrack[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
 }

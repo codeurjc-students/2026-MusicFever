@@ -6,6 +6,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,7 +22,7 @@ import com.musicfever.music_fever.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController 
-@Tag(name = "Tracks", description = "Endpoints for managing authorization")
+@Tag(name = "Authentication", description = "Endpoints for managing authorization")
 @RequestMapping("api/v1/auth")
 public class AuthController {
     private final UserLoginService userLoginService;
@@ -34,12 +35,14 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request, HttpServletResponse response) {
+        String errorMessage = this.getInvalidCredentialsMessage(request);
+
         try {
             request = this.userService.resolveLoginIdentifier(request);
             return userLoginService.login(response, request);
-        } catch (UserNotFoundException e) {
+        } catch (UserNotFoundException | BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new AuthResponse(AuthResponse.Status.FAILURE, e.getMessage()));
+                .body(new AuthResponse(AuthResponse.Status.FAILURE, errorMessage));
         }
     }
 
@@ -82,4 +85,16 @@ public class AuthController {
             .cacheControl(CacheControl.noStore())
             .body(csrfToken);
     }
+
+    private String getInvalidCredentialsMessage(LoginRequest request) {
+		if (request.getUsername() != null && !request.getUsername().isBlank()) {
+			return "Invalid username or password";
+		}
+
+		if (request.getEmail() != null && !request.getEmail().isBlank()) {
+			return "Invalid email or password";
+		}
+
+		return "Invalid username, email or password";
+	}
 }

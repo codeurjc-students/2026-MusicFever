@@ -104,6 +104,8 @@ describe('RoomService Integration', () => {
         open: vi.fn()
     };
 
+    const trackCache = new Map<string, Track[]>();
+
     beforeEach(async () => {
         vi.clearAllMocks();
 
@@ -182,16 +184,27 @@ describe('RoomService Integration', () => {
     }
 
     async function findTrack(search = 'Blinding Lights', excludedIds: number[] = []): Promise<Track> {
-        const results = await firstValueFrom(http.get<SearchResponse>(`${apiUrl}/search`, {
-            params: { search },
-            withCredentials: true
-        }));
+        let tracks = trackCache.get(search);
 
-        const track = results.tracks.find((track: Track) => !excludedIds.includes(track.id));
+        if (!tracks) {
+            const results = await firstValueFrom(
+                http.get<SearchResponse>(`${apiUrl}/search`, {
+                    params: { search },
+                    withCredentials: true
+                })
+            );
+
+            tracks = results.tracks;
+            trackCache.set(search, tracks);
+        }
+
+        const track = tracks.find(
+            (track: Track) => !excludedIds.includes(track.id)
+        );
 
         expect(track).toBeDefined();
 
-        return track!;
+        return structuredClone(track!);
     }
 
     async function findTwoTracks(): Promise<[Track, Track]> {

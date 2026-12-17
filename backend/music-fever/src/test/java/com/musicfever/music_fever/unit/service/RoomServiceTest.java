@@ -1151,4 +1151,18 @@ public class RoomServiceTest {
         assertEquals(1, result.size());
         assertEquals(0L, result.getFirst().track().id());
     }
+
+    @Test
+    @DisplayName("Get the number of active rooms")
+    void getNumberOfActiveRooms_successfully() {
+        // Given
+        when(repository.countByState(RoomState.ACTIVE)).thenReturn(3);
+
+        // When
+        int result = service.getNumberOfActiveRooms();
+
+        // Then
+        assertEquals(3, result);
+        verify(repository, times(1)).countByState(RoomState.ACTIVE);
+    }
 }

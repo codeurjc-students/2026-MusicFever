@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.musicfever.music_fever.enums.MusicProvider;
-
+import com.musicfever.music_fever.enums.UserStatus;
 import com.musicfever.music_fever.model.queue.TrackQueue;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -24,6 +24,9 @@ public class UserEntity {
     
     private String password;
 
+    @Enumerated(EnumType.STRING)
+    private UserStatus status;
+
     @Column(nullable = false, unique = true)
     private String email;
 
@@ -34,6 +37,8 @@ public class UserEntity {
 	private List<String> roles;
 
     private LocalDate accountCreatedDate;
+
+    @Enumerated(EnumType.STRING)
     private MusicProvider musicProvider = MusicProvider.NONE;
 
     @OneToOne
@@ -45,6 +50,7 @@ public class UserEntity {
     public UserEntity() {
         /* Constructor used by the JPA interface. */
         this.roles = List.of("USER");
+        this.status = UserStatus.ACTIVE;
     }
 
     /* Constructor without the profile picture of the user. */
@@ -54,6 +60,7 @@ public class UserEntity {
             this.password = password;
             this.email = email;
             this.roles = List.of("USER");
+            this.status = UserStatus.ACTIVE;
             this.accountCreatedDate = LocalDate.now();
         }
     }

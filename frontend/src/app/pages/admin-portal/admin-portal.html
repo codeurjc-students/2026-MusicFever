@@ -1,0 +1,248 @@
+@if (userProfile(); as user) {
+  <mat-tab-group class="profile-tabs" [mat-stretch-tabs]="true" id="admin-tabs">
+    <!-- Profile -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>person_outline</mat-icon>
+        <span class="tab-section" id="admin-profile-tab">Profile</span>
+      </ng-template>
+
+      <app-profile-info
+        [userProfile]="user"
+        (profileUpdated)="userProfile.set($event)" />
+
+      <div class="container admin-overview">
+        <h5>Administration Overview</h5>
+
+        <div class="admin-overview-grid">
+            @for (item of overviewCards; track item.key) {
+                <div class="admin-overview-item">
+                    <div class="overview-icon">
+                        <mat-icon>{{ item.icon }}</mat-icon>
+                    </div>
+
+                    <div class="admin-overview-info">
+                        <span class="overview-value">
+                            {{ adminOverview()?.[item.key] ?? '—' }}
+                        </span>
+
+                        <span class="overview-label">
+                            {{ item.label }}
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    </mat-tab>
+
+    <!-- Track Moderation -->
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon>music_off</mat-icon>
+            <span class="tab-section" id="admin-tracks-tab">Track Moderation</span>
+        </ng-template>
+
+        <div class="tab-content">
+            <app-track-moderation
+                (statusChanged)="loadAdminOverview()" />
+
+        </div>
+    </mat-tab>
+
+    <!-- Inbox -->
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon>mail</mat-icon>
+            <span class="tab-section" id="admin-inbox-tab">Inbox</span>
+        </ng-template>
+
+        <div class="tab-content">
+            <div class="container inbox-container">
+                <div class="section-header">
+                    <h4>Inbox</h4>
+
+                    <mat-button-toggle-group
+                        class="section-filter"
+                        aria-label="Message status"
+                        [value]="inboxFilter()"
+                        (change)="changeInboxFilter($event.value)">
+
+                        <mat-button-toggle value="ALL" id="inbox-all-filter">
+                            All
+                        </mat-button-toggle>
+
+                        <mat-button-toggle value="UNREAD" id="inbox-unread-filter">
+                            Unread
+                        </mat-button-toggle>
+
+                        <mat-button-toggle value="RESOLVED" id="inbox-resolved-filter">
+                            Resolved
+                        </mat-button-toggle>
+
+                    </mat-button-toggle-group>
+                </div>
+
+                <div class="scroll-content display-list">
+                    @if (inboxLoading()) {
+                        <div class="empty-state">
+                            <mat-spinner diameter="32" />
+                        </div>
+                    } @else if (inboxError()) {
+                        <div class="empty-state">
+                            <mat-icon>error_outline</mat-icon>
+                            <span>Unable to load messages</span>
+                        </div>
+                    } @else {
+                        @for (message of messages(); track message.id) {
+                            <app-inbox-card
+                                [message]="message"
+                                (messageUpdated)="loadInbox(); loadAdminOverview()" />
+                        } @empty {
+                            <div class="empty-state">
+                                <mat-icon>mail_outline</mat-icon>
+                                <span>No messages found</span>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <mat-paginator
+                    [length]="totalMessages()"
+                    [pageIndex]="inboxPage()"
+                    [pageSize]="inboxPageSize()"
+                    [pageSizeOptions]="pageSizeOptions"
+                    [showFirstLastButtons]="true"
+                    (page)="changeInboxPage($event)" />
+
+            </div>
+
+        </div>
+    </mat-tab>
+
+    <!-- Users -->
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon>people</mat-icon>
+            <span class="tab-section" id="admin-users-tab">Users</span>
+        </ng-template>
+
+        <div class="tab-content">
+            <div class="container overview-container">
+                <h4>Users Overview</h4>
+
+                <div class="overview-grid">
+                    @for (item of usersOverviewCards; track item.key) {
+                        <div class="overview-card">
+                            <div class="overview-icon">
+                                <mat-icon>{{ item.icon }}</mat-icon>
+                            </div>
+
+                            <span class="overview-value">
+                                {{ usersOverview()?.[item.key] ?? '—' }}
+                            </span>
+
+                            <span class="overview-label">
+                                {{ item.label }}
+                            </span>
+                        </div>
+                    }
+                </div>
+
+            </div>
+
+            <div class="container users-container">
+                <h4>Users Managment</h4>
+
+                <div class="user-filters">
+                    <mat-form-field
+                        appearance="outline"
+                        subscriptSizing="dynamic"
+                        class="user-search">
+
+                        <mat-icon matPrefix>search</mat-icon>
+
+                        <input
+                            matInput
+                            placeholder="Search username or email..."
+                            [value]="userSearch()"
+                            (input)="changeUserSearch($any($event.target).value)" 
+                            id="user-search-input"/>
+                    </mat-form-field>
+
+                    <mat-form-field
+                        appearance="outline"
+                        subscriptSizing="dynamic">
+
+                        <mat-select
+                            id="user-role-filter"
+                            [value]="userRoleFilter()"
+                            (selectionChange)="changeRoleFilter($event.value)">
+
+                            <mat-option value="ALL" id="user-role-all">All roles</mat-option>
+                            <mat-option value="USER" id="user-role-user">User</mat-option>
+                            <mat-option value="ADMIN" id="user-role-admin">Admin</mat-option>
+                        </mat-select>
+
+                    </mat-form-field>
+
+                    <mat-form-field
+                        appearance="outline"
+                        subscriptSizing="dynamic">
+
+                        <mat-select
+                            [value]="userStatusFilter()"
+                            (selectionChange)="changeStatusFilter($event.value)">
+
+                            <mat-option value="ALL">All statuses</mat-option>
+                            <mat-option value="ACTIVE">Active</mat-option>
+                            <mat-option value="SUSPENDED">Suspended</mat-option>
+                        </mat-select>
+
+                    </mat-form-field>
+
+                </div>
+
+                <div class="scroll-content display-list">
+                    @if (usersLoading()) {
+                        <div class="empty-state">
+                            <mat-spinner diameter="32" />
+                        </div>
+
+                    } @else if (usersError()) {
+                        <div class="empty-state">
+                            <mat-icon>error_outline</mat-icon>
+                            <span>Unable to load users</span>
+                        </div>
+
+                    } @else {
+                        @for (user of users(); track user.id) {
+                            <app-user-card
+                                [user]="user"
+                                [updating]="userUpdating()"
+                                (roleChanged)="makeAdmin($event)" />
+
+                        } @empty {
+                            <div class="empty-state">
+                                <mat-icon>people_outline</mat-icon>
+                                <span>No users found</span>
+                            </div>
+                        }
+                    }
+
+                </div>
+
+                <mat-paginator
+                    [length]="totalUsers()"
+                    [pageIndex]="usersPage()"
+                    [pageSize]="usersPageSize()"
+                    [pageSizeOptions]="pageSizeOptions"
+                    [showFirstLastButtons]="true"
+                    (page)="changeUsersPage($event)" />
+
+            </div>
+
+        </div>
+    </mat-tab>
+  </mat-tab-group>
+}

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
@@ -14,6 +15,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import com.musicfever.music_fever.enums.TrackStatus;
 
 import com.musicfever.music_fever.config.PostgresTestBase;
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
@@ -71,13 +74,22 @@ public class TrackIntegrationTest extends PostgresTestBase {
         otherAlbum = albumRepository.save(otherAlbum);
 
         tracksTest = new Track[] {
-            createTrack("track-3", "Final Track", albumTest, 2, 1),
-            createTrack("track-2", "Second Track", albumTest, 1, 2),
-            createTrack("track-1", "First Track", albumTest, 1, 1),
-            createTrack("track-4", "Other Track", otherAlbum, 1, 1)
+                createTrack("track-3", "Final Track", albumTest, 2, 1),
+                createTrack("track-2", "Second Track", albumTest, 1, 2),
+                createTrack("track-1", "First Track", albumTest, 1, 1),
+                createTrack("track-4", "Other Track", otherAlbum, 1, 1)
         };
+
+        for (int i = 0; i < tracksTest.length; i++) {
+            if (i == 3) {
+                tracksTest[i].setStatus(TrackStatus.BLOCKED);
+            } else {
+                tracksTest[i].setStatus(TrackStatus.AVAILABLE);
+
+            }
+        }
         tracksTest = repository.saveAllAndFlush(List.of(tracksTest))
-            .toArray(Track[]::new);
+                .toArray(Track[]::new);
 
         artistTest = new Artist();
         artistTest.setName("Test Artist");
@@ -111,9 +123,8 @@ public class TrackIntegrationTest extends PostgresTestBase {
 
         // Then
         assertEquals(
-            List.of(tracksTest[1].getId(), tracksTest[2].getId()),
-            result.stream().map(Track::getId).toList()
-        );
+                List.of(tracksTest[1].getId(), tracksTest[2].getId()),
+                result.stream().map(Track::getId).toList());
     }
 
     @Test
@@ -150,5 +161,94 @@ public class TrackIntegrationTest extends PostgresTestBase {
         track.setDiscNumber(discNumber);
         track.setNumber(number);
         return track;
+    }
+
+    @Test
+    @DisplayName("Count tracks by their status")
+    void countByStatusTest() {
+        // When
+        int available = repository.countByStatus(TrackStatus.AVAILABLE);
+        int blocked = repository.countByStatus(TrackStatus.BLOCKED);
+
+        // Then
+        assertEquals(3, available);
+        assertEquals(1, blocked);
+    }
+
+    @Test
+    @DisplayName("Search tracks by name ignoring case with pagination")
+    void findByNameContainingIgnoreCaseTest() {
+        // Given
+        Pageable pageable = PageRequest.of(0, 2);
+
+        // When
+        Page<Track> result = repository
+                .findByNameContainingIgnoreCase("tRaCk", pageable);
+
+        Page<Track> empty = repository
+                .findByNameContainingIgnoreCase("Unknown", pageable);
+
+        // Then
+        assertEquals(4, result.getTotalElements());
+        assertEquals(2, result.getTotalPages());
+        assertEquals(2, result.getNumberOfElements());
+        assertTrue(empty.isEmpty());
+    }
+
+    @Test
+    @DisplayName("Search tracks by name and status with pagination")
+    void findByNameContainingIgnoreCaseAndStatusTest() {
+        // Given
+        Pageable pageable = PageRequest.of(0, 2);
+
+        // When
+        Page<Track> available = repository
+                .findByNameContainingIgnoreCaseAndStatus(
+                        "TRACK", TrackStatus.AVAILABLE, pageable);
+
+        Page<Track> blocked = repository
+                .findByNameContainingIgnoreCaseAndStatus(
+                        "track", TrackStatus.BLOCKED, pageable);
+
+        // Then
+        assertEquals(3, available.getTotalElements());
+        assertEquals(2, available.getTotalPages());
+
+        for (Track track : available.getContent()) {
+            assertEquals(TrackStatus.AVAILABLE, track.getStatus());
+        }
+
+        assertEquals(1, blocked.getTotalElements());
+        assertEquals(tracksTest[3].getId(),
+                blocked.getContent().getFirst().getId());
+        assertEquals(TrackStatus.BLOCKED,
+                blocked.getContent().getFirst().getStatus());
+    }
+
+    @Test
+    @DisplayName("Get tracks filtered by status with pagination")
+    void findByStatusTest() {
+        // Given
+        Pageable pageable = PageRequest.of(0, 2);
+
+        // When
+        Page<Track> available = repository.findByStatus(
+                TrackStatus.AVAILABLE, pageable);
+
+        Page<Track> blocked = repository.findByStatus(
+                TrackStatus.BLOCKED, pageable);
+
+        // Then
+        assertEquals(3, available.getTotalElements());
+        assertEquals(2, available.getTotalPages());
+        assertEquals(2, available.getNumberOfElements());
+
+        for (Track track : available.getContent()) {
+            assertEquals(TrackStatus.AVAILABLE, track.getStatus());
+        }
+
+        assertEquals(1, blocked.getTotalElements());
+        assertEquals(tracksTest[3].getId(),
+                blocked.getContent().getFirst().getId());
     }
 }

@@ -466,4 +466,8 @@ public class RoomService {
 
         return this.mapper.tracksToDTOs(tracks);
     }
+
+    public int getNumberOfActiveRooms() {
+        return this.repository.countByState(RoomState.ACTIVE);
+    }
 }

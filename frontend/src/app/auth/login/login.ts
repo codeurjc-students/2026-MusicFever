@@ -12,17 +12,8 @@ import { PasswordInput } from '../components/password-input/password-input';
 import { UsernameInput } from '../components/username-input/username-input';
 
 @Component({
-  imports: [
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    RouterLink,
-    UsernameInput,
-    EmailInput,
-    PasswordInput,
-    ReactiveFormsModule,
-  ],
+  imports: [ MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, RouterLink, UsernameInput,
+    EmailInput, PasswordInput, ReactiveFormsModule ],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',

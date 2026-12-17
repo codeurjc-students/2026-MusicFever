@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -31,6 +32,7 @@ import org.springframework.data.domain.Pageable;
 
 import com.musicfever.music_fever.dto.api.spotify.SpotifyTrackDTO;
 import com.musicfever.music_fever.dto.track.TrackDTO;
+import com.musicfever.music_fever.enums.TrackStatus;
 import com.musicfever.music_fever.exception.TrackNotFoundException;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
 import com.musicfever.music_fever.model.Album;
@@ -39,6 +41,7 @@ import com.musicfever.music_fever.model.Track;
 import com.musicfever.music_fever.repository.TrackRepository;
 import com.musicfever.music_fever.service.MusicService;
 import com.musicfever.music_fever.service.TrackService;
+import com.musicfever.music_fever.dto.track.AdminTrackDTO;
 
 @ActiveProfiles("unit")
 public class TrackServiceTest {
@@ -55,8 +58,8 @@ public class TrackServiceTest {
     Album albumTest;
     Pageable pageable = PageRequest.of(0, 10);
 
-    @BeforeEach 
-    void setup(){
+    @BeforeEach
+    void setup() {
         // Given
         musicService = mock(MusicService.class);
         repository = mock(TrackRepository.class);
@@ -65,7 +68,7 @@ public class TrackServiceTest {
         service = new TrackService(repository, mapper, musicService);
 
         trackTestArray = new Track[TEST_OBJECTS];
-        for(int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             trackTestArray[i] = new Track();
             trackTestArray[i].setId((long) i);
             trackTestArray[i].setSpotifyId("Spotify " + i);
@@ -79,40 +82,39 @@ public class TrackServiceTest {
         albumTest.setId(1L);
     }
 
-    public static Stream<Arguments> setRepository(){
+    public static Stream<Arguments> setRepository() {
         Track trackStatic = new Track();
         trackStatic.setId(1L);
         trackStatic.setName("Test Track");
         return Stream.of(
-            Arguments.of("Test Track", trackStatic),
-            Arguments.of("", null)
-        );
+                Arguments.of("Test Track", trackStatic),
+                Arguments.of("", null));
     }
 
-    @ParameterizedTest 
+    @ParameterizedTest
     @MethodSource("setRepository")
     @DisplayName("Find tracks containing a search string in its name")
-    void givenSearchString_getTracksContainingSearch(String search, Track track){
+    void givenSearchString_getTracksContainingSearch(String search, Track track) {
         // When
-        when(repository.findByNameContainingIgnoreCase(search))
-            .thenReturn(track == null ? List.of() : List.of(track));
+        when(repository.findByNameContainingIgnoreCaseAndStatus(search, TrackStatus.AVAILABLE))
+                .thenReturn(track == null ? List.of() : List.of(track));
         List<Track> result = this.service.searchName(search);
 
         // Then
-        verify(repository, times(1)).findByNameContainingIgnoreCase(anyString());
-        if (track == null){
+        verify(repository, times(1)).findByNameContainingIgnoreCaseAndStatus(anyString(), eq(TrackStatus.AVAILABLE));
+        if (track == null) {
             assertTrue(result.isEmpty());
         } else {
             assertEquals(1, result.size());
         }
     }
 
-    @Test 
+    @Test
     @DisplayName("Given a external search response, get tracks involved")
-    void searchTrack_givenAExternalSearchResult(){
+    void searchTrack_givenAExternalSearchResult() {
         // Given
         List<SpotifyTrackDTO> dtos = new ArrayList<>();
-        for (int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             SpotifyTrackDTO dto = new SpotifyTrackDTO();
             dto.setId(this.trackTestArray[i].getSpotifyId());
             dtos.add(dto);
@@ -121,7 +123,7 @@ public class TrackServiceTest {
         // When
         when(repository.findBySpotifyId(anyString())).thenReturn(Optional.empty());
         when(repository.findBySpotifyId(this.trackTestArray[1].getSpotifyId()))
-            .thenReturn(Optional.of(this.trackTestArray[1]));
+                .thenReturn(Optional.of(this.trackTestArray[1]));
 
         when(musicService.loadTrack(dtos.get(0))).thenReturn(this.trackTestArray[0]);
         when(musicService.loadTrack(dtos.get(2))).thenReturn(this.trackTestArray[2]);
@@ -132,18 +134,18 @@ public class TrackServiceTest {
         verify(repository, times(3)).findBySpotifyId(anyString());
         assertEquals(TEST_OBJECTS, result.size());
 
-        for (int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             assertEquals(this.trackTestArray[i].getName(), result.get(i).getName());
         }
     }
 
     @Test
     @DisplayName("Get track DTOs by IDs, ignoring tracks that do not exist")
-    void getTrackDTOsByIdsTest(){
+    void getTrackDTOsByIdsTest() {
         // When
-        for (int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             when(repository.findById(trackTestArray[i].getId()))
-                .thenReturn(Optional.of(trackTestArray[i]));
+                    .thenReturn(Optional.of(trackTestArray[i]));
         }
 
         when(repository.findById(4L)).thenReturn(Optional.empty());
@@ -153,7 +155,7 @@ public class TrackServiceTest {
         // Then
         assertEquals(TEST_OBJECTS, results.size());
 
-        for (int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             assertEquals(trackTestArray[i].getName(), results.get(i).name());
         }
 
@@ -162,11 +164,11 @@ public class TrackServiceTest {
 
     @Test
     @DisplayName("Get track and track DTO by ID or throw an exception if not found")
-    void getTrackByIdTest(){
+    void getTrackByIdTest() {
         // When
         when(repository.findById(anyLong())).thenReturn(Optional.empty());
         when(repository.findById(trackTestArray[0].getId()))
-            .thenReturn(Optional.of(trackTestArray[0]));
+                .thenReturn(Optional.of(trackTestArray[0]));
 
         // Then
         assertEquals(trackTestArray[0], this.service.getTrackById(0L));
@@ -182,13 +184,13 @@ public class TrackServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(longs = {0L, 1L, 2L, 4L})
+    @ValueSource(longs = { 0L, 1L, 2L, 4L })
     @DisplayName("Check whether a track exists in the repository")
-    void existsTrackByIdTest(Long id){
+    void existsTrackByIdTest(Long id) {
         // When
-        if (id < TEST_OBJECTS){
+        if (id < TEST_OBJECTS) {
             when(repository.findById(id))
-                .thenReturn(Optional.of(trackTestArray[id.intValue()]));
+                    .thenReturn(Optional.of(trackTestArray[id.intValue()]));
         } else {
             when(repository.findById(id)).thenReturn(Optional.empty());
         }
@@ -202,18 +204,18 @@ public class TrackServiceTest {
 
     @Test
     @DisplayName("Get tracks from DTOs, handling null and missing tracks")
-    void getTracksByDTOsTest(){
+    void getTracksByDTOsTest() {
         // Given
         List<TrackDTO> dtos = new ArrayList<>();
 
-        for (int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             dtos.add(mapper.toDTO(trackTestArray[i]));
         }
 
         // When
-        for (int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             when(repository.findById(trackTestArray[i].getId()))
-                .thenReturn(Optional.of(trackTestArray[i]));
+                    .thenReturn(Optional.of(trackTestArray[i]));
         }
 
         when(repository.findById(4L)).thenReturn(Optional.empty());
@@ -225,48 +227,188 @@ public class TrackServiceTest {
         assertEquals(TEST_OBJECTS, results.size());
         assertTrue(nullResults.isEmpty());
 
-        for (int i = 0; i < TEST_OBJECTS; i++){
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             assertEquals(trackTestArray[i], results.get(i));
         }
 
         assertThrows(TrackNotFoundException.class, () -> {
             this.service.getTracksByDTOs(
-                List.of(new TrackDTO(4L, "Unknown Track", null, null, null, null, null))
-            );
+                    List.of(new TrackDTO(4L, "Unknown Track", null, null, null, null, null)));
         });
     }
 
-    @Test 
+    @Test
     @DisplayName("Get artist's popular tracks from the repository")
-    void getArtistPopularTracks(){
+    void getArtistPopularTracks() {
         // When
-        when(this.repository.findTopTracksByArtist(artistTest.getId(), pageable))
-            .thenReturn(new PageImpl<Track>(List.of(trackTestArray)));
+        when(this.repository.findTopTracksByArtistAndStatus(artistTest.getId(), TrackStatus.AVAILABLE, pageable))
+                .thenReturn(new PageImpl<Track>(List.of(trackTestArray)));
 
         Page<TrackDTO> results = this.service.getArtistPopularTracks(artistTest, pageable);
 
         // Then
         assertEquals(TEST_OBJECTS, results.getTotalElements());
-        
-        for (int i = 0; i < TEST_OBJECTS; i++){
+
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             assertEquals(trackTestArray[i].getName(), results.getContent().get(i).name());
         }
     }
 
-    @Test 
+    @Test
     @DisplayName("Get album's tracklist from the repository")
-    void getAlbumTracklist(){
+    void getAlbumTracklist() {
         // When
-        when(this.repository.findByAlbumIdOrderByDiscNumberAscNumberAsc(albumTest.getId(), pageable))
-            .thenReturn(new PageImpl<Track>(List.of(trackTestArray)));
+        when(this.repository.findByAlbumIdAndStatusOrderByDiscNumberAscNumberAsc(albumTest.getId(),
+                TrackStatus.AVAILABLE, pageable))
+                .thenReturn(new PageImpl<Track>(List.of(trackTestArray)));
 
         Page<TrackDTO> results = this.service.getAlbumTracklist(albumTest, pageable);
 
         // Then
         assertEquals(TEST_OBJECTS, results.getTotalElements());
-        
-        for (int i = 0; i < TEST_OBJECTS; i++){
+
+        for (int i = 0; i < TEST_OBJECTS; i++) {
             assertEquals(trackTestArray[i].getName(), results.getContent().get(i).name());
         }
+    }
+
+    @Test
+    @DisplayName("Get the number of blocked tracks")
+    void getNumberOfBlockedTracks_successfully() {
+        // Given
+        when(repository.countByStatus(TrackStatus.BLOCKED))
+                .thenReturn(2);
+
+        // When
+        int result = service.getNumberOfBlockedTracks();
+
+        // Then
+        assertEquals(2, result);
+        verify(repository).countByStatus(TrackStatus.BLOCKED);
+    }
+
+    @Test
+    @DisplayName("Search tracks without a status filter")
+    void getTracksBySearch_withoutFilter() {
+        // Given
+        Page<Track> page = new PageImpl<>(List.of(trackTestArray));
+
+        when(repository.findByNameContainingIgnoreCase("Test", pageable))
+                .thenReturn(page);
+
+        // When
+        Page<AdminTrackDTO> result = service.getTracksBySearch("Test", null, pageable);
+
+        // Then
+        assertEquals(TEST_OBJECTS, result.getTotalElements());
+        assertEquals(TEST_OBJECTS, result.getContent().size());
+
+        verify(repository).findByNameContainingIgnoreCase(
+                "Test", pageable);
+    }
+
+    @Test
+    @DisplayName("Search tracks with a status filter")
+    void getTracksBySearch_withFilter() {
+        // Given
+        Track track = trackTestArray[0];
+        track.setStatus(TrackStatus.BLOCKED);
+
+        Page<Track> page = new PageImpl<>(List.of(track));
+
+        when(repository.findByNameContainingIgnoreCaseAndStatus(
+                "Test", TrackStatus.BLOCKED, pageable)).thenReturn(page);
+
+        // When
+        Page<AdminTrackDTO> result = service.getTracksBySearch(
+                "Test", TrackStatus.BLOCKED, pageable);
+
+        // Then
+        assertEquals(1, result.getTotalElements());
+        assertEquals(track.getId(), result.getContent().getFirst().id());
+
+        verify(repository).findByNameContainingIgnoreCaseAndStatus(
+                "Test", TrackStatus.BLOCKED, pageable);
+    }
+
+    @Test
+    @DisplayName("Get all tracks without a status filter")
+    void getTracksByFilter_withoutFilter() {
+        // Given
+        Page<Track> page = new PageImpl<>(List.of(trackTestArray));
+
+        when(repository.findAll(pageable)).thenReturn(page);
+
+        // When
+        Page<AdminTrackDTO> result = service.getTracksByFilter(null, pageable);
+
+        // Then
+        assertEquals(TEST_OBJECTS, result.getTotalElements());
+        assertEquals(TEST_OBJECTS, result.getContent().size());
+
+        verify(repository).findAll(pageable);
+    }
+
+    @Test
+    @DisplayName("Get tracks filtered by status")
+    void getTracksByFilter_withFilter() {
+        // Given
+        Track track = trackTestArray[0];
+        track.setStatus(TrackStatus.BLOCKED);
+
+        Page<Track> page = new PageImpl<>(List.of(track));
+
+        when(repository.findByStatus(TrackStatus.BLOCKED, pageable))
+                .thenReturn(page);
+
+        // When
+        Page<AdminTrackDTO> result = service.getTracksByFilter(TrackStatus.BLOCKED, pageable);
+
+        // Then
+        assertEquals(1, result.getTotalElements());
+        assertEquals(track.getId(), result.getContent().getFirst().id());
+
+        verify(repository).findByStatus(
+                TrackStatus.BLOCKED, pageable);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "AVAILABLE", "BLOCKED" })
+    @DisplayName("Toggle a track between available and blocked")
+    void changeStatus_successfully(TrackStatus initialStatus) {
+        // Given
+        Track track = trackTestArray[0];
+        track.setStatus(initialStatus);
+
+        when(repository.findById(track.getId()))
+                .thenReturn(Optional.of(track));
+
+        // When
+        service.changeStatus(track.getId());
+
+        // Then
+        if (initialStatus == TrackStatus.AVAILABLE) {
+            assertEquals(TrackStatus.BLOCKED, track.getStatus());
+        } else {
+            assertEquals(TrackStatus.AVAILABLE, track.getStatus());
+        }
+
+        verify(repository).findById(track.getId());
+        verify(repository).save(track);
+    }
+
+    @Test
+    @DisplayName("Throw an exception when changing the status of a nonexistent track")
+    void changeStatus_trackNotFound() {
+        // Given
+        when(repository.findById(4L))
+                .thenReturn(Optional.empty());
+
+        // When / Then
+        assertThrows(TrackNotFoundException.class, () -> {
+            service.changeStatus(4L);
+        });
+
+        verify(repository).findById(4L);
     }
 }

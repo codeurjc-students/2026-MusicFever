@@ -1,0 +1,128 @@
+<div class="contact-container">
+    <div class="dialog-header">
+        <div class="contact-icon">
+            <mat-icon>mail_outline</mat-icon>
+        </div>
+
+        <h2 mat-dialog-title class="title">
+            Contact Us
+        </h2>
+    </div>
+
+    <p class="subtitle">How can we help you?</p>
+
+    <form [formGroup]="form" (ngSubmit)="sendMessage()">
+        <mat-dialog-content>
+            <div class="contact-form">
+                <mat-form-field
+                    appearance="outline"
+                    subscriptSizing="dynamic"
+                    class="compact-field">
+
+                    <mat-label>Email</mat-label>
+
+                    <input
+                        matInput
+                        type="email"
+                        formControlName="email"
+                        placeholder="Enter your email address"
+                        id="contact-email">
+
+                    @if (user) {
+                        <mat-icon matSuffix>lock_outline</mat-icon>
+                    }
+
+                    @if (form.controls.email.hasError('required')) {
+                        <mat-error>Email is required</mat-error>
+                    } @else if (form.controls.email.hasError('email')) {
+                        <mat-error>Enter a valid email address</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field
+                    appearance="outline"
+                    subscriptSizing="dynamic"
+                    class="compact-field">
+
+                    <mat-label>Category</mat-label>
+
+                    <mat-select
+                        formControlName="category"
+                        panelClass="contact-select-panel"
+                        id="contact-category">
+
+                        @for (category of categories; track category.value) {
+                            <mat-option [value]="category.value" [id]="'contact-category-' + category.value">
+                                {{ category.label }}
+                            </mat-option>
+                        }
+                    </mat-select>
+
+                    @if (form.controls.category.hasError('required')) {
+                        <mat-error>Select a category</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field
+                    appearance="outline"
+                    subscriptSizing="dynamic"
+                    class="message-field">
+
+                    <mat-label>Message</mat-label>
+
+                    <textarea
+                        matInput
+                        rows="4"
+                        maxlength="50"
+                        formControlName="message"
+                        placeholder="Describe your issue or suggestion..."
+                        id="contact-message">
+                    </textarea>
+
+                    <mat-hint align="end">
+                        {{ form.controls.message.value.length }}/50
+                    </mat-hint>
+
+                    @if (form.controls.message.hasError('required')) {
+                        <mat-error>Message is required</mat-error>
+                    } @else if (form.controls.message.hasError('maxlength')) {
+                        <mat-error>Message cannot exceed 50 characters</mat-error>
+                    } @else if (form.controls.message.hasError('pattern')) {
+                        <mat-error>
+                            Only letters, numbers, spaces, commas, periods,
+                            question marks and line breaks are allowed.
+                        </mat-error>
+                    }
+                </mat-form-field>
+            </div>
+
+            @if (error()) {
+                <p class="error-message">
+                    Unable to send your message. Please try again.
+                </p>
+            }
+
+        </mat-dialog-content>
+
+        <mat-dialog-actions align="end">
+            <button
+                type="button"
+                class="back-btn"
+                [disabled]="sending()"
+                [mat-dialog-close]="false">
+
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                class="purple-btn"
+                [disabled]="form.invalid || sending()"
+                id="contact-send-button">
+
+                <mat-icon>send</mat-icon>
+                {{ sending() ? 'Sending...' : 'Send message' }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</div>

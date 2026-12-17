@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.musicfever.music_fever.dto.search.SearchDTO;
+import com.musicfever.music_fever.enums.TrackStatus;
 import com.musicfever.music_fever.mapper.model.AlbumMapper;
 import com.musicfever.music_fever.mapper.model.ArtistMapper;
 import com.musicfever.music_fever.mapper.model.TrackMapper;
@@ -64,7 +65,11 @@ public class SearchService {
         List<Artist> artistsSearch = this.artistService.searchArtists(response.getArtists().getItems());
         List<Album> albumsSearch = this.albumService.searchAlbums(response.getAlbums().getItems());
         this.albumService.loadTracklists(albumsSearch);
-        List<Track> tracksSearch = this.trackService.searchTracks(response.getTracks().getItems());
+
+        List<Track> tracksSearch = this.trackService.searchTracks(response.getTracks().getItems())
+            .stream()
+            .filter(track -> track.getStatus() == TrackStatus.AVAILABLE)
+            .toList();
 
         return this.mapResponse(artistsSearch, albumsSearch, tracksSearch);
     }
