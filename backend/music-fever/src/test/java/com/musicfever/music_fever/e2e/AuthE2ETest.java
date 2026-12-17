@@ -117,7 +117,10 @@ public class AuthE2ETest {
             .post(BASE_URL + "/login");
 
         // Then
-        response.then().statusCode(409);
+        response.then()
+            .statusCode(409)
+            .body("status", is("FAILURE"))
+            .body("message", is("Username or password not valid"));
     }
 
     /* Register */
@@ -296,19 +299,25 @@ public class AuthE2ETest {
     }
 
     @Test
-    @DisplayName("Reject requests containing an invalid CSRF token")
-    void loginUser_givenInvalidCsrfToken_returns403() {
+    @DisplayName("Reject login when the password is incorrect")
+    void loginUser_givenInvalidPassword_returns409() {
         // Given
-        Response csrfResponse = given().get(BASE_URL + "/csrf");
-        csrfResponse.then().statusCode(200);
-
-        Map<String, String> body = Map.of("username", "armiiin", "password", "eras1325");
+        Map<String, String> body = Map.of(
+            "username", username,
+            "password", "wrongPassword"
+        );
 
         // When
-        Response response = given().cookies(csrfResponse.getCookies()).header("X-XSRF-TOKEN", "invalid-token").contentType(ContentType.JSON).body(body).post(BASE_URL + "/login");
+        Response response = csrfRequest(new HashMap<>())
+            .contentType(ContentType.JSON)
+            .body(body)
+            .post(BASE_URL + "/login");
 
         // Then
-        response.then().statusCode(403);
+        response.then()
+            .statusCode(409)
+            .body("status", is("FAILURE"))
+            .body("message", is("Username or password not valid"));
     }
 
     @Test
