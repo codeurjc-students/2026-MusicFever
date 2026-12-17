@@ -208,6 +208,7 @@ describe('PlayerStateService Playback Integration', () => {
 
     const user: ActiveUser = {
         username: 'Test user',
+        email: "Test Email",
         profilePicture: 'test-user.jpg',
         isAdmin: false
     };
@@ -1336,6 +1337,7 @@ describe('PlayerStateService Playback Integration', () => {
 
         authService.setCurrentUser({
             username: 'Another user',
+            email: 'Another email',
             profilePicture: 'another-user.jpg',
             isAdmin: false
         });

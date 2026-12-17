@@ -69,6 +69,10 @@ export class AdminService {
             params = params.set('role', request.role);
         }
 
+        if (request.status !== 'ALL') {
+            params = params.set('status', request.status);
+        }
+
         return this.http.get<UserPage>(
             `${this.apiUrl}/users`,
             { params, withCredentials: true }

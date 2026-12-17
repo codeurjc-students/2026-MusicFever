@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { ContactDialog } from '../../../app/components/contact-dialog/contact-dialog';
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
@@ -24,6 +26,10 @@ describe('SideHeader', () => {
     setCurrentUser: ReturnType<typeof vi.fn>;
   };
 
+  const dialogMock = {
+    open: vi.fn()
+  };
+
   beforeEach(async () => {
     authService = {
       currentUser: signal(null),
@@ -41,10 +47,15 @@ describe('SideHeader', () => {
           { path: 'rooms', component: DummyComponent },
           { path: 'stats', component: DummyComponent },
           { path: 'login', component: DummyComponent },
-          { path: 'register', component: DummyComponent }
+          { path: 'register', component: DummyComponent },
+          { path: 'profile', component: DummyComponent },
+          { path: 'info', component: DummyComponent },
+          { path: 'artist/:id', component: DummyComponent },
+          { path: 'album/:id', component: DummyComponent }
         ]),
         { provide: AuthService, useValue: authService },
-        { provide: SearchService, useValue: {} }
+        { provide: SearchService, useValue: {} },
+        { provide: MatDialog, useValue: dialogMock }
       ]
     }).compileComponents();
 
@@ -53,6 +64,7 @@ describe('SideHeader', () => {
     router = TestBed.inject(Router);
 
     fixture.detectChanges();
+    dialogMock.open.mockClear();
   });
 
   it('should create', () => {
@@ -194,15 +206,6 @@ describe('SideHeader', () => {
     expect(spy).toHaveBeenCalledOnce();
   });
 
-  it('should call contactUs when its link is clicked', () => {
-    const spy = vi.spyOn(component, 'contactUs');
-    const link = fixture.nativeElement.querySelector('#contact-us-link');
-
-    link.click();
-
-    expect(spy).toHaveBeenCalledOnce();
-  });
-
   it('should get the current user on initialization', () => {
     expect(authService.getCurrentUser).toHaveBeenCalledOnce();
   });
@@ -228,5 +231,133 @@ describe('SideHeader', () => {
     component.ngOnInit();
 
     expect(authService.setCurrentUser).toHaveBeenCalledWith(null);
+  });
+
+
+  // Contact dialog
+
+  it('should open the contact dialog for an unauthenticated user', () => {
+    const link = fixture.nativeElement.querySelector('#contact-us-link');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: null
+      }
+    );
+  });
+
+  it('should open the contact dialog with the authenticated user', () => {
+    const user = {
+      username: 'testuser',
+      profilePicture: 'profile.jpg',
+      isAdmin: false
+    };
+
+    authService.currentUser.set(user);
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('#contact-us-link');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: user
+      }
+    );
+  });
+
+  // User profile
+
+  it('should display the authenticated user profile picture', () => {
+    authService.currentUser.set({
+      username: 'testuser',
+      profilePicture: 'profile.jpg',
+      isAdmin: false
+    });
+    fixture.detectChanges();
+
+    const picture = fixture.nativeElement.querySelector('#profile-picture');
+
+    expect(picture.getAttribute('src')).toBe('profile.jpg');
+  });
+
+  it('should navigate to the profile when clicking user information', () => {
+    authService.currentUser.set({
+      username: 'testuser',
+      profilePicture: null,
+      isAdmin: false
+    });
+    fixture.detectChanges();
+
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    fixture.nativeElement.querySelector('#user-info').click();
+
+    expect(navigateSpy).toHaveBeenCalledExactlyOnceWith(['/profile']);
+  });
+
+  it('should highlight the profile when its route is active', async () => {
+    authService.currentUser.set({
+      username: 'testuser',
+      profilePicture: null,
+      isAdmin: false
+    });
+
+    await router.navigateByUrl('/profile');
+    fixture.detectChanges();
+
+    const profile = fixture.nativeElement.querySelector('#user-info');
+
+    expect(profile.classList.contains('active')).toBe(true);
+  });
+
+  // Additional navigation
+
+  it('should navigate to the information page', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    fixture.nativeElement.querySelector('#how-it-works-link').click();
+
+    expect(navigateSpy).toHaveBeenCalledExactlyOnceWith(['/info']);
+  });
+
+  it('should display the search menu item on an artist page', async () => {
+    await router.navigateByUrl('/artist/1');
+    fixture.detectChanges();
+
+    expect(component.isSearchPage()).toBe(true);
+    expect(fixture.nativeElement.querySelector('#search')).not.toBeNull();
+  });
+
+  it('should display the search menu item on an album page', async () => {
+    await router.navigateByUrl('/album/1');
+    fixture.detectChanges();
+
+    expect(component.isSearchPage()).toBe(true);
+    expect(fixture.nativeElement.querySelector('#search')).not.toBeNull();
+  });
+
+  it('should hide the search menu item after leaving an artist page', async () => {
+    await router.navigateByUrl('/artist/1');
+    fixture.detectChanges();
+
+    expect(component.isSearchPage()).toBe(true);
+
+    await router.navigateByUrl('/home');
+    fixture.detectChanges();
+
+    expect(component.isSearchPage()).toBe(false);
+    expect(fixture.nativeElement.querySelector('#search')).toBeNull();
   });
 });

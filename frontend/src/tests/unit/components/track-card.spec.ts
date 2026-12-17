@@ -75,6 +75,7 @@ describe('TrackCard', () => {
   // Test authenticated user
   const activeUser: ActiveUser = {
     username: 'Test user',
+    email: 'Test email',
     profilePicture: 'test-user.jpg',
     isAdmin: false
   };
@@ -788,5 +789,139 @@ describe('TrackCard', () => {
 
     expect(element.querySelector('.login-button'))
       .toBeNull();
+  });
+
+
+  // Mode 7: Track moderation
+
+  it('should display an available track in mode 7', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.componentRef.setInput('blocked', false);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const status = element.querySelector('.track-status');
+    const button = element.querySelector<HTMLButtonElement>('.moderation-button');
+
+    expect(status?.textContent).toContain('Available');
+    expect(status?.classList.contains('available')).toBe(true);
+    expect(status?.classList.contains('blocked')).toBe(false);
+
+    expect(button?.textContent).toContain('Block');
+    expect(button?.textContent).toContain('block');
+    expect(button?.classList.contains('block-button')).toBe(true);
+    expect(button?.disabled).toBe(false);
+  });
+
+  it('should display a blocked track in mode 7', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.componentRef.setInput('blocked', true);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const status = element.querySelector('.track-status');
+    const button = element.querySelector<HTMLButtonElement>('.moderation-button');
+
+    expect(status?.textContent).toContain('Blocked');
+    expect(status?.classList.contains('blocked')).toBe(true);
+    expect(status?.classList.contains('available')).toBe(false);
+
+    expect(button?.textContent).toContain('Unblock');
+    expect(button?.textContent).toContain('lock_open');
+    expect(button?.classList.contains('unblock-button')).toBe(true);
+    expect(button?.disabled).toBe(false);
+  });
+
+  it('should emit the track when blocking it', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.componentRef.setInput('blocked', false);
+    fixture.detectChanges();
+
+    const addTrackMock = vi.fn();
+    component.addTrack.subscribe(addTrackMock);
+
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.moderation-button');
+
+    button.click();
+
+    expect(addTrackMock).toHaveBeenCalledExactlyOnceWith(track);
+  });
+
+  it('should emit the track when unblocking it', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.componentRef.setInput('blocked', true);
+    fixture.detectChanges();
+
+    const addTrackMock = vi.fn();
+    component.addTrack.subscribe(addTrackMock);
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.moderation-button');
+
+    button.click();
+
+    expect(addTrackMock).toHaveBeenCalledExactlyOnceWith(track);
+  });
+
+  it('should disable moderation while updating', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.componentRef.setInput('updating', true);
+    fixture.detectChanges();
+
+    const addTrackMock = vi.fn();
+    component.addTrack.subscribe(addTrackMock);
+
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.moderation-button');
+
+    expect(button.disabled).toBe(true);
+
+    button.click();
+
+    expect(addTrackMock).not.toHaveBeenCalled();
+  });
+
+  it('should enable moderation after updating finishes', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.componentRef.setInput('updating', true);
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.moderation-button');
+
+    expect(button.disabled).toBe(true);
+
+    fixture.componentRef.setInput('updating', false);
+    fixture.detectChanges();
+
+    expect(button.disabled).toBe(false);
+  });
+
+  it('should update the moderation status when blocked changes', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.componentRef.setInput('blocked', false);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('.track-status')?.textContent).toContain('Available');
+
+    fixture.componentRef.setInput('blocked', true);
+    fixture.detectChanges();
+
+    expect(element.querySelector('.track-status')?.textContent).toContain('Blocked');
+
+    expect(element.querySelector('.moderation-button')?.textContent).toContain('Unblock');
+  });
+
+  it('should not display playback or playlist actions in mode 7', () => {
+    fixture.componentRef.setInput('mode', 7);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelectorAll('.moderation-button').length).toBe(1);
+    expect(element.querySelectorAll('button.bubble').length).toBe(0);
+    expect(element.querySelector('.login-button')).toBeNull();
+    expect(element.querySelector('#tab-name')).toBeNull();
   });
 });

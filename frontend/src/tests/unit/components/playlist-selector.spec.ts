@@ -28,6 +28,7 @@ class PlaylistCardStub {
   selected = input<boolean>(false);
   mode = input<number>(1);
   playlistSelected = output<Playlist>();
+  adminPlaylist = input<boolean>(false);
 }
 
 describe('PlaylistSelector', () => {
@@ -113,39 +114,21 @@ describe('PlaylistSelector', () => {
     fixture.detectChanges();
   });
 
-  // Initialization
-
   it('should initialize with personal playlists', () => {
-    expect(component.selectedTab)
-      .toBe('personal');
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledWith(0, 10);
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledTimes(1);
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .not.toHaveBeenCalled();
-
-    expect(component.personalPlaylists())
-      .toEqual([playlist]);
-
-    expect(component.personalTotalElements)
-      .toBe(1);
+    expect(component.selectedTab).toBe('personal');
+    expect(playlistServiceMock.getUserPlaylists).toHaveBeenCalledWith(0, 10);
+    expect(playlistServiceMock.getUserPlaylists).toHaveBeenCalledTimes(1);
+    expect(playlistServiceMock.getGlobalPlaylists).not.toHaveBeenCalled();
+    expect(component.personalPlaylists()).toEqual([playlist]);
+    expect(component.personalTotalElements).toBe(1);
   });
 
   it('should display the personal playlists', () => {
     const element = fixture.nativeElement;
 
-    expect(element.querySelector('app-playlist-card').textContent)
-      .toContain('Test playlist');
-
-    expect(element.querySelector('mat-paginator'))
-      .not.toBeNull();
-
-    expect(element.querySelector('.empty-display'))
-      .toBeNull();
+    expect(element.querySelector('app-playlist-card').textContent).toContain('Test playlist');
+    expect(element.querySelector('mat-paginator')).not.toBeNull();
+    expect(element.querySelector('.empty-display')).toBeNull();
   });
 
   it('should display the empty message when no personal playlists exist', () => {
@@ -154,26 +137,16 @@ describe('PlaylistSelector', () => {
 
     const element = fixture.nativeElement;
 
-    expect(element.textContent)
-      .toContain("You haven't created any playlists yet");
-
-    expect(element.querySelector('app-playlist-card'))
-      .toBeNull();
-
-    expect(element.querySelector('mat-paginator'))
-      .toBeNull();
+    expect(element.textContent).toContain("You haven't created any playlists yet");
+    expect(element.querySelector('app-playlist-card')).toBeNull();
+    expect(element.querySelector('mat-paginator')).toBeNull();
   });
-
-  // Mode 1
 
   it('should display the create playlist button in mode 1', () => {
     const element = fixture.nativeElement;
 
-    expect(element.querySelector('.container').classList.contains('compact'))
-      .toBe(false);
-
-    expect(element.querySelector('.purple-btn').textContent)
-      .toContain('Create Playlist');
+    expect(element.querySelector('.container').classList.contains('compact')).toBe(false);
+    expect(element.querySelector('.purple-btn').textContent).toContain('Create Playlist');
   });
 
   it('should navigate to playlist creation when clicked', () => {
@@ -181,11 +154,8 @@ describe('PlaylistSelector', () => {
 
     button.click();
 
-    expect(routerMock.navigate)
-      .toHaveBeenCalledWith(['/create-playlist']);
-
-    expect(routerMock.navigate)
-      .toHaveBeenCalledTimes(1);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/create-playlist']);
+    expect(routerMock.navigate).toHaveBeenCalledTimes(1);
   });
 
   it('should display pagination controls in mode 1', () => {
@@ -193,17 +163,10 @@ describe('PlaylistSelector', () => {
       By.css('mat-paginator')
     );
 
-    expect(paginator)
-      .not.toBeNull();
-
-    expect(paginator.componentInstance.hidePageSize)
-      .toBe(false);
-
-    expect(paginator.componentInstance.showFirstLastButtons)
-      .toBe(true);
+    expect(paginator).not.toBeNull();
+    expect(paginator.componentInstance.hidePageSize).toBe(false);
+    expect(paginator.componentInstance.showFirstLastButtons).toBe(true);
   });
-
-  // Mode 2
 
   it('should use the compact layout in mode 2', () => {
     fixture.componentRef.setInput('mode', 2);
@@ -211,14 +174,9 @@ describe('PlaylistSelector', () => {
 
     const element = fixture.nativeElement;
 
-    expect(element.querySelector('.container').classList.contains('compact'))
-      .toBe(true);
-
-    expect(element.querySelector('.purple-btn'))
-      .toBeNull();
-
-    expect(element.querySelector('app-playlist-card'))
-      .not.toBeNull();
+    expect(element.querySelector('.container').classList.contains('compact')).toBe(true);
+    expect(element.querySelector('.purple-btn')).toBeNull();
+    expect(element.querySelector('app-playlist-card')).not.toBeNull();
   });
 
   it('should hide page size controls in mode 2', () => {
@@ -234,18 +192,11 @@ describe('PlaylistSelector', () => {
     fixture.componentRef.setInput('mode', 2);
     fixture.detectChanges();
 
-    const card = fixture.debugElement.query(
-      By.directive(PlaylistCardStub)
-    ).componentInstance as PlaylistCardStub;
+    const card = fixture.debugElement.query(By.directive(PlaylistCardStub)).componentInstance as PlaylistCardStub;
 
-    expect(card.mode())
-      .toBe(2);
-
-    expect(card.playlist())
-      .toEqual(playlist);
+    expect(card.mode()).toBe(2);
+    expect(card.playlist()).toEqual(playlist);
   });
-
-  // Tabs
 
   it('should load global playlists when the global tab is clicked', () => {
     const tabs = fixture.nativeElement.querySelectorAll('a[mat-tab-link]');
@@ -253,20 +204,11 @@ describe('PlaylistSelector', () => {
     tabs[0].click();
     fixture.detectChanges();
 
-    expect(component.selectedTab)
-      .toBe('global');
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .toHaveBeenCalledWith(0, 10);
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .toHaveBeenCalledTimes(1);
-
-    expect(component.globalPlaylists())
-      .toEqual([globalPlaylist]);
-
-    expect(fixture.nativeElement.querySelector('app-playlist-card').textContent)
-      .toContain('Global test playlist');
+    expect(component.selectedTab).toBe('global');
+    expect(playlistServiceMock.getGlobalPlaylists).toHaveBeenCalledWith(0, 10);
+    expect(playlistServiceMock.getGlobalPlaylists).toHaveBeenCalledTimes(1);
+    expect(component.globalPlaylists()).toEqual([globalPlaylist]);
+    expect(fixture.nativeElement.querySelector('app-playlist-card').textContent).toContain('Global test playlist');
   });
 
   it('should display the empty message when no global playlists exist', () => {
@@ -276,14 +218,9 @@ describe('PlaylistSelector', () => {
 
     const element = fixture.nativeElement;
 
-    expect(element.textContent)
-      .toContain('No playlists available');
-
-    expect(element.querySelector('app-playlist-card'))
-      .toBeNull();
-
-    expect(element.querySelector('mat-paginator'))
-      .toBeNull();
+    expect(element.textContent).toContain('No playlists available');
+    expect(element.querySelector('app-playlist-card')).toBeNull();
+    expect(element.querySelector('mat-paginator')).toBeNull();
   });
 
   it('should load personal playlists when returning to the personal tab', () => {
@@ -291,36 +228,23 @@ describe('PlaylistSelector', () => {
     component.onTabChange('personal');
     fixture.detectChanges();
 
-    expect(component.selectedTab)
-      .toBe('personal');
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledTimes(2);
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenLastCalledWith(0, 10);
-
-    expect(fixture.nativeElement.querySelector('app-playlist-card').textContent)
-      .toContain('Test playlist');
+    expect(component.selectedTab).toBe('personal');
+    expect(playlistServiceMock.getUserPlaylists).toHaveBeenCalledTimes(2);
+    expect(playlistServiceMock.getUserPlaylists).toHaveBeenLastCalledWith(0, 10);
+    expect(fixture.nativeElement.querySelector('app-playlist-card').textContent).toContain('Test playlist');
   });
 
   it('should not reload playlists when selecting the current tab', () => {
     component.onTabChange('personal');
 
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledTimes(1);
-
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .not.toHaveBeenCalled();
+    expect(playlistServiceMock.getUserPlaylists).toHaveBeenCalledTimes(1);
+    expect(playlistServiceMock.getGlobalPlaylists).not.toHaveBeenCalled();
 
     component.onTabChange('global');
     component.onTabChange('global');
 
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .toHaveBeenCalledTimes(1);
+    expect(playlistServiceMock.getGlobalPlaylists).toHaveBeenCalledTimes(1);
   });
-
-  // Pagination
 
   it('should update pagination when browsing personal playlists', () => {
     playlistServiceMock.getUserPlaylists.mockReturnValue(of({
@@ -338,17 +262,10 @@ describe('PlaylistSelector', () => {
     });
     fixture.detectChanges();
 
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledWith(1, 10);
-
-    expect(component.personalPageIndex)
-      .toBe(1);
-
-    expect(component.personalTotalElements)
-      .toBe(25);
-
-    expect(component.personalPlaylists())
-      .toEqual([playlist]);
+    expect(playlistServiceMock.getUserPlaylists).toHaveBeenCalledWith(1, 10);
+    expect(component.personalPageIndex).toBe(1);
+    expect(component.personalTotalElements).toBe(25);
+    expect(component.personalPlaylists()).toEqual([playlist]);
   });
 
   it('should update pagination when browsing global playlists', () => {
@@ -369,17 +286,10 @@ describe('PlaylistSelector', () => {
     });
     fixture.detectChanges();
 
-    expect(playlistServiceMock.getGlobalPlaylists)
-      .toHaveBeenCalledWith(1, 10);
-
-    expect(component.globalPageIndex)
-      .toBe(1);
-
-    expect(component.globalTotalElements)
-      .toBe(25);
-
-    expect(component.globalPlaylists())
-      .toEqual([globalPlaylist]);
+    expect(playlistServiceMock.getGlobalPlaylists).toHaveBeenCalledWith(1, 10);
+    expect(component.globalPageIndex).toBe(1);
+    expect(component.globalTotalElements).toBe(25);
+    expect(component.globalPlaylists()).toEqual([globalPlaylist]);
   });
 
   it('should update the page size when pagination changes', () => {
@@ -389,46 +299,31 @@ describe('PlaylistSelector', () => {
       length: 25
     });
 
-    expect(component.personalPageSize)
-      .toBe(20);
-
-    expect(playlistServiceMock.getUserPlaylists)
-      .toHaveBeenCalledWith(0, 20);
+    expect(component.personalPageSize).toBe(20);
+    expect(playlistServiceMock.getUserPlaylists).toHaveBeenCalledWith(0, 20);
   });
-
-  // Playlist selection
 
   it('should emit the selected playlist when its card is clicked', () => {
     const playlistSelectedMock = vi.fn();
     component.playlistSelected.subscribe(playlistSelectedMock);
 
-    const button = fixture.nativeElement.querySelector(
-      'app-playlist-card button'
-    );
+    const button = fixture.nativeElement.querySelector('app-playlist-card button');
 
     button.click();
     fixture.detectChanges();
 
-    expect(component.selectedPlaylist())
-      .toEqual(playlist);
-
-    expect(playlistSelectedMock)
-      .toHaveBeenCalledWith(playlist);
-
-    expect(playlistSelectedMock)
-      .toHaveBeenCalledTimes(1);
+    expect(component.selectedPlaylist()).toEqual(playlist);
+    expect(playlistSelectedMock).toHaveBeenCalledWith(playlist);
+    expect(playlistSelectedMock).toHaveBeenCalledTimes(1);
   });
 
   it('should mark the selected playlist card', () => {
     component.selectPlaylist(playlist);
     fixture.detectChanges();
 
-    const card = fixture.debugElement.query(
-      By.directive(PlaylistCardStub)
-    ).componentInstance as PlaylistCardStub;
+    const card = fixture.debugElement.query(By.directive(PlaylistCardStub)).componentInstance as PlaylistCardStub;
 
-    expect(card.selected())
-      .toBe(true);
+    expect(card.selected()).toBe(true);
   });
 
   it('should update the selected playlist when another is chosen', () => {
@@ -444,9 +339,7 @@ describe('PlaylistSelector', () => {
     const playlistSelectedMock = vi.fn();
     component.playlistSelected.subscribe(playlistSelectedMock);
 
-    const buttons = fixture.nativeElement.querySelectorAll(
-      'app-playlist-card button'
-    );
+    const buttons = fixture.nativeElement.querySelectorAll('app-playlist-card button');
 
     buttons[0].click();
     fixture.detectChanges();
@@ -454,32 +347,22 @@ describe('PlaylistSelector', () => {
     buttons[1].click();
     fixture.detectChanges();
 
-    expect(component.selectedPlaylist())
-      .toEqual(secondPlaylist);
+    expect(component.selectedPlaylist()).toEqual(secondPlaylist);
 
-    expect(playlistSelectedMock)
-      .toHaveBeenLastCalledWith(secondPlaylist);
+    expect(playlistSelectedMock).toHaveBeenLastCalledWith(secondPlaylist);
 
-    expect(playlistSelectedMock)
-      .toHaveBeenCalledTimes(2);
+    expect(playlistSelectedMock).toHaveBeenCalledTimes(2);
 
-    const cards = fixture.debugElement.queryAll(
-      By.directive(PlaylistCardStub)
-    );
+    const cards = fixture.debugElement.queryAll(By.directive(PlaylistCardStub));
 
-    expect(cards[0].componentInstance.selected())
-      .toBe(false);
+    expect(cards[0].componentInstance.selected()).toBe(false);
 
-    expect(cards[1].componentInstance.selected())
-      .toBe(true);
+    expect(cards[1].componentInstance.selected()).toBe(true);
   });
-
-  // Error handling
 
   it('should handle an error when loading personal playlists', () => {
     const error = new Error('Playlist error');
-    const consoleErrorMock = vi.spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleErrorMock = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     try {
       playlistServiceMock.getUserPlaylists.mockReturnValue(
@@ -488,13 +371,50 @@ describe('PlaylistSelector', () => {
 
       component.getPersonalPlaylists();
 
-      expect(consoleErrorMock)
-        .toHaveBeenCalledWith(error);
+      expect(consoleErrorMock).toHaveBeenCalledWith(error);
+      expect(component.personalPlaylists()).toEqual([playlist]);
 
-      expect(component.personalPlaylists())
-        .toEqual([playlist]);
     } finally {
       consoleErrorMock.mockRestore();
     }
+  });
+
+  it('should mark global playlists as admin playlists', () => {
+    component.onTabChange('global');
+    fixture.detectChanges();
+
+    const card = fixture.debugElement.query(By.directive(PlaylistCardStub)).componentInstance as PlaylistCardStub;
+
+    expect(card.playlist()).toEqual(globalPlaylist);
+    expect(card.adminPlaylist()).toBe(true);
+  });
+
+  it('should not mark personal playlists as admin playlists', () => {
+    const card = fixture.debugElement.query(By.directive(PlaylistCardStub)).componentInstance as PlaylistCardStub;
+
+    expect(card.playlist()).toEqual(playlist);
+    expect(card.adminPlaylist()).toBe(false);
+  });
+
+  it('should preserve adminPlaylist when switching tabs', async () => {
+    component.onTabChange('global');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    let card = fixture.debugElement.query(
+      By.directive(PlaylistCardStub)
+    ).componentInstance as PlaylistCardStub;
+
+    expect(card.adminPlaylist()).toBe(true);
+
+    component.onTabChange('personal');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    card = fixture.debugElement.query(
+      By.directive(PlaylistCardStub)
+    ).componentInstance as PlaylistCardStub;
+
+    expect(card.adminPlaylist()).toBe(false);
   });
 });

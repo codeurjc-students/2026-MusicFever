@@ -6,10 +6,11 @@ import { provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
+import { MatDialog } from '@angular/material/dialog';
 
 import { FaqUI } from '../../../app/pages/faq/faq';
 import { FaqCard } from '../../../app/components/cards/faq-card/faq-card';
-
+import { ContactDialog } from '../../../app/components/contact-dialog/contact-dialog';
 import { Faq } from '../../../app/model/faq.model';
 import { FaqService } from '../../../app/services/faq.services';
 import { AuthService } from '../../../app/services/auth.services';
@@ -54,6 +55,10 @@ class FaqCardStub {
 describe('FaqPage', () => {
   let fixture: ComponentFixture<FaqUI>;
   let component: FaqUI;
+
+  const dialogMock = {
+    open: vi.fn()
+  };
 
   // Test FAQs
   const faq: Faq = {
@@ -124,6 +129,10 @@ describe('FaqPage', () => {
         {
           provide: AuthService,
           useValue: authServiceMock
+        },
+        {
+          provide: MatDialog,
+          useValue: dialogMock
         }
       ]
     })
@@ -171,20 +180,10 @@ describe('FaqPage', () => {
   it('should display the FAQ page information', () => {
     const element = fixture.nativeElement;
 
-    expect(element.querySelector('.faq-header h3').textContent)
-      .toContain('Frequently Asked Questions');
-
-    expect(element.querySelector('.invisible-container').textContent)
-      .toContain('Everything you need to know about Music Fever');
-
-    expect(element.querySelector('.contact-help').textContent)
-      .toContain('Still have questions?');
-
-    expect(element.querySelector('.contact-help a').textContent)
-      .toContain('Contact us');
-
-    expect(element.querySelector('.contact-help a').getAttribute('href'))
-      .toBe('/contact');
+    expect(element.querySelector('.faq-header h3').textContent).toContain('Frequently Asked Questions');
+    expect(element.querySelector('.invisible-container').textContent).toContain('Everything you need to know about Music Fever');
+    expect(element.querySelector('.contact-help').textContent).toContain('Still have questions?');
+    expect(element.querySelector('.contact-help a').textContent).toContain('Contact us');
   });
 
   // FAQ display
@@ -757,13 +756,72 @@ describe('FaqPage', () => {
 
     fixture.detectChanges();
 
-    expect(component.faqs())
-      .toEqual([faq]);
+    expect(component.faqs()).toEqual([faq]);
+    expect(component.totalElements()).toBe(1);
+    expect(getCards().length).toBe(1);
+  });
 
-    expect(component.totalElements())
-      .toBe(1);
+  it('should open the contact dialog for an administrator', () => {
+    const user = authServiceMock.currentUser();
 
-    expect(getCards().length)
-      .toBe(1);
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('.contact-help a');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: user
+      }
+    );
+  });
+
+  it('should open the contact dialog for a regular user', () => {
+    const user = {
+      username: 'Test user',
+      isAdmin: false
+    };
+
+    authServiceMock.currentUser.set(user);
+    fixture.detectChanges();
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('.contact-help a');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: user
+      }
+    );
+  });
+
+  it('should open the contact dialog without user data when unauthenticated', () => {
+    authServiceMock.currentUser.set(null);
+    fixture.detectChanges();
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('.contact-help a');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: null
+      }
+    );
   });
 });

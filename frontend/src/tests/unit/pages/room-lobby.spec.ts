@@ -61,6 +61,7 @@ describe('Rooms', () => {
     // Test authenticated user
     const activeUser: ActiveUser = {
         username: 'Test user',
+        email: "Test Email",
         profilePicture: 'test-user.jpg',
         isAdmin: false
     };

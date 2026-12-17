@@ -59,6 +59,7 @@ export class ProfileInfo {
   }
 
   saveChanges(): void {
+    this.draftEmail.setValue(this.draftEmail.value.trim());
     if (this.draftEmail.invalid) {
       this.draftEmail.markAsTouched();
       return;
