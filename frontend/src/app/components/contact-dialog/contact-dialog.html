@@ -25,7 +25,8 @@
                         matInput
                         type="email"
                         formControlName="email"
-                        placeholder="Enter your email address">
+                        placeholder="Enter your email address"
+                        id="contact-email">
 
                     @if (user) {
                         <mat-icon matSuffix>lock_outline</mat-icon>
@@ -47,10 +48,11 @@
 
                     <mat-select
                         formControlName="category"
-                        panelClass="contact-select-panel">
+                        panelClass="contact-select-panel"
+                        id="contact-category">
 
                         @for (category of categories; track category.value) {
-                            <mat-option [value]="category.value">
+                            <mat-option [value]="category.value" [id]="'contact-category-' + category.value">
                                 {{ category.label }}
                             </mat-option>
                         }
@@ -73,7 +75,8 @@
                         rows="4"
                         maxlength="50"
                         formControlName="message"
-                        placeholder="Describe your issue or suggestion...">
+                        placeholder="Describe your issue or suggestion..."
+                        id="contact-message">
                     </textarea>
 
                     <mat-hint align="end">
@@ -114,7 +117,8 @@
             <button
                 type="submit"
                 class="purple-btn"
-                [disabled]="form.invalid || sending()">
+                [disabled]="form.invalid || sending()"
+                id="contact-send-button">
 
                 <mat-icon>send</mat-icon>
                 {{ sending() ? 'Sending...' : 'Send message' }}

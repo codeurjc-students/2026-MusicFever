@@ -40,7 +40,7 @@
 
         <span class="status-dot"></span>
 
-        {{ (message().category ?? 'UNKNOWN').replaceAll('_', ' ') | titlecase }}
+        {{ message().status.replaceAll('_', ' ') | titlecase }}
     </div>
 
     <button class="purple-btn inbox-open-button"

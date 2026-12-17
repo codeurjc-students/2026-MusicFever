@@ -24,7 +24,7 @@
         <div class="music-status" [class.connected]="user().musicProvider">
             <mat-icon>music_note</mat-icon>
 
-            {{ user().musicProvider ?? 'Not connected' }}
+            {{ user().musicProvider === 'NONE' ? 'Not connected' : (user().musicProvider ?? 'Not connected') }}
 
         </div>
 

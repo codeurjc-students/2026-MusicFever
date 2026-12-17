@@ -43,7 +43,7 @@
                         [class.resolved]="message.status === 'RESOLVED'">
 
                         <span class="status-dot"></span>
-                        {{ (message.category ?? 'UNKNOWN').replaceAll('_', ' ') | titlecase }}
+                        {{ message.status.replaceAll('_', ' ') | titlecase }}
                     </span>
 
                     <span class="read-status"> · {{ message.read ? 'Read' : 'Unread' }}</span>
@@ -72,6 +72,7 @@
     <mat-dialog-actions align="center">
 
         <button mat-button class="back-btn"
+            id="inbox-close-button"
             [disabled]="updating()"
             [mat-dialog-close]="false">
             Close
@@ -79,6 +80,7 @@
 
         @if (!message.read) {
             <button mat-button class="read-btn"
+                id="inbox-read-button"
                 [disabled]="updating()"
                 (click)="markAsRead()">
 
@@ -89,6 +91,7 @@
 
         @if (message.status !== 'RESOLVED') {
             <button mat-button class="purple-btn"
+                id="inbox-resolve-button"
                 [disabled]="updating()"
                 (click)="markAsResolved()">
 

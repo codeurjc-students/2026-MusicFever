@@ -8,15 +8,15 @@
             [value]="trackFilter()"
             (change)="changeFilter($event.value)">
 
-            <mat-button-toggle value="ALL">
+            <mat-button-toggle value="ALL" id="tracks-all-filter">
                 All
             </mat-button-toggle>
 
-            <mat-button-toggle value="AVAILABLE">
+            <mat-button-toggle value="AVAILABLE" id="tracks-available-filter">
                 Available
             </mat-button-toggle>
 
-            <mat-button-toggle value="BLOCKED">
+            <mat-button-toggle value="BLOCKED" id="tracks-blocked-filter">
                 Blocked
             </mat-button-toggle>
         </mat-button-toggle-group>
