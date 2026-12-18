@@ -1182,7 +1182,159 @@ classDiagram
 ## 🗃️ Domain Model
 The following diagram illustrates the application's domain model, representing its persistent entities, their attributes, and the relationships between them.
 
-> TODO: MODELO DE DOMINIO
+```mermaid
+erDiagram
+    USER {
+        long id PK
+        string username UK
+        string password
+        enum status
+        string email UK
+        text profile_picture
+        string[] roles
+        date account_created_at
+        enum music_provider
+    }
+
+    ARTIST {
+        long id PK
+        string spotify_id UK
+        string spotify_href
+        string name
+        long listeners
+        string small_image
+        string big_image
+        boolean loaded
+        string[] genres
+    }
+
+    ALBUM {
+        long id PK
+        string iTunes_id UK
+        string spotify_id UK
+        string spotify_href
+        string name
+        string genre
+        date release_date
+        boolean explicit
+        string type
+        integer total_tracks
+        boolean loaded
+    }
+
+    TRACK {
+        long id PK
+        string iTunes_id UK
+        string spotify_id UK
+        string spotify_href
+        string name
+        string genre
+        integer number
+        integer duration
+        boolean explicit
+        integer disc_number
+        integer total_disc_count
+        enum status
+    }
+
+    PLAYLIST {
+        long id PK
+        string name
+        string description
+        date created_at 
+        integer size
+        string image 
+    }
+
+    TRACK_QUEUE {
+        long id PK
+        long[] queue 
+        integer current_index
+    }
+
+    SPOTIFY_CONNECTION {
+        long id PK
+        string spotify_account_id
+        string encrypted_refresh_token
+        date connected_at
+    }
+
+    ROOM {
+        long id PK
+        string code 
+        enum state
+        date created_at
+        date closed_at
+    }
+
+    ROOM_QUEUE {
+        long id PK
+        Map fairQueueOwnerCount "String, Integer"
+    }
+
+    ROOM_USER {
+        long id PK
+        string username
+        enum type
+        enum role
+        datetime joined_at
+        datetime left_at
+        boolean connected
+    }
+
+    ROOM_TRACK {
+        long id PK
+        enum state
+        datetime added_at
+        datetime played_at
+    }
+
+    FAQ {
+        long id PK
+        string question
+        string answer
+        boolean visible
+    }
+
+    INBOX_MESSAGE {
+        long id PK
+        string email
+        string username
+        enum category
+        string message 
+        date created_at
+        boolean read
+    }
+
+    USER ||--|| TRACK_QUEUE: has
+    USER ||--o| ROOM: in
+    USER ||--o{ PLAYLIST : owns
+    USER ||--o| SPOTIFY_CONNECTION: has
+
+    ARTIST }o--o{ ALBUM: releases
+    ARTIST }o--o{ TRACK: features
+
+    ALBUM ||--o{ TRACK: contains
+
+    PLAYLIST }o--o{ TRACK: contains
+
+    ROOM ||--|| ROOM_QUEUE: has
+    ROOM }o--|| USER: hosted_by
+    ROOM ||--o{ ROOM_USER: has_participants
+    ROOM }o--|| PLAYLIST: uses_as_default
+
+    ROOM_QUEUE |o--o{ ROOM_TRACK: stores_playback_history
+    ROOM_QUEUE }o--o{ TRACK: contains_default_tracks
+
+    ROOM_USER }o--o| USER: represents
+    ROOM_USER }o--|| ROOM: belongs_to
+
+    ROOM_TRACK }o--o| ROOM_USER: requested_by
+    ROOM_TRACK }o--|| TRACK: references
+    ROOM_TRACK }o--o| ROOM: belongs_to
+
+    TRACK_QUEUE }o..o{ TRACK : references
+```
 
 ## 🚀 Deployment
 | Component | Port |
