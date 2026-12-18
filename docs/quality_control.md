@@ -7,11 +7,13 @@ This section outlines the quality assurance and control measures implemented thr
 - **__E2E Tests__**: test the REST API by verifying that the expected entity data is correctly retrieved.
 
 #### Test Traceability
-| Test File | Type | Number of Tests |
+The following table establish traceability between the implemented tests and the functional areas defined in the [Feature Tracker](/docs/feature_tracker.md), identifying the features covered by each test file across the different testing levels.
+
+| Test File | Type | Number of Tests | Feature |
 | --- | --- | --- |
-| `TrackServiceTest` | Unit | F00 - Minimal Functionality |
-| `TrackIntegrationTest` | Integration | F00 - Minimal Functionality |
-| `TrackE2ETest` | E2E | F00 - Minimal Functionality |
+| `TrackServiceTest` | Unit | | F00 |
+| `TrackIntegrationTest` | Integration | | F00 |
+| `TrackE2ETest` | E2E | | F00 |
 
 #### Test Metrics
 | Type | Number of Files | Number of Tests |
