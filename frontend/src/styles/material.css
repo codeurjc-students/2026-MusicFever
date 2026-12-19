@@ -79,3 +79,42 @@ mat-paginator.mf-paginator {
 .contact-select-panel .mat-mdc-option:hover {
     background-color: var(--color-primary-alpha-10);
 }
+
+/* Responsive — Paginators */
+
+@media (max-width: 600px) {
+
+    mat-paginator .mat-mdc-paginator-container {
+        min-height: 0;
+        padding: 6px;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+    }
+
+    mat-paginator .mat-mdc-paginator-page-size {
+        margin: 0;
+        align-items: center;
+    }
+
+    mat-paginator .mat-mdc-paginator-page-size-label {
+        margin: 0 6px;
+        font-size: 12px;
+    }
+
+    mat-paginator .mat-mdc-paginator-page-size-select {
+        width: 70px;
+        margin: 0;
+    }
+
+    mat-paginator .mat-mdc-paginator-range-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    mat-paginator .mat-mdc-paginator-range-label {
+        margin: 0 8px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}

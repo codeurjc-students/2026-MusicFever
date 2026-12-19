@@ -97,3 +97,91 @@ button.back-btn mat-icon {
     font-weight: 600;
     line-height: 30px;
 }
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    .room-overview {
+        min-width: 0;
+        gap: 10px;
+    }
+
+    .overview-header {
+        gap: 12px;
+        padding: 8px;
+    }
+
+    .overview-info {
+        min-width: 0;
+    }
+
+    .overview-details {
+        gap: 12px;
+    }
+
+    .overview-details dl + dl {
+        padding-left: 12px;
+    }
+
+    .overview-content {
+        padding: 8px;
+        gap: 10px;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .overview-header {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .room-cover {
+        width: 64px;
+        height: 64px;
+    }
+
+    .overview-info {
+        display: contents;
+    }
+
+    .overview-details {
+        grid-column: 1 / -1;
+
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px;
+    }
+
+    .overview-details dl {
+        min-width: 0;
+    }
+
+    .overview-details dl + dl {
+        border-left: none;
+        padding-left: 0;
+    }
+
+    .overview-details dd {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+    }
+
+    .overview-details mat-icon {
+        flex-shrink: 0;
+    }
+
+    .overview-tabs {
+        min-width: 0;
+    }
+
+    .overview-content {
+        min-height: 200px;
+    }
+}

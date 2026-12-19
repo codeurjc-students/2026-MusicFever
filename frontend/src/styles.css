@@ -6,6 +6,13 @@
 @import './styles/material.css';
 
 /* Routed page layout */
+@media (max-width: 600px) {
+    .content #page-layout:has(> app-faq) {
+        flex: 1 0 auto;
+        overflow: visible;
+    }
+}
+
 #page-layout > router-outlet + * {
     display: flex;
     flex: 1;
@@ -39,4 +46,70 @@
     flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
+}
+
+/* Responsive — Shared utilities */
+
+@media (max-width: 600px) {
+
+    .loading-container,
+    .tbd-container {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .tbd-container {
+        min-height: 180px;
+    }
+
+    .tbd-container h2 {
+        font-size: 20px;
+    }
+
+    .tbd-container p {
+        font-size: 14px;
+    }
+
+    :is(username-input, email-input, password-input) input,
+    app-faq-card :is(input.question, textarea.answer) {
+        font-size: 16px;
+    }
+
+    app-faq-card :is(.question, .answer) {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Responsive — Shared utilities */
+
+@media (max-width: 600px) {
+
+    .loading-container,
+    .tbd-container {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .tbd-container {
+        min-height: 180px;
+    }
+
+    .tbd-container h2 {
+        font-size: 20px;
+    }
+
+    .tbd-container p {
+        font-size: 14px;
+    }
+
+    :is(username-input, email-input, password-input) input,
+    app-faq-card :is(input.question, textarea.answer) {
+        font-size: 16px;
+    }
+
+    app-faq-card :is(.question, .answer) {
+        overflow-wrap: anywhere;
+    }
 }

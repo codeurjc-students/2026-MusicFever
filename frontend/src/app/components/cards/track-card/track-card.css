@@ -150,3 +150,86 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* Responsive — Track modes */
+
+@media (max-width: 768px) {
+
+    /* Mode 1 — Search */
+
+    .column-display:has(> .tab-layout) {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 8px;
+    }
+
+    .column-display:has(> .tab-layout) > img {
+        grid-column: 1;
+        grid-row: 1;
+        width: 48px;
+        height: 48px;
+    }
+
+    .column-display:has(> .tab-layout) > .info-container {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .column-display > .tab-layout {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .column-display:has(> .tab-layout) > .row-display {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .column-display > .login-button {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    /* Modes 6 and 7 — Room history and moderation */
+
+    .column-display:has(> :is(.room-track-details, .moderation-details)) {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .column-display:has(> :is(.room-track-details, .moderation-details)) > img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .room-track-details,
+    .moderation-details {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        margin-left: 0;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .track-dates {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        font-size: 12px;
+        white-space: normal;
+    }
+
+    .moderation-details {
+        justify-content: space-between;
+    }
+
+    .track-status {
+        min-width: 0;
+        font-size: 12px;
+    }
+}

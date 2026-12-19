@@ -279,3 +279,180 @@ button.red-btn:is(:hover, :focus-visible, :active) {
     transform-origin: left center;
     margin: -4px 0;
 }
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    .room-layout {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .room-layout > app-player-component {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .room-layout > .container {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .room-sidebar {
+        grid-column: 1 / -1;
+        grid-row: 2;
+
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 12px;
+    }
+
+    .container {
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .scroll-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        gap: 10px;
+    }
+
+    .playlist-info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .search-layout {
+        gap: 12px;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 768px) {
+
+    :host {
+        gap: 12px;
+    }
+
+    :host > .sep {
+        display: none;
+    }
+
+    .header {
+        gap: 8px;
+    }
+
+    .header h2 {
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .header button {
+        flex-shrink: 0;
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+
+    /* Room information */
+
+    .room-header {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .room-header > .row-display {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: 6px 10px;
+    }
+
+    .room-header .description {
+        min-width: 0;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .vertical-divider {
+        display: none;
+    }
+
+    /* Room layout */
+
+    .room-layout {
+        display: contents;
+    }
+
+    .room-layout > app-player-component {
+        order: 1;
+        width: 100%;
+        max-width: none;
+    }
+
+    .room-layout > .container {
+        order: 2;
+        min-height: 180px;
+        max-height: 350px !important;
+    }
+
+    .queue-header {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    h4 {
+        font-size: 18px;
+    }
+
+    .empty-queue {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    /* Search */
+
+    .search-layout {
+        order: 3;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .search-layout app-search-component {
+        width: 100%;
+        flex: none;
+    }
+
+    .add-mode-container {
+        order: -1;
+        width: 100%;
+    }
+
+    .add-mode {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .add-mode mat-radio-button {
+        transform: none;
+        margin: 0;
+    }
+
+    /* Host information */
+
+    .room-sidebar {
+        order: 4;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+}

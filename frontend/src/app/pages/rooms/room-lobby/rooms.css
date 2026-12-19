@@ -160,3 +160,103 @@ button.purple-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    .fill-container {
+        height: auto;
+        min-height: 0;
+        flex: 1;
+        align-items: center;
+        padding: 8px 0;
+        box-sizing: border-box;
+    }
+
+    .row-display {
+        width: 100%;
+        max-width: 780px;
+        min-width: 0;
+        gap: 12px;
+    }
+
+    .btn-room-selector,
+    .room-selector {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .btn-room-selector {
+        flex: 1;
+    }
+
+    .room-selector {
+        flex: 1.5;
+    }
+
+    app-playlist-selector {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .fill-container {
+        align-items: flex-start;
+    }
+
+    .row-display {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 480px;
+    }
+
+    .btn-room-selector,
+    .room-selector {
+        width: 100%;
+        height: auto;
+        flex: none;
+        gap: 10px;
+    }
+
+    .room-selector.display {
+        order: -1;
+        gap: 12px;
+    }
+
+    .btn-room-selector > mat-icon,
+    .room-selector > mat-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 48px;
+        line-height: 48px;
+        margin: 0;
+    }
+
+    .title {
+        font-size: 18px;
+    }
+
+    .left {
+        gap: 12px;
+    }
+
+    .left > button {
+        width: 100%;
+        min-height: 40px;
+    }
+
+    mat-form-field input {
+        font-size: 16px;
+    }
+
+    .addition {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+}

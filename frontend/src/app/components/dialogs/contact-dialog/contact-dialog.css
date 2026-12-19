@@ -141,3 +141,54 @@ button:disabled {
 .error-message {
     margin: 0;
 }
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .contact-container {
+        width: 100%;
+        max-height: calc(100dvh - 24px);
+        box-sizing: border-box;
+        padding: 16px;
+        overflow-y: auto;
+    }
+
+    .dialog-header {
+        gap: 8px;
+    }
+
+    .title {
+        font-size: 18px;
+    }
+
+    .subtitle {
+        margin: 8px 0 12px;
+    }
+
+    mat-dialog-content {
+        max-height: none;
+        overflow: visible;
+    }
+
+    mat-form-field input,
+    mat-form-field textarea {
+        font-size: 16px;
+    }
+
+    .message-field textarea {
+        min-height: 80px;
+    }
+
+    mat-dialog-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    mat-dialog-actions button {
+        flex: 1;
+        min-width: 0;
+        min-height: 40px;
+        padding-inline: 8px;
+    }
+}

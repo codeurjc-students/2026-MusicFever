@@ -148,3 +148,127 @@ button.make-admin-button:disabled {
     cursor: not-allowed;
     background-image: none;
 }
+
+/* Responsive — Administration cards */
+
+@media (max-width: 1024px) {
+
+    /* User cards */
+
+    .container.user-display {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .user-identity {
+        grid-column: 1 / -1;
+    }
+
+    .user-role {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .user-display .track-status {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    .user-date {
+        grid-column: 1;
+        grid-row: 3;
+        white-space: normal;
+    }
+
+    .user-actions {
+        grid-column: 2;
+        grid-row: 3;
+        justify-self: end;
+    }
+
+    .user-identity #main-name,
+    .user-identity #secondary-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .music-status {
+        white-space: normal;
+    }
+
+    /* Inbox cards */
+
+    .container.inbox-display {
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .inbox-icon {
+        grid-column: 1;
+        grid-row: 1;
+        width: 36px;
+        height: 36px;
+    }
+
+    .inbox-identity {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .inbox-content {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .inbox-message {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        white-space: normal;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+
+    .inbox-date {
+        grid-column: 1 / 3;
+        grid-row: 3;
+        white-space: normal;
+    }
+
+    .inbox-status {
+        grid-column: 1 / 3;
+        grid-row: 4;
+    }
+
+    .inbox-open-button {
+        grid-column: 3;
+        grid-row: 3 / 5;
+        justify-self: end;
+        align-self: end;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .container.user-display,
+    .container.inbox-display {
+        padding: 10px;
+    }
+
+    .user-picture {
+        width: 40px;
+        height: 40px;
+    }
+
+    .make-admin-button,
+    .inbox-open-button {
+        min-height: 36px;
+        font-size: 12px;
+    }
+}

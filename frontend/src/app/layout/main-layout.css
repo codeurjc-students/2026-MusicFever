@@ -57,3 +57,34 @@ app-footer {
   width: 100%;
   flex-shrink: 0;
 }
+
+/* Mobile layout */
+
+@media (max-width: 1024px) {
+    .app-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        height: 100dvh;
+    }
+
+    .main-layout {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .main-layout:not(:has(> app-top-header)) {
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    app-side-header {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+        z-index: 10;
+    }
+
+    #page-layout {
+        padding: 12px;
+        gap: 12px;
+    }
+}

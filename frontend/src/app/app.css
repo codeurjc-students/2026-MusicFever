@@ -12,3 +12,19 @@
     font-size: 13px;
     box-shadow: var(--shadow-notification);
 }
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .simulation-popup {
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: 12px;
+        left: 12px;
+        width: auto;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+}

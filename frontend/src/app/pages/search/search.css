@@ -28,3 +28,51 @@ a {
     font-weight: bold;
     cursor: pointer;
 }
+
+/* Responsive */
+
+@media (max-width: 1024px) {
+
+    :host {
+        min-width: 0;
+        min-height: 0;
+    }
+
+    #results {
+        flex-shrink: 0;
+    }
+
+    .container {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        max-height: none;
+        padding: 8px;
+        overflow: hidden;
+    }
+
+    .scroll-content {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        gap: 10px;
+        padding-right: 4px;
+        overflow-y: auto;
+    }
+
+    .scroll-content > * {
+        flex-shrink: 0;
+        min-width: 0;
+    }
+
+    .container > .description {
+        flex-shrink: 0;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .sep {
+        flex-shrink: 0;
+        margin: 4px 0;
+    }
+}

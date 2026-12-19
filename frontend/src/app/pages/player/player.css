@@ -31,3 +31,66 @@
 .clear-queue-button:hover {
     background-color: var(--color-danger-background);
 }
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    :host {
+        gap: 12px;
+    }
+
+    .container {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .scroll-content {
+        gap: 10px;
+    }
+
+    .row-display {
+        min-width: 0;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 768px) {
+
+    :host > .row-display {
+        display: contents;
+    }
+
+    :host > .row-display > app-player-component {
+        order: 1;
+        width: 100%;
+        max-width: none;
+    }
+
+    :host > .container {
+        order: 2;
+        min-height: 180px;
+        max-height: 350px;
+    }
+
+    :host > .row-display > app-playlist-selector {
+        order: 3;
+        width: 100%;
+        flex: none;
+        min-width: 0;
+    }
+
+    :host > .sep {
+        display: none;
+    }
+
+    .title {
+        font-size: 18px;
+    }
+
+    .empty-queue {
+        padding: 16px;
+        gap: 10px;
+    }
+}

@@ -347,3 +347,156 @@ mat-paginator {
     width: 20px;
     height: 20px;
 }
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    :host ::ng-deep #admin-tabs .mat-mdc-tab-body-content {
+        overflow-y: auto !important;
+        overflow-x: hidden;
+    }
+
+    .tab-content {
+        flex: 0 0 auto;
+        padding-top: 10px;
+        gap: 12px;
+        overflow: visible;
+    }
+
+    .tab-content .container {
+        flex: none;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .display-list {
+        flex: none;
+        height: auto;
+        min-height: 120px;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .display-list > * {
+        flex-shrink: 0;
+    }
+
+    .admin-overview {
+        flex: none;
+        padding: 12px;
+    }
+
+    app-profile-info {
+        flex-shrink: 0;
+    }
+
+    .admin-overview-grid,
+    .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .overview-label,
+    .admin-overview .overview-label,
+    .overview-container .overview-label {
+        white-space: normal;
+    }
+
+    .admin-overview-item:not(:last-child) {
+        border-right: none;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .user-table-header {
+        display: none;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .tab-section {
+        font-size: 11px;
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;
+    }
+
+    :host ::ng-deep #admin-tabs > mat-tab-header [role="tab"] {
+        min-width: 0;
+        min-height: 60px;
+        padding-inline: 6px;
+    }
+
+    :host ::ng-deep #admin-tabs > mat-tab-header .mdc-tab__text-label {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    :host ::ng-deep #admin-tabs > mat-tab-header mat-icon {
+        margin: 0;
+    }
+
+    .tab-content .container {
+        padding: 8px;
+        gap: 10px;
+    }
+
+    h4 {
+        font-size: 18px;
+    }
+
+    .admin-overview-item {
+        justify-content: flex-start;
+        padding: 6px;
+        gap: 8px;
+    }
+
+    .overview-container .overview-card {
+        grid-template-columns: 26px minmax(0, 1fr);
+        padding: 8px;
+        column-gap: 6px;
+    }
+
+    .overview-container .overview-icon {
+        width: 26px;
+        height: 26px;
+    }
+
+    .overview-container .overview-value {
+        font-size: 18px;
+    }
+
+    .overview-container .overview-label {
+        font-size: 11px;
+    }
+
+    .user-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .user-search {
+        grid-column: 1 / -1;
+    }
+
+    .user-filters mat-form-field:not(.user-search) {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .user-filters input {
+        font-size: 16px;
+    }
+
+    .empty-state {
+        padding: 16px;
+    }
+}

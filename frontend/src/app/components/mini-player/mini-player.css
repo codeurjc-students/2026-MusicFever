@@ -108,3 +108,50 @@ mat-icon {
 #mini-player button mat-icon {
     flex-shrink: 0;
 }
+
+/* Responsive */
+
+@media (max-width: 1024px) {
+
+    #mini-player {
+        width: fit-content;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .frame {
+        flex: 0 0 auto;
+        gap: 0;
+    }
+
+    #album-photo {
+        width: 32px;
+        height: 32px;
+        object-fit: cover;
+    }
+
+    .text-layout {
+        display: none;
+    }
+
+    #actions-layout {
+        gap: 0;
+        margin: 0;
+    }
+
+    #mini-player button {
+        width: 32px;
+        height: 32px;
+    }
+
+    #mini-player button mat-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
+        line-height: 24px;
+    }
+
+    #actions-layout button:last-child {
+        display: none;
+    }
+}

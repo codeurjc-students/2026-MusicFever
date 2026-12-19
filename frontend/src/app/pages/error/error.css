@@ -101,3 +101,83 @@ button.purple-btn mat-icon {
     width: 24px;
     height: 24px;
 }
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    .page {
+        min-height: 100dvh;
+        background-size: cover;
+        background-position: center;
+        padding: 16px;
+    }
+
+    .pop-up {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 24px;
+        gap: 16px;
+    }
+
+    .broken-disc {
+        width: clamp(160px, 35vw, 300px);
+        height: auto;
+        flex-shrink: 0;
+    }
+
+    .column-display {
+        min-width: 0;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .pop-up {
+        max-width: 400px;
+        padding: 20px;
+    }
+
+    .row-display {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .broken-disc {
+        width: 150px;
+    }
+
+    .column-display {
+        width: 100%;
+        align-items: center;
+        text-align: center;
+    }
+
+    #error-number {
+        font-size: 64px;
+        line-height: 1;
+    }
+
+    #error-name,
+    #error-song {
+        font-size: 18px;
+        line-height: normal;
+    }
+
+    .description {
+        text-align: center;
+    }
+
+    .shift-right {
+        width: 100%;
+        padding: 0;
+    }
+
+    .shift-right button {
+        width: 100%;
+        min-height: 40px;
+    }
+}

@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 import { MenuItem } from '../../components/menu-item/menu-item';
 import { AuthService } from '../../services/auth.services';
@@ -23,6 +24,12 @@ export class SideHeader {
   authService = inject(AuthService);
   searchService = inject(SearchService);
   readonly encodeURIComponent = encodeURIComponent;
+  readonly isMobile = toSignal(
+    inject(BreakpointObserver)
+      .observe('(max-width: 1024px)')
+      .pipe(map(result => result.matches)),
+    { initialValue: false }
+  );
 
   isSearchPage = toSignal(
     this.router.events.pipe(

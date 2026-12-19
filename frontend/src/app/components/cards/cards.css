@@ -184,3 +184,121 @@ button.purple-btn mat-icon {
 .track-status.blocked {
     color: var(--color-error);
 }
+
+/* Responsive — Shared cards */
+
+@media (max-width: 1024px) {
+
+    .container {
+        min-width: 0;
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .column-display {
+        min-width: 0;
+        flex: 1;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .info-container {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+
+    .info-container > .row-display {
+        min-width: 0;
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    #main-name,
+    #secondary-text {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .tab-layout {
+        flex-shrink: 0;
+        align-self: center;
+    }
+
+    .bubble {
+        flex-shrink: 0;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .container {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .column-display {
+        gap: 8px;
+    }
+
+    .container:not(.compact) .column-display > img {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+    }
+
+    #main-name {
+        font-size: 15px;
+    }
+
+    #secondary-text {
+        font-size: 12px;
+    }
+
+    #tab-name {
+        font-size: 11px;
+    }
+
+    .participant-picture {
+        width: 40px;
+        height: 40px;
+    }
+
+    .participant-picture mat-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
+    }
+}
+
+/* Responsive — Room cards */
+
+@media (max-width: 600px) {
+
+    .room-card .column-display {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+    }
+
+    .room-card .info-container {
+        grid-column: 1 / -1;
+        width: 100%;
+        padding: 0;
+    }
+
+    .room-card .tab-layout {
+        grid-column: 1;
+        justify-content: flex-start;
+        align-self: center;
+    }
+
+    .room-card button {
+        grid-column: 2;
+        min-height: 36px;
+        justify-self: end;
+    }
+}

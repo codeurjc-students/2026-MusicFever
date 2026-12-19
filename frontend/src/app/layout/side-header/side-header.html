@@ -28,7 +28,7 @@
 
     <div id="header-elements">
         <app-menu-item id="home" label="Home" icon="home" route="/home"/>
-        @if (isSearchPage()) {
+        @if (isSearchPage() || isMobile()) {
             <app-menu-item
                 id="search"
                 label="Search"

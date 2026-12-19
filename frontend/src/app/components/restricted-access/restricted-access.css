@@ -46,3 +46,45 @@ mat-icon.lock-icon {
     color: var(--color-primary);
     border-color: var(--color-primary);
 }
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    :host {
+        min-width: 0;
+    }
+
+    .restricted-access {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    mat-icon.lock-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 28px;
+        padding: 14px;
+    }
+
+    .restricted-access h3 {
+        font-size: 18px;
+    }
+
+    .restricted-access .description {
+        font-size: 14px;
+    }
+
+    .row-display {
+        width: 100%;
+        max-width: 280px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .row-display button {
+        width: 100%;
+        min-height: 40px;
+    }
+}

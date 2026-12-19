@@ -105,3 +105,65 @@ a {
 .login-error {
     color: var(--color-error-auth);
 }
+
+/* Responsive — Authentication */
+
+@media (max-width: 600px) {
+
+    #login-page,
+    #register-page {
+        min-height: 100dvh;
+        height: auto;
+        padding: 16px;
+        background-size: cover;
+        background-position: center;
+    }
+
+    .pop-up {
+        width: 100%;
+        max-width: 400px;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 20px;
+        gap: 16px;
+    }
+
+    #login-form-div,
+    #register-form-div,
+    #login-form,
+    #register-form {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #title {
+        font-size: 24px;
+        line-height: 1.2;
+    }
+
+    #subtitle {
+        font-size: 14px;
+        line-height: normal;
+    }
+
+    #title-div {
+        gap: 8px;
+    }
+
+    #toggle-link {
+        width: 100%;
+        margin: 8px 0;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    #login-button,
+    #register-button {
+        min-height: 44px;
+    }
+
+    .login-error {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+}

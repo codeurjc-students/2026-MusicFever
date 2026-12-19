@@ -47,3 +47,32 @@ a:not(.active):hover {
   border-radius: var(--radius-sm);
   background: var(--color-navigation-hover);
 }
+
+/* Mobile menu items */
+
+@media (max-width: 1024px) {
+  a {
+    width: 100%;
+    min-height: 54px;
+    padding: 6px 2px;
+    box-sizing: border-box;
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+
+  mat-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+  }
+
+  span {
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+}
