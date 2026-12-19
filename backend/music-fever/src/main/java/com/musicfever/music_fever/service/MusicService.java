@@ -45,20 +45,23 @@ public class MusicService {
     public List<Artist> loadArtists(List<SpotifyArtistDTO> artists) {
         List<Artist> newArtists = new ArrayList<>();
         for(SpotifyArtistDTO dto: artists){
-            Optional<Artist> op = this.artistRepository.findBySpotifyId(dto.getId());
-            if (op.isPresent()){
-                newArtists.add(op.get());
-            } else {
-                newArtists.add(this.loadArtist(dto));
-            }
+            newArtists.add(this.loadArtist(dto));
         }
         return newArtists;
     }
 
     public synchronized Artist loadArtist(SpotifyArtistDTO basicArtist){
+        Optional<Artist> existingArtist = this.artistRepository.findBySpotifyId(basicArtist.getId());
+
+        if (existingArtist.isPresent()) {
+            return existingArtist.get();
+        }
+
         SpotifyArtistDTO spotifyArtist = this.apiService.getSpotifyArtist(basicArtist.getId());
+
         Artist newArtist = new Artist();
         SpotifyArtistMapper.updateEntity(spotifyArtist, newArtist);
+
         return this.artistRepository.save(newArtist);
     }
 
