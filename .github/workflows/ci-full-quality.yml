@@ -149,6 +149,12 @@ jobs:
         working-directory: backend/music-fever
         run: mvn test -Dgroups=system -Dtest.excludedGroups=
 
+      - name: Prepare dependencies for SonarQube
+        working-directory: backend/music-fever
+        run: |
+          mvn -B dependency:copy-dependencies -DincludeScope=compile -DoutputDirectory=target/sonar-libs
+          mvn -B dependency:copy-dependencies -DincludeScope=test -DoutputDirectory=target/sonar-test-libs
+
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v6
         env:
