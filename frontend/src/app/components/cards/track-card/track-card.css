@@ -1,0 +1,235 @@
+/* Login button */
+
+.login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--color-primary-alpha-35);
+    background-color: var(--color-primary-alpha-15);
+    color: var(--color-primary);
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Playlist menu */
+
+.playlist-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px 8px;
+    min-width: 150px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.playlist-option {
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    transition: background-color 0.15s ease;
+}
+
+.playlist-option:hover {
+    background-color: var(--color-primary-alpha-15);
+    color: var(--color-primary);
+}
+
+.playlist-message {
+    margin: 8px;
+    font-family: var(--font-family);
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+/* Room tracks - Mode 6 */
+
+.room-track-details {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-left: auto;
+}
+
+.track-dates {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-track-date);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.room-track-details .bubble {
+    flex-shrink: 0;
+}
+
+.room-track-details .tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: 0;
+    padding: 4px 10px;
+    align-self: center;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.room-track-details #tab-name {
+    margin: 0;
+    text-align: center;
+}
+
+/* Track moderation - Mode 7 */
+
+.moderation-details {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 24px;
+}
+
+.moderation-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 110px;
+    height: 36px;
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.moderation-button mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+}
+
+.block-button {
+    background: var(--color-danger-background);
+    color: var(--color-error);
+}
+
+.block-button:hover:not(:disabled) {
+    background: var(--color-danger-background-hover);
+}
+
+.unblock-button {
+    background: var(--color-surface-selected);
+    color: var(--color-primary);
+}
+
+.unblock-button:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+}
+
+.moderation-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Responsive — Track modes */
+
+@media (max-width: 768px) {
+
+    /* Mode 1 — Search */
+
+    .column-display:has(> .tab-layout) {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 8px;
+    }
+
+    .column-display:has(> .tab-layout) > img {
+        grid-column: 1;
+        grid-row: 1;
+        width: 48px;
+        height: 48px;
+    }
+
+    .column-display:has(> .tab-layout) > .info-container {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .column-display > .tab-layout {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .column-display:has(> .tab-layout) > .row-display {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .column-display > .login-button {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    /* Modes 6 and 7 — Room history and moderation */
+
+    .column-display:has(> :is(.room-track-details, .moderation-details)) {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .column-display:has(> :is(.room-track-details, .moderation-details)) > img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .room-track-details,
+    .moderation-details {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        margin-left: 0;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .track-dates {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        font-size: 12px;
+        white-space: normal;
+    }
+
+    .moderation-details {
+        justify-content: space-between;
+    }
+
+    .track-status {
+        min-width: 0;
+        font-size: 12px;
+    }
+}

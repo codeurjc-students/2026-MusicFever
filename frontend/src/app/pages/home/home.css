@@ -1,14 +1,16 @@
-.banner{
-    /* Layout */
+/* Welcome banner */
+
+.banner,
+.blur {
     width: 100%;
     height: fit-content;
     min-width: 0;
-    align-items: flex-start;
     box-sizing: border-box;
+}
 
-    /* Style */
-    border-radius: 16px;
-    background: linear-gradient(90deg, #FFF 48.61%, #7B4880 100%);
+.banner {
+    align-items: flex-start;
+    border-radius: var(--radius-card);
     background-image: url("/home_banner.jpg");
     background-size: 90%;
     background-position: right 40%;
@@ -16,18 +18,14 @@
 }
 
 .blur {
-    /* Layout */
-    width: 100%;
-    height: fit-content;
-    min-width: 0;
-    box-sizing: border-box;
-
-    /* Style */
-    background: linear-gradient(90deg, #FFF 9.63%, rgba(255, 255, 255, 0.00) 99.82%);
+    background: linear-gradient(90deg,
+            var(--color-image-overlay) 9.63%,
+            var(--color-image-overlay-transparent) 99.82%);
 }
 
+/* Welcome text */
+
 #title {
-    /* Layout */
     display: flex;
     width: fit-content;
     padding: clamp(20px, 4vw, 60px) 0 clamp(20px, 4vw, 60px) clamp(15px, 2vw, 30px);
@@ -41,11 +39,9 @@
 h1 {
     margin: 0;
     padding: 0;
-    line-height: 1.1;
 
-    /* Typography */
-    color: #000;
-    font-family: Inter, sans-serif;
+    color: var(--color-text-heading);
+    font-family: var(--font-family);
     font-size: 48px;
     font-style: normal;
     font-weight: 300;
@@ -53,85 +49,93 @@ h1 {
 }
 
 #title p {
-    /* Typography */
-    color: #707070;
-    font-family: Inter, sans-serif;
+    color: var(--color-text-secondary);
+    font-family: var(--font-family);
     font-size: 20px;
     font-style: normal;
     font-weight: 400;
     line-height: normal;
 }
 
-/* ----------------------------------------- */
+.welcome-highlight {
+    color: var(--color-primary);
+}
+
+/* Actions layout */
 
 #actions-layout {
-    /* Layout */
     display: flex;
     align-items: center;
     gap: 20px;
     align-self: stretch;
 }
 
-.action-card {
-    /* Layout */
+.action-card,
+#main-action {
     display: flex;
-    padding: clamp(25px, 4vw, 60px) clamp(10px, 1vw, 15px) clamp(10px, 1.5vw, 20px);
     flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: clamp(10px, 1.5vw, 20px);
     flex: 1 0 0;
     align-self: stretch;
+}
 
-    /* Style */
-    border-radius: 16px;
-    border: 1px solid #F3E8FF;
-    background: #FFF;
+.action-card {
+    padding: clamp(25px, 4vw, 60px) clamp(10px, 1vw, 15px) clamp(10px, 1.5vw, 20px);
+
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-background);
 }
 
 #main-action {
-    /* Layout */
-    display: flex;
     padding: clamp(10px, 1vw, 15px) clamp(10px, 1vw, 15px) clamp(10px, 1.5vw, 20px);
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: clamp(10px, 1.5vw, 20px);
-    flex: 1 0 0;
-    align-self: stretch;
 
-    /* Style */
     border-radius: clamp(8px, 1.2vw, 16px);
-    border: 1px solid #7C3AED;
-    background: linear-gradient(126deg, #F3E8FF 23.19%, #FFF 100%);
+    border: 1px solid var(--color-primary);
+    background: linear-gradient(126deg,
+            var(--color-surface-primary) 23.19%,
+            var(--color-background) 100%);
 }
 
+/* Featured action */
+
+.featured-tab {
+    background-color: var(--color-background);
+}
+
+#main-action .action-name {
+    color: var(--color-primary);
+}
+
+/* Action icons */
+
 .icon-layout {
-    /* Layout */
     width: 70px;
     height: 70px;
     display: flex;
     align-items: center;
     justify-content: center;
 
-    /* Style */
-    border-radius: 50%;
-    background-color: #7C3AED;
+    border-radius: var(--radius-circle);
+    background-color: var(--color-primary);
 
     mat-icon {
         width: clamp(30px, 4vw, 50px);
         height: clamp(30px, 4vw, 50px);
         font-size: clamp(30px, 4vw, 50px);
-        color: #FFF;
+        color: var(--color-on-primary);
     }
 }
+
+/* Action names and buttons */
 
 .action-name {
     margin: 0;
 
-    /* Typography */
-    color: #000;
-    font-family: Inter, sans-serif;
+    color: var(--color-text-heading);
+    font-family: var(--font-family);
     font-size: 20px;
     font-style: normal;
     font-weight: 500;
@@ -139,35 +143,30 @@ h1 {
 }
 
 #action-button {
-    --mat-button-tonal-container-color: #F3E8FF;
-    --mat-button-tonal-label-text-color: #7C3AED;
+    --mat-button-tonal-container-color: var(--color-surface-primary);
+    --mat-button-tonal-label-text-color: var(--color-primary);
 }
 
 #main-action-button {
     height: clamp(36px, 3vw, 48px);
     min-height: 0;
-    --mat-fab-container-color: #7C3AED;
-    --mat-fab-foreground-color: #FFFFFF;
 }
 
-/* ----------------------------------------- */
+/* Rooms information card */
 
 .card {
-    /* Layout */
     display: grid;
     grid-template-columns: 40% minmax(0, 1fr);
     width: 100%;
 
-    /* Style */
-    border-radius: 24px;
-    border: 1px solid #DDD6FE;
-    background: #F9F3FF;
-    box-shadow: 0 8px 28px 0 rgba(76, 29, 149, 0.12);
+    border-radius: var(--radius-dialog);
+    border: 1px solid var(--color-border);
+    background: var(--color-home-room-panel);
+    box-shadow: var(--shadow-panel);
     overflow: hidden;
 }
 
 #info-layout {
-    /* Layout */
     width: auto;
     min-width: 0;
     display: flex;
@@ -177,7 +176,6 @@ h1 {
 }
 
 #info {
-    /* Layout */
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -189,7 +187,6 @@ h1 {
 }
 
 .row {
-    /* Layout */
     display: flex;
     width: 100%;
     align-items: center;
@@ -201,17 +198,15 @@ h1 {
     width: clamp(30px, 4vw, 60px);
     height: clamp(30px, 4vw, 60px);
     font-size: clamp(30px, 4vw, 60px);
-    color: #7C3AED;
+    color: var(--color-primary);
 }
 
 #rooms {
-    /* Layout */
     margin: 0;
 
-    /* Typography */
-    color: #7C3AED;
+    color: var(--color-primary);
     text-align: center;
-    font-family: Inter, sans-serif;
+    font-family: var(--font-family);
     font-size: 32px;
     font-style: normal;
     font-weight: 500;
@@ -219,7 +214,6 @@ h1 {
 }
 
 .button-row {
-    /* Layout */
     width: 100%;
     display: flex;
     align-items: center;
@@ -227,25 +221,224 @@ h1 {
 }
 
 .image-frame {
-    /* Layout */
     width: 100%;
     height: 100%;
     min-height: 0;
     aspect-ratio: auto;
 
-    /* Style */
     background-image: url("/room_icon.png");
     background-size: contain;
     background-position: right;
     background-repeat: no-repeat;
 }
 
-#create-room {
-    --mat-fab-container-color: #7C3AED;
-    --mat-fab-foreground-color: #FFFFFF;
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    #actions-layout {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .action-card,
+    #main-action {
+        min-width: 0;
+        padding: 20px 15px;
+        gap: 12px;
+    }
+
+    .card {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        box-sizing: border-box;
+    }
+
+    #info-layout {
+        padding: 24px;
+    }
+
+    .row,
+    .button-row {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .button-row>.gap {
+        display: none;
+    }
 }
 
-#join-room {
-    --mat-fab-container-color: #FFF;
-    --mat-fab-foreground-color: #7C3AED;
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .banner {
+        background-size: cover;
+        background-position: right center;
+    }
+
+    #title {
+        width: 100%;
+        padding: 24px 16px;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+        gap: 5px;
+    }
+
+    h1 {
+        font-size: clamp(26px, 7vw, 36px);
+    }
+
+    #title p {
+        font-size: 15px;
+    }
+
+    #actions-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .action-card,
+    #main-action {
+        padding: 10px 6px;
+        gap: 8px;
+    }
+
+    .action-name {
+        font-size: 15px;
+    }
+
+    #actions-layout .description {
+        font-size: 12px;
+    }
+
+    #main-action-button,
+    #action-button {
+        max-width: 100%;
+        min-width: 0;
+        padding-inline: 8px;
+        font-size: 12px;
+    }
+
+    .icon-layout {
+        width: 50px;
+        height: 50px;
+    }
+
+    .icon-layout mat-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 28px;
+    }
+
+    .action-name {
+        font-size: 18px;
+        line-height: normal;
+    }
+
+    .card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #info-layout {
+        padding: 20px;
+    }
+
+    #rooms {
+        font-size: 24px;
+        line-height: normal;
+    }
+
+    .button-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .button-row button {
+        width: 100%;
+    }
+
+    .image-frame {
+        height: 160px;
+        background-position: center;
+    }
+}
+
+@media (max-width: 600px) {
+
+    :host {
+        gap: 20px;
+    }
+
+    :host > .sep {
+        display: none;
+    }
+
+    #actions-layout {
+        row-gap: 16px;
+        column-gap: 10px;
+    }
+
+    .action-card,
+    #main-action {
+        position: relative;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 14px 8px;
+        gap: 10px;
+    }
+
+    /* Reserve space for the Featured badge */
+
+    #main-action,
+    #main-action + .action-card {
+        padding-top: 32px;
+    }
+
+    #main-action > .tab-layout {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+    }
+
+    .icon-layout {
+        flex-shrink: 0;
+    }
+
+    #actions-layout .description {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    #main-action-button,
+    #action-button {
+        margin-top: auto;
+        flex-shrink: 0;
+        height: 34px;
+    }
+}
+
+@media (max-width: 1024px) {
+
+    #actions-layout > #main-action,
+    #actions-layout > #main-action + .action-card {
+        position: relative;
+        padding-top: 32px;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+    }
+
+    #main-action > .tab-layout {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: auto;
+        margin: 0;
+    }
 }

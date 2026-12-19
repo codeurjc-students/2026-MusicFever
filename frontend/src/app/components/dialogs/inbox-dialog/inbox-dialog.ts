@@ -11,8 +11,8 @@ import {
 
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { AdminService } from '../../services/admin.services';
-import { InboxMessage } from '../../model/inbox.model';
+import { AdminService } from '../../../services/admin.services';
+import { InboxMessage } from '../../../model/inbox.model';
 
 
 @Component({
@@ -24,7 +24,7 @@ import { InboxMessage } from '../../model/inbox.model';
   ],
   selector: 'app-inbox-dialog',
   templateUrl: './inbox-dialog.html',
-  styleUrl: './inbox-dialog.css'
+  styleUrls: ['../dialogs.css', './inbox-dialog.css'],
 })
 export class InboxDialog {
   private readonly adminService = inject(AdminService);

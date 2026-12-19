@@ -8,7 +8,7 @@ import { AdminUserDisplay } from '../../../model/user.model';
   imports: [ MatIconModule, MatTooltipModule ],
   selector: 'app-user-card',
   templateUrl: './user-card.html',
-  styleUrl: '../cards.css'
+  styleUrls: ['../cards.css', './user-card.css'],
 })
 export class UserCard {
   readonly user = input.required<AdminUserDisplay>();

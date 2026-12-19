@@ -10,7 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 import { finalize } from 'rxjs';
-import { ContactService } from '../../services/contact.services';
+import { ContactService } from '../../../services/contact.services';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 export interface ContactUser {
@@ -29,7 +29,7 @@ export interface ContactUser {
     MatSelectModule
   ],
   templateUrl: './contact-dialog.html',
-  styleUrl: './contact-dialog.css'
+  styleUrls: ['../dialogs.css', './contact-dialog.css'],
 })
 export class ContactDialog {
   private readonly contactService = inject(ContactService);

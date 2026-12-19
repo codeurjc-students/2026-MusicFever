@@ -8,7 +8,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
-import { InboxDialog } from '../../../app/components/inbox-dialog/inbox-dialog';
+import { InboxDialog } from '../../../app/components/dialogs/inbox-dialog/inbox-dialog';
 import { AdminService } from '../../../app/services/admin.services';
 import { InboxMessage } from '../../../app/model/inbox.model';
 

@@ -1,11 +1,4 @@
-/* Layout */
-:host {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-}
+/* Panel layout */
 
 .container {
     display: flex;
@@ -17,66 +10,25 @@
     padding: 18px;
     gap: 16px;
     overflow: hidden;
-
-    border-radius: 18px;
-    border: 1px solid #DDD6FE;
-    background: #FFF;
-    box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
 }
+
+/* Typography */
 
 h4 {
-  margin: 0;
-  padding: 1%;
-
-  /* Typography */
-  color: #000;
-  text-align: center;
-  font-family: Inter;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 30px; /* 150% */
-}
-
-/* Header */
-.section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-    gap: 16px;
-}
-
-.section-title {
     margin: 0;
-    font-size: 18px;
+    padding: 1%;
+
+    color: var(--color-text-heading);
+    text-align: center;
+    font-family: Inter;
+    font-size: 20px;
+    font-style: normal;
     font-weight: 600;
-    color: #222;
-}
-
-/* Filters */
-.section-filter {
-    border: none;
-    border-radius: 10px;
-}
-
-:host ::ng-deep .section-filter mat-button-toggle {
-    border: none;
-    color: #707070;
-    background: transparent;
-}
-
-:host ::ng-deep .section-filter .mat-button-toggle-checked {
-    background: #F1E7FC;
-    color: #7C3AED;
-    border-radius: 10px;
-}
-
-:host ::ng-deep .section-filter .mat-button-toggle-label-content {
-    line-height: 36px;
+    line-height: 30px;
 }
 
 /* Search */
+
 app-search-bar {
     display: block;
     flex-shrink: 0;
@@ -84,14 +36,6 @@ app-search-bar {
 }
 
 /* Tracks */
-.scroll-content {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-}
 
 app-track-card {
     display: block;
@@ -99,53 +43,83 @@ app-track-card {
 }
 
 app-track-card:not(:last-child) {
-    border-bottom: 1px solid #E5E0ED;
+    border-bottom: 1px solid var(--color-border-neutral);
 }
 
-/* Empty state & Loading */
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    gap: 12px;
-    padding: 32px;
-    color: #707070;
-    text-align: center;
-}
-
-.empty-state mat-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 40px;
-    color: #7C3AED;
-}
+/* Error message */
 
 .action-error {
-    color: #B91C1C;
+    color: var(--color-error);
     font-size: 14px;
 }
 
-/* Paginator */
-mat-paginator {
-    flex-shrink: 0;
-    margin-top: auto;
-    border-top: 1px solid #E5E0ED;
-    background: transparent;
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    :host {
+        flex: none;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .container {
+        flex: none;
+        min-width: 0;
+        padding: 12px;
+        gap: 12px;
+        overflow: visible;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .scroll-content {
+        flex: none;
+        height: auto;
+        min-height: 120px;
+        overflow: visible;
+        gap: 10px;
+    }
+
+    .empty-state {
+        padding: 16px;
+    }
 }
 
-:host ::ng-deep .mat-mdc-paginator-icon {
-    fill: #7C3AED;
-}
+/* Responsive — Mobile */
 
-:host ::ng-deep .mat-mdc-paginator-range-actions button:disabled
-.mat-mdc-paginator-icon {
-    fill: #C4B5DB;
-}
+@media (max-width: 600px) {
 
-mat-paginator {
-    background-color: #F9F2FE;
-    border: 1px solid #E5E0ED;
-    border-radius: 12px;
+    .container {
+        padding: 8px;
+        gap: 10px;
+    }
+
+    h4 {
+        font-size: 18px;
+        text-align: left;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .section-header mat-button-toggle-group {
+        display: flex;
+        width: 100%;
+    }
+
+    .section-header mat-button-toggle {
+        flex: 1;
+        min-width: 0;
+    }
+
+    :host ::ng-deep .section-header .mat-button-toggle-label-content {
+        padding-inline: 8px;
+        font-size: 12px;
+    }
 }

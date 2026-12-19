@@ -1,0 +1,50 @@
+/* Selectable playlist */
+.container.selectable {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.container.selectable:hover {
+    background-color: var(--color-surface-primary);
+}
+
+/* Compact card - Mode 2 */
+.container.compact {
+    padding: 6px 10px;
+    gap: 10px;
+    border-radius: var(--radius-md);
+    border-width: 1px;
+}
+
+.compact .column-display {
+    gap: 12px;
+    justify-content: flex-start;
+}
+
+.compact img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.compact .info-container {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    gap: 0;
+}
+
+.compact #main-name {
+    font-size: 14px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Selected playlist */
+.container.compact.selected {
+    background-color: var(--color-surface-primary);
+    border-color: var(--color-primary);
+}

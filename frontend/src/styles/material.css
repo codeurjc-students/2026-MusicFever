@@ -1,0 +1,120 @@
+/* Profile and administration tabs */
+.profile-tabs.mf-profile-tabs > mat-tab-header [role="tab"] {
+    --tab-color: var(--color-text-secondary);
+    background-color: transparent;
+}
+
+.profile-tabs.mf-profile-tabs > mat-tab-header [role="tab"][aria-selected="true"] {
+    --tab-color: var(--color-primary);
+    background-color: var(--color-surface-selected);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.profile-tabs.mf-profile-tabs > mat-tab-header [role="tab"] :is(mat-icon, span) {
+    color: var(--tab-color);
+}
+
+.profile-tabs.mf-profile-tabs > mat-tab-header [role="tab"] mat-icon {
+    margin-inline-end: 8px;
+}
+
+/* Paginators */
+
+mat-paginator.mf-paginator {
+    flex-shrink: 0;
+    margin-top: auto;
+    border: 1px solid var(--color-border-neutral);
+    background: var(--color-surface-paginator);
+    border-radius: var(--radius-lg);
+}
+
+.mf-paginator .mat-mdc-paginator-icon {
+    fill: var(--color-primary);
+}
+
+.mf-paginator .mat-mdc-paginator-range-actions button:disabled
+.mat-mdc-paginator-icon {
+    fill: var(--color-paginator-disabled);
+}
+
+/* Administration tab layout */
+
+#page-layout app-admin-portal .mat-mdc-tab-body-wrapper {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+}
+
+#page-layout app-admin-portal .mat-mdc-tab-body-content {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Spotify warning dialog */
+
+.spotify-warning-dialog .mat-mdc-dialog-surface {
+    background: transparent;
+    border-radius: var(--radius-dialog);
+    box-shadow: var(--shadow-soft);
+}
+
+/* Contact dialog select panel */
+
+.contact-select-panel {
+    background: var(--color-surface-soft) !important;
+    border: 1px solid var(--color-border-contact);
+    border-radius: var(--radius-lg) !important;
+    max-height: 160px !important;
+    padding: 4px 0 !important;
+    overflow-y: auto;
+}
+
+.contact-select-panel .mat-mdc-option {
+    min-height: 32px !important;
+    font-size: 13px;
+}
+
+.contact-select-panel .mat-mdc-option:hover {
+    background-color: var(--color-primary-alpha-10);
+}
+
+/* Responsive — Paginators */
+
+@media (max-width: 600px) {
+
+    mat-paginator .mat-mdc-paginator-container {
+        min-height: 0;
+        padding: 6px;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+    }
+
+    mat-paginator .mat-mdc-paginator-page-size {
+        margin: 0;
+        align-items: center;
+    }
+
+    mat-paginator .mat-mdc-paginator-page-size-label {
+        margin: 0 6px;
+        font-size: 12px;
+    }
+
+    mat-paginator .mat-mdc-paginator-page-size-select {
+        width: 70px;
+        margin: 0;
+    }
+
+    mat-paginator .mat-mdc-paginator-range-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    mat-paginator .mat-mdc-paginator-range-label {
+        margin: 0 8px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}

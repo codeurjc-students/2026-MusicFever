@@ -1,0 +1,60 @@
+/* Dialog layout */
+.contact-container,
+.warning-container {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    font-family: var(--font-family);
+}
+
+/* Header */
+.dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.contact-icon,
+.inbox-dialog-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: var(--radius-circle);
+    background: var(--color-primary-alpha-15);
+    color: var(--color-primary);
+}
+
+.contact-icon mat-icon,
+.inbox-dialog-icon mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+.title {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-primary);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: normal;
+}
+
+.title::before {
+    display: none;
+}
+
+/* Dialog content */
+mat-dialog-content {
+    padding: 0 !important;
+}
+
+/* Error message */
+.error-message {
+    color: var(--color-error);
+    font-size: 12px;
+    text-align: center;
+}

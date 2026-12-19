@@ -7,13 +7,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 
 import { InboxMessage } from '../../../model/inbox.model';
-import { InboxDialog } from '../../inbox-dialog/inbox-dialog';
+import { InboxDialog } from '../../dialogs/inbox-dialog/inbox-dialog';
 
 @Component({
   imports: [MatIconModule, MatTooltipModule, TitleCasePipe],
   selector: 'app-inbox-card',
   templateUrl: './inbox-card.html',
-  styleUrl: '../cards.css'
+  styleUrls: ['../cards.css', './inbox-card.css'],
 })
 export class InboxCard {
   private readonly dialog = inject(MatDialog);

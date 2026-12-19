@@ -10,7 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 import { FaqUI } from '../../../app/pages/faq/faq';
 import { FaqCard } from '../../../app/components/cards/faq-card/faq-card';
-import { ContactDialog } from '../../../app/components/contact-dialog/contact-dialog';
+import { ContactDialog } from '../../../app/components/dialogs/contact-dialog/contact-dialog';
 import { Faq } from '../../../app/model/faq.model';
 import { FaqService } from '../../../app/services/faq.services';
 import { AuthService } from '../../../app/services/auth.services';

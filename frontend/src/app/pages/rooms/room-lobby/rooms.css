@@ -1,5 +1,6 @@
-.fill-container{
-    /* Layout */
+/* Lobby layout */
+
+.fill-container {
     display: flex;
     height: 100%;
     justify-content: center;
@@ -7,84 +8,60 @@
 }
 
 .row-display {
-    /* Layout */
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: 25px;
 }
 
-mat-icon {
-        /* Layout */
-        width: 100%;
-        height: 100%;
-        font-size: 300%;
-        align-self: center;
-        justify-self: center;
-        text-align: center;
+/* Room selector */
 
-        /* Style */
-        color: #8B5CF6;
-    }
-
-.btn-room-selector {
-    /* Layout */
+.btn-room-selector,
+.room-selector {
     display: flex;
     padding: 20px;
     flex-direction: column;
-    width: 270px;
-    height: 230px;
     align-items: center;
     gap: 25px;
     cursor: pointer;
 
-    /* Style */
-    border-radius: 24px;
-    border: 2px solid #DCC7EA;
-    background: #FAF7FD;
-    box-shadow: 0 6px 18px 0 rgba(75, 48, 87, 0.08);
+    border-radius: var(--radius-dialog);
+    border: 2px solid var(--color-border-soft);
+    background: var(--color-surface-muted);
+    box-shadow: var(--shadow-soft);
+}
 
-    mat-icon {
-        /* Layout */
-        width: 100%;
-        height: 100%;
-        font-size: 450%;
-        margin: 10px;
-        align-self: center;
-        justify-self: center;
-        text-align: center;
-
-        /* Style */
-        color: #8B5CF6;
-    }
+.btn-room-selector {
+    width: 270px;
+    height: 230px;
 }
 
 .room-selector.display {
     gap: 10px;
 }
 
-.room-selector {
-    /* Layout */
-    display: flex;
-    padding: 20px;
-    flex-direction: column;
-    align-items: center;
-    gap: 25px;
-    cursor: pointer;
+/* Icons */
 
-    /* Style */
-    border-radius: 24px;
-    border: 2px solid #DCC7EA;
-    background: #FAF7FD;
-    box-shadow: 0 6px 18px 0 rgba(75, 48, 87, 0.08);
+mat-icon {
+    width: 100%;
+    height: 100%;
+    font-size: 300%;
+    align-self: center;
+    justify-self: center;
+    text-align: center;
+    color: var(--color-accent);
 }
 
-.title {
-    /* Layout */
-    margin: 0;
+.btn-room-selector mat-icon {
+    font-size: 450%;
+    margin: 10px;
+}
 
-    /* Typography */
-    color: #000;
+/* Typography */
+
+.title {
+    margin: 0;
+    color: var(--color-text-heading);
     font-family: Inter;
     font-size: 20px;
     font-style: normal;
@@ -92,26 +69,9 @@ mat-icon {
     line-height: normal;
 }
 
-@keyframes expand {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-mat-form-field {
-    width: 100%;
-    --mdc-outlined-text-field-container-shape: 25px;
-    --mdc-outlined-text-field-outline-color: #707070 !important;
-}
-
 .room-label {
-    color: #707070;
-    font-family: 'Inter', sans-serif;
+    color: var(--color-text-secondary);
+    font-family: var(--font-family);
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
@@ -119,48 +79,37 @@ mat-form-field {
 }
 
 .addition {
-    /* Layout */
     margin: 0;
     text-align: left;
     justify-self: left;
 
-    /* Typography */
-    color: #707070;
+    color: var(--color-text-secondary);
     font-family: Inter;
     font-size: 10px;
-    font-style: light;
     font-weight: 600;
-    line-height: light;
 }
 
-button.purple-btn {
-  background-color: #7c3aed;
-  color: #fff;
-  box-shadow: none;
-  align-self: flex-start;
-  padding: 13px 15px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
+/* Animation */
+
+@keyframes expand {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-button.purple-btn:hover,
-button.purple-btn:focus-visible,
-button.purple-btn:active {
-  box-shadow: none;
-}
+/* Room forms */
 
-button.purple-btn mat-icon {
-  color: inherit;
-  margin: 0;
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
-  line-height: 16px;
+mat-form-field {
+    width: 100%;
+
+    --mdc-outlined-text-field-container-shape: 25px;
+    --mdc-outlined-text-field-outline-color: var(--color-text-secondary) !important;
 }
 
 .anonymous-display {
@@ -171,13 +120,143 @@ button.purple-btn mat-icon {
 }
 
 .login-link {
-    color: #7c3aed;
+    color: var(--color-primary);
     font-weight: 600;
     cursor: pointer;
     text-decoration: underline;
 }
 
+/* Room actions */
+
+button.purple-btn {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    box-shadow: none;
+    align-self: flex-start;
+    padding: 13px 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+button.purple-btn:is(:hover, :focus-visible, :active) {
+    box-shadow: none;
+}
+
+button.purple-btn mat-icon {
+    color: inherit;
+    margin: 0;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+}
+
 button.purple-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    .fill-container {
+        height: auto;
+        min-height: 0;
+        flex: 1;
+        align-items: center;
+        padding: 8px 0;
+        box-sizing: border-box;
+    }
+
+    .row-display {
+        width: 100%;
+        max-width: 780px;
+        min-width: 0;
+        gap: 12px;
+    }
+
+    .btn-room-selector,
+    .room-selector {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .btn-room-selector {
+        flex: 1;
+    }
+
+    .room-selector {
+        flex: 1.5;
+    }
+
+    app-playlist-selector {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .fill-container {
+        align-items: flex-start;
+    }
+
+    .row-display {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 480px;
+    }
+
+    .btn-room-selector,
+    .room-selector {
+        width: 100%;
+        height: auto;
+        flex: none;
+        gap: 10px;
+    }
+
+    .room-selector.display {
+        order: -1;
+        gap: 12px;
+    }
+
+    .btn-room-selector > mat-icon,
+    .room-selector > mat-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 48px;
+        line-height: 48px;
+        margin: 0;
+    }
+
+    .title {
+        font-size: 18px;
+    }
+
+    .left {
+        gap: 12px;
+    }
+
+    .left > button {
+        width: 100%;
+        min-height: 40px;
+    }
+
+    mat-form-field input {
+        font-size: 16px;
+    }
+
+    .addition {
+        font-size: 12px;
+        line-height: 1.4;
+    }
 }

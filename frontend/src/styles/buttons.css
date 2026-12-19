@@ -1,0 +1,50 @@
+/* Shared button styles */
+button.mf-button {
+    padding: 6px 15px;
+    height: auto;
+    box-shadow: none;
+}
+
+button.mf-button:is(:hover, :focus-visible, :active) {
+    box-shadow: none;
+}
+
+button.mf-button mat-icon {
+    color: inherit;
+    margin-inline-end: 4px;
+}
+
+/* Button variants */
+button.mf-button.mf-button-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+button.mf-button.mf-button-neutral {
+    background-color: var(--color-button-neutral);
+    color: var(--color-on-primary);
+}
+
+button.mf-button.mf-button-delete {
+    background-color: var(--color-button-delete);
+    color: var(--color-on-primary);
+}
+
+/* Disabled state */
+button:disabled {
+    pointer-events: auto;
+    cursor: not-allowed !important;
+    opacity: 0.4;
+}
+
+/* Extended FAB actions */
+#create-room,
+#main-action-button {
+    --mat-fab-container-color: var(--color-primary);
+    --mat-fab-foreground-color: var(--color-on-primary);
+}
+
+#join-room {
+    --mat-fab-container-color: var(--color-background);
+    --mat-fab-foreground-color: var(--color-primary);
+}

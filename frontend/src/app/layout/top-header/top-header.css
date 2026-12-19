@@ -1,21 +1,22 @@
 :host {
-  display: block;
-  width: 100%;
+    display: block;
+    width: 100%;
 }
 
+/* Header layout */
+
 .container {
-    /* Layout */
     display: flex;
     width: 100%;
     padding: 0.75%;
-    align-items: left;
     gap: clamp(10px, 3vh, 30px);
     box-sizing: border-box;
 
-    /* Style */
-    border: 1px solid #F3E8FF;
-    background: #FCFAFF;
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
 }
+
+/* Header components */
 
 app-mini-player {
     flex-shrink: 0;
@@ -23,4 +24,64 @@ app-mini-player {
 
 app-search-bar {
     width: 100%;
+}
+
+/* Mobile controls */
+
+.mobile-only {
+    display: none;
+}
+
+/* Responsive */
+
+@media (max-width: 1024px) {
+
+    .container {
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .mobile-only {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        width: 36px;
+        height: 36px;
+        padding: 0;
+
+        border: none;
+        border-radius: var(--radius-circle);
+        background: transparent;
+        color: var(--color-primary);
+        cursor: pointer;
+    }
+
+    .mobile-profile {
+        order: 1;
+        background: var(--color-surface-primary);
+    }
+
+    .mobile-profile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: var(--radius-circle);
+    }
+
+    app-search-bar {
+        order: 2;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    app-mini-player {
+        order: 3;
+    }
+
+    .mobile-menu {
+        order: 4;
+    }
 }

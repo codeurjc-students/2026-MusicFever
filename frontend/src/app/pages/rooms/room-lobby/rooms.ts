@@ -14,7 +14,7 @@ import { Playlist } from '../../../model/playlist.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { SpotifyService } from '../../../services/spotify.services';
-import { SpotifyWarningDialog } from '../../../components/spotify-warning-dialog/spotify-warning-dialog';
+import { SpotifyWarningDialog } from '../../../components/dialogs/spotify-warning-dialog/spotify-warning-dialog';
 
 @Component({
   imports: [MatIconModule, MatFormFieldModule, MatInputModule, FormsModule, ReactiveFormsModule, RestrictedAccess, PlaylistSelector],

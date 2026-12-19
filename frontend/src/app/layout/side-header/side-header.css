@@ -1,5 +1,6 @@
+/* Sidebar */
+
 .component {
-    /* Layout */
     display: flex;
     box-sizing: border-box;
     height: 100%;
@@ -9,13 +10,13 @@
     align-items: flex-start;
     gap: 10px;
 
-    /* Styles */
-    border: 1px solid #F3E8FF;
-    background: #FCFAFF;
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
 }
 
+/* User information */
+
 #user-layout {
-    /* Layout */
     display: flex;
     width: 100%;
     align-items: center;
@@ -35,33 +36,28 @@
 
 #user-info:not(.active):hover {
     cursor: pointer;
-    border-radius: 16px;
-    background: rgba(232, 217, 230, 0.20);
+    border-radius: var(--radius-card);
+    background: var(--color-navigation-hover);
 }
 
 .active {
-  border-radius: 16px;
-  background: rgba(232, 217, 250, 0.50);
-  backdrop-filter: blur(5%);
-  font-style: bold;
+    border-radius: var(--radius-card);
+    background: var(--color-navigation-active);
 }
 
 #profile-picture {
-    /* Layout */
     width: 75px;
     height: 75px;
     object-fit: cover;
     flex-shrink: 0;
 
-    /* Styles */
     border-radius: 99px;
-    fill: #937796;
+    fill: var(--color-profile-avatar-fill);
     stroke-width: 1px;
-    stroke: #BFA2DB;
+    stroke: var(--color-profile-avatar-stroke);
 }
 
 #text-layout {
-    /* Layout */
     display: flex;
     flex: 1;
     min-width: 0;
@@ -69,6 +65,8 @@
     justify-content: center;
     align-items: flex-start;
 }
+
+/* Authentication links */
 
 #auth-links {
     display: flex;
@@ -78,17 +76,11 @@
     font-size: 14px;
 }
 
-#auth-links a {
-    cursor: pointer;
-}
-
 #auth-link {
-    /* Layout */
     width: 70%;
 
-    /* Typography */
-    color: #4B2E83;
-    font-family: Inter, sans-serif;
+    color: var(--color-text-navigation);
+    font-family: var(--font-family);
     font-size: 120%;
     font-style: normal;
     font-weight: 400;
@@ -96,55 +88,39 @@
     letter-spacing: 0.2px;
 }
 
-#auth-link:hover {
-    color: #A05A95;
+#auth-link:hover,
+#username:hover {
+    color: var(--color-link);
+}
+
+/* User greeting */
+
+#say-hi,
+#username {
+    color: var(--color-text-navigation);
+    font-family: var(--font-family);
+    font-style: normal;
+    font-weight: 400;
 }
 
 #say-hi {
-    /* Layout */
     align-self: stretch;
     margin: 0 0 5px 0;
-
-    /* Typography */
-    color: #4B2E83;
-    font-family: "Inter", sans-serif;
     font-size: 15px;
-    font-style: normal;
-    font-weight: 400;
     line-height: 76.923%;
 }
 
 #username {
-    /* Layout */
     width: 100%;
     margin: 0;
     cursor: pointer;
-
-    /* Typography */
-    color: #4B2E83;
-    font-family: "Inter", sans-serif;
     font-size: 23px;
-    font-style: normal;
-    font-weight: 400;
     letter-spacing: 0.2px;
 }
 
-#username:hover {
-    color: #A05A95;
-}
-
-hr {
-    /* Layout */
-    width: 100%;
-    height: 0;
-    border: none;
-    border-top: 2px solid #F3E8FF;
-    margin: 0;
-    flex-shrink: 0;
-}
+/* Navigation */
 
 #header-elements {
-    /* Layout */
     display: flex;
     width: 230px;
     padding: 10px 10px 10px 0;
@@ -157,23 +133,24 @@ app-menu-item {
     width: 100%;
 }
 
+/* Theme toggle */
+
 #toggle-frame {
-    /* Layout */
     display: flex;
-    align-items: flex-start;
     width: 100%;
     align-items: center;
 }
 
 .icon-svg {
-    /* Layout*/
-    width: 20px;
-    height: 20px;
-
-    /* Style */
     width: 20px;
     height: 20px;
 }
+
+.icon-svg path {
+    stroke: var(--color-text-placeholder);
+}
+
+/* Additional links */
 
 #links-layout {
     display: flex;
@@ -183,10 +160,9 @@ app-menu-item {
 }
 
 .link {
-    /* Typography */
-    color: #A05A95;
+    color: var(--color-link);
     text-align: center;
-    font-family: Inter, sans-serif;
+    font-family: var(--font-family);
     font-size: 15px;
     font-style: normal;
     font-weight: 400;
@@ -197,4 +173,38 @@ a {
     width: fit-content;
     height: fit-content;
     cursor: pointer;
+}
+
+/* Mobile navigation */
+
+@media (max-width: 1024px) {
+    .component {
+        width: 100%;
+        height: auto;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        gap: 0;
+        align-items: stretch;
+
+        border: none;
+        border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .component > :not(#header-elements) {
+        display: none;
+    }
+
+    #header-elements {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        width: 100%;
+        padding: 0;
+        gap: 2px;
+        box-sizing: border-box;
+        align-items: stretch;
+    }
+
+    app-menu-item {
+        width: 100%;
+        min-width: 0;
+    }
 }

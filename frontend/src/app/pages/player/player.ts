@@ -19,7 +19,10 @@ import { RestrictedAccess } from '../../components/restricted-access/restricted-
     RestrictedAccess
   ],
   selector: 'app-player',
-  styleUrl: './player.css',
+  styleUrls: [
+    '../../components/player-component/player-shared.css',
+    './player.css'
+  ],
   templateUrl: './player.html',
 })
 export class Player {

@@ -41,7 +41,7 @@
     <div class="row-display room-layout">
         @if(room.role === 'HOST'){
             <div class="column-display room-sidebar">
-                <div class="container">
+                <div class="container mf-panel">
                     <qrcode
                         [qrdata]="'http://localhost:4200/rooms/' + room.code"
                         [width]="170"
@@ -71,7 +71,7 @@
                     </div>
                 </div>
 
-                <div class="container default-playlist">
+                <div class="container default-playlist mf-panel">
                     <div class="row-display playlist-header">
                         <mat-icon>queue_music</mat-icon>
                         <h3>Default Playlist</h3>
@@ -97,7 +97,7 @@
             [showControls]="room.role === 'HOST'"
             (queueChanged)="loadQueue()" />
 
-        <div class="container" [style.max-height.px]="room.role === 'PARTICIPANT' ? 371 : 437">
+        <div class="container mf-panel" [style.max-height.px]="room.role === 'PARTICIPANT' ? 371 : 437">
             <div class="row-display queue-header">
                 <h4>Queue</h4>
                 <div class="gap"></div>
@@ -136,7 +136,7 @@
             [trackMode]="5" />
 
         @if (room.role === 'HOST') {
-            <div class="container add-mode-container">
+            <div class="container add-mode-container mf-panel">
                 <mat-radio-group
                     [value]="addMode()"
                     (change)="addMode.set($event.value)"

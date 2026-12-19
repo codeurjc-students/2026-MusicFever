@@ -6,7 +6,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 @Component({
   imports: [ MatIconModule, MatTooltipModule ],
   selector: 'app-faq-card',
-  styleUrl: '../cards.css',
+  styleUrls: ['../cards.css', './faq-card.css'],
   templateUrl: './faq-card.html',
 })
 export class FaqCard {

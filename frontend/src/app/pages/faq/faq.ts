@@ -9,7 +9,7 @@ import { Faq } from '../../model/faq.model';
 import { FaqCard } from '../../components/cards/faq-card/faq-card';
 import { AuthService } from '../../services/auth.services';
 import { MatDialog } from '@angular/material/dialog';
-import { ContactDialog, ContactUser } from '../../components/contact-dialog/contact-dialog';
+import { ContactDialog, ContactUser } from '../../components/dialogs/contact-dialog/contact-dialog';
 
 @Component({
     selector: 'app-faq',
