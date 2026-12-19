@@ -347,3 +347,54 @@ AI assistance was requested to understand how to customize the default styles of
 
 #### **Usage**
 ChatGPT was used to assist in the design and implementation of the application's pop-ups, particularly those related to message management in the administration portal and the contact form. The assistance focused on maintaining visual consistency with Music Fever's design, improving the layout, validating user inputs, and providing feedback after user actions.
+
+## 14. Refactoring CSS
+#### Entry Details
+| Entry details    | Value                                                                             |
+| ---------------- | --------------------------------------------------------------------------------- |
+| **Date**         | 19/12/2026                                                                        |
+| **Phase**        | 3 (Basic functionality development)                                               |
+| **Objective**    | Refactor and optimise frontend styles while preserving the existing visual design |
+| **AI Tool**      | ChatGPT                                                                           |
+| **Tool version** | Not available                                                                     |
+
+#### Tool Configuration
+| Setting              | Value                            |
+| -------------------- | -------------------------------- |
+| **Model**            | GPT-6.2                          |
+| **Reasoning level**  | Not specified                    |
+| **Interaction mode** | Conversational                   |
+| **Agent mode**       | Disabled                         |
+| **Plan mode**        | Disabled                         |
+| **Web search**       | Disabled                         |
+| **Connected tools**  | File analysis and image analysis |
+
+#### Usage
+AI assistance was used to review the application's styles, identify duplicated CSS, centralise reusable styles and define colour variables to facilitate future theme implementation. The proposed changes were implemented and visually reviewed to preserve the original appearance of the application.
+
+## 15. Responsive Feature
+#### Entry Details
+
+| Entry details    | Value                                                          |
+| ---------------- | -------------------------------------------------------------- |
+| **Date**         | 19/12/2026                                                     |
+| **Phase**        | 3 (Basic functionality development)                            |
+| **Objective**    | Adapt the application's interface to mobile and tablet devices |
+| **AI Tool**      | ChatGPT                                                        |
+| **Tool version** | Not available                                                  |
+
+#### Tool Configuration
+
+| Setting              | Value                            |
+| -------------------- | -------------------------------- |
+| **Model**            | GPT-6.2                          |
+| **Reasoning level**  | Not specified                    |
+| **Interaction mode** | Conversational                   |
+| **Agent mode**       | Disabled                         |
+| **Plan mode**        | Disabled                         |
+| **Web search**       | Disabled                         |
+| **Connected tools**  | File analysis and image analysis |
+
+#### Usage
+AI assistance was used to adapt the application's interface to different screen sizes, with particular emphasis on mobile usability. This included reorganising navigation, adapting components and adjusting layouts while preserving the original desktop design and existing functionality. Visual feedback was provided throughout the process to refine the resulting interface.
+
