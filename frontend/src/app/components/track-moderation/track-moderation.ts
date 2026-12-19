@@ -16,7 +16,7 @@ import { TrackStatusFilter } from '../../model/filters.model';
   imports: [MatPaginatorModule, MatProgressSpinnerModule, MatButtonToggleModule, MatIconModule, SearchBar, TrackCard],
   selector: 'app-track-moderation',
   templateUrl: './track-moderation.html',
-  styleUrl: './track-moderation.css'
+  styleUrls: ['../administration.css', './track-moderation.css'],
 })
 export class TrackModeration {
 

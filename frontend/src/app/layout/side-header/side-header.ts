@@ -9,7 +9,7 @@ import { MenuItem } from '../../components/menu-item/menu-item';
 import { AuthService } from '../../services/auth.services';
 import { SearchService } from '../../services/search.services';
 import { MatDialog } from '@angular/material/dialog';
-import { ContactDialog, ContactUser } from '../../components/contact-dialog/contact-dialog';
+import { ContactDialog, ContactUser } from '../../components/dialogs/contact-dialog/contact-dialog';
 
 @Component({
   selector: 'app-side-header',

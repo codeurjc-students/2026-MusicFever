@@ -1,11 +1,13 @@
+/* Photo button */
+
 button.photo-btn {
     width: fit-content;
     height: 36px;
     padding: 0 12px;
-    border: 1px solid #7c3aed;
-    border-radius: 10px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
     background-color: transparent;
-    color: #7c3aed;
+    color: var(--color-primary);
     box-shadow: none;
 
     &:is(:hover, :focus-visible, :active) {
@@ -18,36 +20,41 @@ button.photo-btn {
     }
 }
 
+/* Material form fields */
+
 mat-form-field {
     width: 100%;
-    --mdc-filled-text-field-container-color: #F7F4FC;
-    --mdc-filled-text-field-focus-active-indicator-color: #7c3aed;
-    --mdc-filled-text-field-focus-label-text-color: #7c3aed;
+
+    --mdc-filled-text-field-container-color: var(--color-surface-input);
+    --mdc-filled-text-field-focus-active-indicator-color: var(--color-primary);
+    --mdc-filled-text-field-focus-label-text-color: var(--color-primary);
 }
 
 :host ::ng-deep .mat-mdc-text-field-wrapper.mdc-text-field--filled {
-    background-color: #F7F4FC !important;
+    background-color: var(--color-surface-input) !important;
 }
 
 textarea {
     resize: none;
-    --mdc-filled-text-field-container-color: #F7F4FC;
+    --mdc-filled-text-field-container-color: var(--color-surface-input);
 }
+
+/* Typography */
 
 h4 {
     margin: 0;
 
-    /* Typography */
-    color: #000;
-    font-family: Inter, sans-serif;
+    color: var(--color-text-heading);
+    font-family: var(--font-family);
     font-size: 24px;
     font-style: normal;
     font-weight: 600;
     line-height: 166.667%;
 }
 
+/* Editor layout */
+
 .row-display {
-    /* Layout */
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -71,8 +78,9 @@ img {
     height: 280px;
 }
 
+/* Tracklist */
+
 .container {
-    /* Layout */
     display: flex;
     width: 100%;
     max-height: 495px;
@@ -80,54 +88,10 @@ img {
     padding: 1%;
     flex-direction: column;
     overflow: hidden;
-
-    /* Style */
-    border-radius: 18px;
-    border: 1px solid #DDD6FE;
-    background: #FFF;
-    box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
 }
 
-button.purple-btn {
-  background-color: #7c3aed;
-  color: #fff;
-  box-shadow: none;
-  padding: 6px 15px;
-  height: auto;
-}
-
-button.gray-btn {
-  background-color: #b0b0b0;
-  color: #fff;
-  box-shadow: none;
-  padding: 6px 15px;
-  height: auto;
-}
+/* Delete playlist alignment */
 
 button.red-btn {
-  background-color: #d97777;
-  color: #fff;
-  box-shadow: none;
-  padding: 6px 15px;
-  height: auto;
-  margin-left: auto;
-}
-
-button.purple-btn:hover,
-button.purple-btn:focus-visible,
-button.purple-btn:active,
-button.gray-btn:hover,
-button.gray-btn:focus-visible,
-button.gray-btn:active,
-button.red-btn:hover,
-button.red-btn:focus-visible,
-button.red-btn:active {
-  box-shadow: none;
-}
-
-button.purple-btn mat-icon,
-button.gray-btn mat-icon,
-button.red-btn mat-icon {
-  color: inherit;
-  margin-inline-end: 4px;
+    margin-left: auto;
 }

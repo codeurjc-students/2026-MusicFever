@@ -8,7 +8,7 @@ import { PlayerStateService } from '../../../services/player-state.services';
 @Component({
   imports: [MatIconModule],
   selector: 'app-playlist-card',
-  styleUrl: '../cards.css',
+  styleUrls: ['../cards.css', './playlist-card.css'],
   templateUrl: './playlist-card.html',
 })
 export class PlaylistCard {

@@ -18,7 +18,7 @@ import { SearchService } from '../../../services/search.services';
 @Component({
   imports: [MatIconModule, MatMenuModule, MatTooltipModule, DatePipe],
   selector: 'app-track-card',
-  styleUrl: '../cards.css',
+  styleUrls: ['../cards.css', './track-card.css'],
   templateUrl: './track-card.html',
 })
 export class TrackCard {

@@ -25,7 +25,7 @@ import { UsernameInput } from '../components/username-input/username-input';
     ReactiveFormsModule,
   ],
   selector: 'app-login',
-  styleUrl: './register.css',
+  styleUrls: ['../auth.css', './register.css'],
   templateUrl: './register.html',
 })
 export class Register {

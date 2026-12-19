@@ -52,7 +52,7 @@
             </mat-panel-description>
         </mat-expansion-panel-header>
 
-        <div class="container">
+        <div class="container mf-panel">
             <div class="scroll-content">
                 @for (track of tracks(); track track.id) {
                     <app-track-card [mode]="4" [track]="track" (deleteTrack)="deleteFromPlaylist($event)" />
@@ -73,22 +73,22 @@
 
     <div class="row-display">
         @if(playlist()){
-            <button matFab extended class="purple-btn" (click)="updatePlaylist()">
+            <button matFab extended class="purple-btn mf-button mf-button-primary" (click)="updatePlaylist()">
                 <mat-icon>save</mat-icon>
                 Update Playlist
             </button>
         } @else {
-            <button matFab extended class="purple-btn" (click)="createPlaylist()" id="create-playlist-button">
+            <button matFab extended class="purple-btn mf-button mf-button-primary" (click)="createPlaylist()" id="create-playlist-button">
                 <mat-icon>add</mat-icon>
                 Create Playlist
             </button>
         }
-        <button matFab extended class="gray-btn" (click)="discardChanges()">
+        <button matFab extended class="gray-btn mf-button mf-button-neutral" (click)="discardChanges()">
             <mat-icon>close</mat-icon>
             Discard Changes
         </button>
         @if (playlist()) {
-            <button matFab extended class="red-btn"
+            <button matFab extended class="	red-btn mf-button mf-button-delete"
                     (click)="deletePlaylist()"
                     [disabled]="deleting()"
                     id="delete-playlist-button">

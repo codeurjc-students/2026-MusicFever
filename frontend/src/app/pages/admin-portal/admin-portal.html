@@ -1,5 +1,5 @@
 @if (userProfile(); as user) {
-  <mat-tab-group class="profile-tabs" [mat-stretch-tabs]="true" id="admin-tabs">
+  <mat-tab-group class="profile-tabs mf-profile-tabs" [mat-stretch-tabs]="true" id="admin-tabs">
     <!-- Profile -->
     <mat-tab>
       <ng-template mat-tab-label>
@@ -11,7 +11,7 @@
         [userProfile]="user"
         (profileUpdated)="userProfile.set($event)" />
 
-      <div class="container admin-overview">
+      <div class="container admin-overview mf-panel">
         <h5>Administration Overview</h5>
 
         <div class="admin-overview-grid">
@@ -58,7 +58,7 @@
         </ng-template>
 
         <div class="tab-content">
-            <div class="container inbox-container">
+            <div class="container inbox-container mf-panel">
                 <div class="section-header">
                     <h4>Inbox</h4>
 
@@ -108,6 +108,7 @@
                 </div>
 
                 <mat-paginator
+                    class="mf-paginator"
                     [length]="totalMessages()"
                     [pageIndex]="inboxPage()"
                     [pageSize]="inboxPageSize()"
@@ -128,7 +129,7 @@
         </ng-template>
 
         <div class="tab-content">
-            <div class="container overview-container">
+            <div class="container overview-container mf-panel">
                 <h4>Users Overview</h4>
 
                 <div class="overview-grid">
@@ -151,7 +152,7 @@
 
             </div>
 
-            <div class="container users-container">
+            <div class="container users-container mf-panel">
                 <h4>Users Managment</h4>
 
                 <div class="user-filters">
@@ -233,6 +234,7 @@
                 </div>
 
                 <mat-paginator
+                    class="mf-paginator"
                     [length]="totalUsers()"
                     [pageIndex]="usersPage()"
                     [pageSize]="usersPageSize()"

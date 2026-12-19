@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../../../app/services/auth.services';
-import { ContactDialog } from '../../../app/components/contact-dialog/contact-dialog';
+import { ContactDialog } from '../../../app/components/dialogs/contact-dialog/contact-dialog';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Info } from '../../../app/pages/info/info';
 

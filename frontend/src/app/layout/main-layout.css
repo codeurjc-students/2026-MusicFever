@@ -1,3 +1,5 @@
+/* Application grid */
+
 .app-layout {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
@@ -11,13 +13,17 @@
   grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
-  background: #FFFFFF;
+  background: var(--color-background);
 }
+
+/* Header */
 
 app-top-header {
   display: block;
   flex-shrink: 0;
 }
+
+/* Page content */
 
 .content {
   display: flex;
@@ -28,7 +34,6 @@ app-top-header {
 }
 
 #page-layout {
-  /* Layout */
   display: flex;
   flex: 1 0 auto;
   width: 100%;
@@ -43,10 +48,12 @@ app-top-header {
 }
 
 router-outlet {
-    display: none;
+  display: none;
 }
 
+/* Footer */
+
 app-footer {
-    width: 100%;
-    flex-shrink: 0;
+  width: 100%;
+  flex-shrink: 0;
 }

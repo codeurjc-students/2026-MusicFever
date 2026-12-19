@@ -12,7 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 @Component({
   imports: [MatProgressSpinnerModule, MatIconModule, MatPaginatorModule, TrackCard],
   selector: 'app-album',
-  styleUrl: './album.css',
+  styleUrls: ['../detail-page.css', './album.css'],
   templateUrl: './album.html',
 })
 export class AlbumPage {

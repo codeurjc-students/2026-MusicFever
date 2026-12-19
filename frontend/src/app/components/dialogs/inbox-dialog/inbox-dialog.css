@@ -1,77 +1,29 @@
-.warning-container {
-    display: flex;
-    flex-direction: column;
-    padding: 20px 24px;
-    font-family: Inter, sans-serif;
-}
-
-/* Header */
-
-.dialog-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.inbox-dialog-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: rgba(124, 58, 237, 0.15);
-    color: #7C3AED;
-}
-
-.inbox-dialog-icon mat-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
-}
-
-.title {
-    margin: 0;
-    padding: 0;
-    color: #2F2936;
-    font-size: 19px;
-    font-weight: 700;
-    line-height: normal;
-}
-
-.title::before {
-    display: none;
-}
-
+/* Category */
 .category {
     margin-left: auto;
     padding: 4px 10px;
     border-radius: 6px;
-    background: rgba(124, 58, 237, 0.15);
-    color: #7C3AED;
+    background: var(--color-primary-alpha-15);
+    color: var(--color-primary);
     font-size: 12px;
     font-weight: 600;
     text-align: center;
 }
 
-/* Content */
-
+/* Content layout */
 mat-dialog-content {
     width: 100%;
     box-sizing: border-box;
-    padding: 0 !important;
 }
 
 hr {
     width: 100%;
     border: none;
-    border-top: 1px solid rgba(124, 58, 237, 0.20);
+    border-top: 1px solid var(--color-primary-alpha-20);
     margin: 14px 0;
 }
 
 /* Message details */
-
 .message-details {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -83,19 +35,18 @@ hr {
     flex-direction: column;
     gap: 4px;
     min-width: 0;
-    color: #2F2936;
+    color: var(--color-text-primary);
     font-size: 13px;
     overflow-wrap: anywhere;
 }
 
 .detail-label {
-    color: #8A8192;
+    color: var(--color-text-muted);
     font-size: 12px;
     font-weight: 600;
 }
 
-/* Status */
-
+/* Message status */
 .status-container {
     display: flex;
     align-items: center;
@@ -114,30 +65,29 @@ hr {
 .status-dot {
     width: 7px;
     height: 7px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background: currentColor;
     flex-shrink: 0;
 }
 
 .message-status.new {
-    color: #7C3AED;
+    color: var(--color-primary);
 }
 
 .message-status.in-progress {
-    color: #B45309;
+    color: var(--color-warning);
 }
 
 .message-status.resolved {
-    color: #15803D;
+    color: var(--color-success);
 }
 
 .read-status {
-    color: #8A8192;
+    color: var(--color-text-muted);
     font-size: 12px;
 }
 
-/* Message */
-
+/* Message content */
 .message-content {
     display: flex;
     flex-direction: column;
@@ -147,10 +97,10 @@ hr {
 .description {
     margin: 0;
     padding: 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(124, 58, 237, 0.15);
-    background-color: #F7F2FF;
-    color: #2F2936;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-primary-alpha-15);
+    background-color: var(--color-surface-soft);
+    color: var(--color-text-primary);
     font-size: 13px;
     line-height: 1.5;
     text-align: left;
@@ -158,14 +108,7 @@ hr {
     overflow-wrap: anywhere;
 }
 
-.error-message {
-    color: #B91C1C;
-    font-size: 12px;
-    text-align: center;
-}
-
 /* Actions */
-
 mat-dialog-actions {
     display: flex;
     flex-wrap: wrap;
@@ -177,9 +120,9 @@ mat-dialog-actions {
 mat-dialog-actions button.mat-mdc-button {
     height: 40px;
     padding: 0 18px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
 
-    font-family: Inter, sans-serif;
+    font-family: var(--font-family);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0;
@@ -188,50 +131,46 @@ mat-dialog-actions button.mat-mdc-button {
     transition: background-color 0.2s ease;
 }
 
-/* Close */
-
+/* Close button */
 button.mat-mdc-button.back-btn {
     background-color: transparent;
-    color: #7A7480;
-    border: 1px solid #D9D4DF;
+    color: var(--color-text-subtle);
+    border: 1px solid var(--color-border-muted);
 
-    --mat-text-button-state-layer-color: #7A7480;
+    --mat-text-button-state-layer-color: var(--color-text-subtle);
 }
 
 button.mat-mdc-button.back-btn:hover:not(:disabled) {
-    background-color: #F1EFF3;
+    background-color: var(--color-surface-neutral);
 }
 
 /* Mark as read */
-
 button.mat-mdc-button.read-btn {
-    background-color: #F1E7FC;
-    color: #7C3AED;
-    border: 1px solid #B493FF;
+    background-color: var(--color-surface-selected);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border-primary);
 
-    --mat-text-button-state-layer-color: #7C3AED;
+    --mat-text-button-state-layer-color: var(--color-primary);
 }
 
 button.mat-mdc-button.read-btn:hover:not(:disabled) {
-    background-color: #E9D5FF;
+    background-color: var(--color-surface-hover);
 }
 
 /* Mark as resolved */
-
 button.mat-mdc-button.purple-btn {
-    background-color: #7C3AED;
-    color: #FFFFFF;
-    border: 1px solid #7C3AED;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border: 1px solid var(--color-primary);
 
-    --mat-text-button-state-layer-color: #FFFFFF;
+    --mat-text-button-state-layer-color: var(--color-on-primary);
 }
 
 button.mat-mdc-button.purple-btn:hover:not(:disabled) {
-    background-color: #6D28D9;
+    background-color: var(--color-primary-hover);
 }
 
-/* Icons */
-
+/* Button icons */
 mat-dialog-actions button mat-icon {
     width: 18px;
     height: 18px;
@@ -239,8 +178,6 @@ mat-dialog-actions button mat-icon {
     margin-right: 6px;
     color: inherit;
 }
-
-/* Disabled */
 
 mat-dialog-actions button:disabled {
     opacity: 0.5;

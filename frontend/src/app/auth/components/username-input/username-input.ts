@@ -11,7 +11,7 @@ import { MatInputModule } from '@angular/material/input';
     MatInputModule
   ],
   templateUrl: './username-input.html',
-  styleUrl: './username-input.css'
+  styleUrl: '../auth-input.css',
 })
 export class UsernameInput {
   usernameFormControl = input.required<FormControl<string>>();

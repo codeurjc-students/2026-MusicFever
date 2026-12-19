@@ -1,16 +1,4 @@
-.row-display {
-    display: flex;
-    height: fit-content;
-    padding: 0 5px;
-    align-items: center;
-    gap: 10px;
-    align-self: stretch;
-}
-
-.center {
-    justify-content: center;
-    align-items: center;
-}
+/* Queue layout */
 
 .container {
     display: flex;
@@ -23,56 +11,9 @@
     overflow-y: auto;
     overflow-x: hidden;
     gap: 20px;
-
-    border-radius: 18px;
-    border: 1px solid #DDD6FE;
-    background: #FFF;
-    box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
 }
 
-.title {
-    margin: 0;
-    align-self: center;
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-
-    color: #000;
-    text-align: center;
-    font-family: Inter;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 30px;
-}
-
-.description {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-}
-
-.empty-queue {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
-
-.empty-queue mat-icon {
-    color: #7c3aed;
-    background-color: #F3E8FF;
-    padding: 1%;
-    border-radius: 50%;
-    font-size: 36px;
-    width: 36px;
-    height: 36px;
-}
+/* Queue actions */
 
 #push-right {
     display: flex;
@@ -82,11 +23,11 @@
 }
 
 .clear-queue-button {
-    color: #dc2626;
-    background-color: #fef2f2;
-    border-radius: 50%;
+    color: var(--color-danger);
+    background-color: var(--color-danger-background-soft);
+    border-radius: var(--radius-circle);
 }
 
 .clear-queue-button:hover {
-    background-color: #fee2e2;
+    background-color: var(--color-danger-background);
 }

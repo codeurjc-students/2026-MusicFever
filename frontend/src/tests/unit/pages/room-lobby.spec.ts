@@ -10,7 +10,7 @@ import { vi } from 'vitest';
 import { Rooms } from '../../../app/pages/rooms/room-lobby/rooms';
 import { PlaylistSelector } from '../../../app/components/playlist-selector/playlist-selector';
 import { RestrictedAccess } from '../../../app/components/restricted-access/restricted-access';
-import { SpotifyWarningDialog } from '../../../app/components/spotify-warning-dialog/spotify-warning-dialog';
+import { SpotifyWarningDialog } from '../../../app/components/dialogs/spotify-warning-dialog/spotify-warning-dialog';
 
 import { Playlist } from '../../../app/model/playlist.model';
 import { ActiveUser } from '../../../app/model/user.model';

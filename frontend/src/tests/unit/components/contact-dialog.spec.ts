@@ -9,11 +9,8 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
-import {
-  ContactDialog,
-  ContactUser
-} from '../../../app/components/contact-dialog/contact-dialog';
 import { ContactService } from '../../../app/services/contact.services';
+import { ContactDialog, ContactUser } from '../../../app/components/dialogs/contact-dialog/contact-dialog';
 
 describe('ContactDialog', () => {
   let fixture: ComponentFixture<ContactDialog>;

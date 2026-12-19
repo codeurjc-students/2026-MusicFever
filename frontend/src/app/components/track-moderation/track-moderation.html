@@ -1,4 +1,4 @@
-<div class="container">
+<div class="container mf-panel">
     <div class="section-header">
         <h4>Track Moderation</h4>
         
@@ -8,15 +8,15 @@
             [value]="trackFilter()"
             (change)="changeFilter($event.value)">
 
-            <mat-button-toggle value="ALL" id="tracks-all-filter">
+            <mat-button-toggle class="section-filter mf-section-filter" value="ALL" id="tracks-all-filter">
                 All
             </mat-button-toggle>
 
-            <mat-button-toggle value="AVAILABLE" id="tracks-available-filter">
+            <mat-button-toggle class="section-filter mf-section-filter" value="AVAILABLE" id="tracks-available-filter">
                 Available
             </mat-button-toggle>
 
-            <mat-button-toggle value="BLOCKED" id="tracks-blocked-filter">
+            <mat-button-toggle class="section-filter mf-section-filter" value="BLOCKED" id="tracks-blocked-filter">
                 Blocked
             </mat-button-toggle>
         </mat-button-toggle-group>

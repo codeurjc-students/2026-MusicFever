@@ -1,3 +1,4 @@
+/* Footer layout */
 
 .container {
     display: flex;
@@ -7,8 +8,10 @@
     padding: 2%;
     width: 100%;
     box-sizing: border-box;
-    background: #F3E8FF;
+    background: var(--color-surface-primary);
 }
+
+/* Application name */
 
 #left-layout {
     display: flex;
@@ -17,11 +20,13 @@
 
 #app-name {
     margin: 0;
-    color: #756F7D;
-    font-family: Inter, sans-serif;
+    color: var(--color-footer-copyright);
+    font-family: var(--font-family);
     font-size: 12px;
     font-weight: 500;
 }
+
+/* Navigation links */
 
 #center-layout {
     display: flex;
@@ -31,11 +36,13 @@
 }
 
 #center-layout a {
-    color: #6F6878;
-    font-family: Inter, sans-serif;
+    color: var(--color-footer-link);
+    font-family: var(--font-family);
     font-size: 16px;
     font-weight: 400;
 }
+
+/* External services */
 
 #right-frame {
     display: flex;
@@ -52,13 +59,16 @@
 
 #apis-text {
     margin: 0;
-    color: #707070;
-    font-family: Inter, sans-serif;
+    color: var(--color-text-secondary);
+    font-family: var(--font-family);
     font-size: 10px;
     white-space: nowrap;
 }
 
-#spotify_logo, #apple_logo {
+#spotify_logo,
+#apple_logo {
+    width: 60px;
+    height: 20px;
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
@@ -66,16 +76,14 @@
 }
 
 #spotify_logo {
-    width: 60px;
-    height: 20px;
     background-image: url("/spotify_logo.png");
 }
 
 #apple_logo {
-    width: 60px;
-    height: 20px;
     background-image: url("/apple_logo.webp");
 }
+
+/* Social media */
 
 #app-icons {
     display: flex;
@@ -83,12 +91,14 @@
     gap: 10px;
 }
 
-#github, #ig {
+#github,
+#ig {
     width: 20px;
     height: 20px;
     display: block;
 }
 
+/* Existing responsive styles */
 
 @media (max-width: 1024px) {
     .container {
@@ -109,7 +119,9 @@
         gap: 20px;
     }
 
-    #left-layout, #center-layout, #right-frame {
+    #left-layout,
+    #center-layout,
+    #right-frame {
         width: 100%;
         align-items: flex-start;
         justify-content: flex-start;
@@ -144,7 +156,8 @@
         font-size: 16px;
     }
 
-    #center-layout a, #apis-text {
+    #center-layout a,
+    #apis-text {
         font-size: 14px;
     }
 }

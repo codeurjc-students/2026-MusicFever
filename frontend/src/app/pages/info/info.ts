@@ -3,7 +3,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { ContactDialog, ContactUser } from '../../components/contact-dialog/contact-dialog';
+import { ContactDialog, ContactUser } from '../../components/dialogs/contact-dialog/contact-dialog';
 import { AuthService } from '../../services/auth.services';
 
 @Component({

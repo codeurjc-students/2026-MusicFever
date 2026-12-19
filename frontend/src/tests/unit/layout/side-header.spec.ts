@@ -3,7 +3,7 @@ import { Component, signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
-import { ContactDialog } from '../../../app/components/contact-dialog/contact-dialog';
+import { ContactDialog } from '../../../app/components/dialogs/contact-dialog/contact-dialog';
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 

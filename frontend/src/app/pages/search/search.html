@@ -6,7 +6,7 @@
 } @else {
     <p class="description justify" id="results">{{ searchResult()?.size }} results</p>
 
-    <div class="container">
+    <div class="container mf-panel">
         <div class="scroll-content">
             @for (artist of searchResult()?.artists ?? []; track artist.id) {
                 <app-artist-card [artist]="artist" />

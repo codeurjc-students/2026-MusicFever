@@ -1,39 +1,21 @@
-/* Angular Material CSS */
-:host ::ng-deep .profile-tabs > mat-tab-header [role="tab"] {
-  --tab-color: #707070;
+/* Room history tabs */
+
+:host ::ng-deep .profile-room-filter>mat-tab-header [role="tab"] {
+  --tab-color: var(--color-text-secondary);
   background-color: transparent;
 }
 
-:host ::ng-deep .profile-tabs > mat-tab-header [role="tab"][aria-selected="true"] {
-  --tab-color: #7c3aed;
-  background-color: #f1e7fc;
-  border-radius: 12px 12px 0 0;
+:host ::ng-deep .profile-room-filter>mat-tab-header [role="tab"][aria-selected="true"] {
+  --tab-color: var(--color-primary);
 }
 
-:host ::ng-deep .profile-tabs > mat-tab-header [role="tab"] :is(mat-icon, span) {
+:host ::ng-deep .profile-room-filter>mat-tab-header [role="tab"] :is(mat-icon, span) {
   color: var(--tab-color);
 }
 
-:host ::ng-deep .profile-tabs > mat-tab-header [role="tab"] mat-icon {
-  margin-inline-end: 8px;
-}
+/* Tab label */
 
-:host ::ng-deep .profile-room-filter > mat-tab-header [role="tab"] {
-  --tab-color: #707070;
-  background-color: transparent;
-}
-
-:host ::ng-deep .profile-room-filter > mat-tab-header [role="tab"][aria-selected="true"] {
-  --tab-color: #7c3aed;
-}
-
-:host ::ng-deep .profile-room-filter > mat-tab-header [role="tab"] :is(mat-icon, span) {
-  color: var(--tab-color);
-}
-
-/* Music Fever CSS */
 .tab-section {
-  /* Typography */
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
@@ -41,9 +23,9 @@
   line-height: 200%;
 }
 
-/* Stats Insight */
+/* Panel layout */
+
 .container {
-  /* Layout */
   display: flex;
   width: 100%;
   box-sizing: border-box;
@@ -51,59 +33,56 @@
   flex-direction: column;
   overflow: hidden;
   gap: 20px;
-
-  /* Style */
-  border-radius: 18px;
-  border: 1px solid #DDD6FE;
-  background: #FFF;
-  box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
 }
 
-#min-height{
+#min-height {
   min-height: 345px;
 }
 
 .title {
-  /* Layout */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
 }
 
+/* Empty rooms */
+
 .empty-rooms {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    min-height: 250px;
-    text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 250px;
+  text-align: center;
 }
 
 .empty-rooms mat-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    font-size: 32px;
-    border-radius: 50%;
-    background-color: #f0e5ff;
-    color: #9747ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  font-size: 32px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-empty-rooms-icon-background);
+  color: var(--color-empty-rooms-icon);
 }
 
 .empty-rooms h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 500;
-    text-align: center;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  text-align: center;
 }
 
 .empty-rooms .description {
-    margin: 0;
-    text-align: center;
+  margin: 0;
+  text-align: center;
 }
+
+/* Typography */
 
 .description {
   white-space: nowrap;
@@ -115,30 +94,10 @@ h5 {
   margin: 0;
   white-space: nowrap;
 
-  /* Typography */
-  color: #000;
+  color: var(--color-text-heading);
   font-family: Inter;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
-  line-height: 30px; /* 187.5% */
-}
-
-button.purple-btn {
-  background-color: #7c3aed;
-  color: #fff;
-  box-shadow: none;
-  padding: 6px 15px;
-  height: auto;
-}
-
-button.purple-btn:hover,
-button.purple-btn:focus-visible,
-button.purple-btn:active {
-  box-shadow: none;
-}
-
-button.purple-btn mat-icon {
-  color: inherit;
-  margin-inline-end: 4px;
+  line-height: 30px;
 }

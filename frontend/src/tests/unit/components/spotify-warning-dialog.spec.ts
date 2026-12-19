@@ -8,7 +8,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { HarnessLoader } from '@angular/cdk/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { SpotifyWarningDialog } from '../../../app/components/spotify-warning-dialog/spotify-warning-dialog';
+import { SpotifyWarningDialog } from '../../../app/components/dialogs/spotify-warning-dialog/spotify-warning-dialog';
 
 @Component({
     standalone: true,

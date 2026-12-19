@@ -1,15 +1,32 @@
-h2 {
-    /* Layout */
-    align-self: stretch;
+/* Typography */
 
-    /* Typography */
-    color: #000;
+h2,
+h4 {
+    color: var(--color-text-heading);
     font-family: Inter;
-    font-size: 24px;
     font-style: normal;
     font-weight: 600;
-    line-height: 25px; /* 104.167% */
 }
+
+h2 {
+    align-self: stretch;
+    font-size: 24px;
+    line-height: 25px;
+}
+
+h4 {
+    margin: 0;
+    font-size: 20px;
+    line-height: normal;
+}
+
+span {
+    margin-right: 4px;
+    color: var(--color-primary);
+    font-weight: bold;
+}
+
+/* Room layout */
 
 .room-layout {
     align-items: stretch;
@@ -18,7 +35,6 @@ h2 {
 .room-sidebar {
     display: flex;
     flex-direction: column;
-    gap: 16px;
 }
 
 .room-sidebar .container:first-child {
@@ -30,25 +46,17 @@ h2 {
 }
 
 .container {
-    /* Layout */
     display: flex;
     flex-direction: column;
     align-items: stretch;
     width: 100%;
     box-sizing: border-box;
     padding: 16px;
-    gap: 0px;
+    gap: 0;
     text-align: center;
-
-    /* Style */
-    border-radius: 18px;
-    border: 1px solid #DDD6FE;
-    background: #FFF;
-    box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
 }
 
 .column-display {
-    /* Layout */
     display: flex;
     width: fit-content;
     flex-direction: column;
@@ -56,37 +64,38 @@ h2 {
     gap: 10px;
 }
 
+/* Header */
 
-.container qrcode {
-    align-self: center;
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
 }
 
 .icon {
-    /* Layout */
     width: 24px;
     height: 24px;
     padding: 4px;
 
-    /* Style */
-    background-color: #f0e2ff;
-    color: #7c3aed;
-    border-radius: 50%;
+    background-color: var(--color-room-icon-background);
+    color: var(--color-primary);
+    border-radius: var(--radius-circle);
     font-size: 24px;
 }
 
 .vertical-divider {
     width: 2px;
     height: 32px;
-    background-color: #f0e2ff;
+    background-color: var(--color-room-divider);
     margin: 0 12px;
     align-self: center;
     flex-shrink: 0;
 }
 
-span{
-    margin-right: 4px;
-    color: #7c3aed;
-    font-weight: bold;
+.description {
+    display: flex;
+    align-items: center;
 }
 
 .description.center {
@@ -95,46 +104,15 @@ span{
     padding-bottom: 2%;
 }
 
-.description{
-    display: flex;
-    align-items: center;
-}
-
-.left{
+.left {
     padding: 2%;
-    gap: 0px;
+    gap: 0;
 }
 
-.room-code {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-    margin-top: 8px;
-    box-sizing: border-box;
-    min-width: 0;
+/* QR code */
 
-    background: #F8F5FC;
-    border: 1px solid #803DFF;
-    border-radius: 10px;
-}
-
-.room-code span {
-    color: #803DFF;
-    font-size: 20px;
-    font-weight: 600;
-}
-
-.copy-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    color: #803DFF;
-    cursor: pointer;
-    padding: 0;
+.container qrcode {
+    align-self: center;
 }
 
 .qr-actions {
@@ -149,10 +127,45 @@ span{
 .qr-actions a {
     position: absolute;
     right: 0;
-    color: #7C3AED;
+    color: var(--color-primary);
 }
 
-/* Default Playlist */
+/* Room code */
+
+.room-code {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    margin-top: 8px;
+    box-sizing: border-box;
+    min-width: 0;
+
+    background: var(--color-room-code-background);
+    border: 1px solid var(--color-room-code);
+    border-radius: var(--radius-md);
+}
+
+.room-code span {
+    color: var(--color-room-code);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.copy-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--color-room-code);
+    cursor: pointer;
+    padding: 0;
+}
+
+/* Default playlist */
+
 .default-playlist {
     gap: 10px;
     text-align: left;
@@ -163,7 +176,7 @@ span{
 }
 
 .playlist-header mat-icon {
-    color: #803DFF;
+    color: var(--color-room-code);
     font-size: 18px;
     width: 18px;
     height: 18px;
@@ -195,30 +208,14 @@ span{
     font-weight: 600;
 }
 
-h4 {
-    /* Layout */
-    margin: 0;
-
-    /* Typography */
-    color: #000;
-    font-family: Inter;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: normal;
-}
-
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-}
+/* Queue */
 
 .row-display.queue-header {
     justify-content: space-between;
     width: 100%;
 }
+
+/* Close and leave room */
 
 button.red-btn {
     display: inline-flex;
@@ -226,15 +223,15 @@ button.red-btn {
     justify-content: center;
     gap: 8px;
 
-    background-color: #FEECEC;
-    color: #DC2626;
-    border: 1px solid #FCA5A5;
-    border-radius: 10px;
+    background-color: var(--color-danger-background-alt);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger-border);
+    border-radius: var(--radius-md);
     box-shadow: none;
 
     padding: 8px 15px;
     height: auto;
-    font-family: Inter, sans-serif;
+    font-family: var(--font-family);
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
@@ -248,11 +245,11 @@ button.red-btn mat-icon {
     margin: 0;
 }
 
-button.red-btn:hover,
-button.red-btn:focus-visible,
-button.red-btn:active {
+button.red-btn:is(:hover, :focus-visible, :active) {
     box-shadow: none;
 }
+
+/* Search and add tracks */
 
 .search-layout {
     align-items: flex-start;
@@ -281,23 +278,4 @@ button.red-btn:active {
     transform: scale(0.85);
     transform-origin: left center;
     margin: -4px 0;
-}
-.empty-queue {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
-
-.empty-queue mat-icon {
-    color: #7c3aed;
-    background-color: #F3E8FF;
-    padding: 1%;
-    border-radius: 50%;
-    font-size: 36px;
-    width: 36px;
-    height: 36px;
 }

@@ -1,4 +1,4 @@
-<div class="container cover" [class.compact]="mode() === 2">
+<div class="container cover mf-panel" [class.compact]="mode() === 2">
     <div class="row-display">
         <nav mat-tab-nav-bar [tabPanel]="tabPanel">
             <a mat-tab-link
@@ -19,7 +19,7 @@
         @if (mode() === 1) {
             <div class="gap"></div>
 
-            <button mat-button class="purple-btn"
+            <button mat-button class="purple-btn mf-button mf-button-primary"
                 (click)="createPlaylist()"
                 id="open-playlist-editor-button">
                 <mat-icon>add</mat-icon>

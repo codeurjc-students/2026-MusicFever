@@ -6,7 +6,7 @@ import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import { InboxCard } from '../../../app/components/cards/inbox-card/inbox-card';
-import { InboxDialog } from '../../../app/components/inbox-dialog/inbox-dialog';
+import { InboxDialog } from '../../../app/components/dialogs/inbox-dialog/inbox-dialog';
 import { InboxMessage } from '../../../app/model/inbox.model';
 
 describe('InboxCard', () => {

@@ -4,10 +4,11 @@
     right: 20px;
     z-index: 1100;
     padding: 12px 18px;
-    background-color: #292524;
-    color: white;
-    border-left: 4px solid #8B5CF6;
-    border-radius: 8px;
+
+    background-color: var(--color-notification-background);
+    color: var(--color-notification-text);
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius-sm);
     font-size: 13px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-notification);
 }

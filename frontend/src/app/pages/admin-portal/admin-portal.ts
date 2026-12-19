@@ -28,7 +28,10 @@ import { TrackModeration } from '../../components/track-moderation/track-moderat
     MatFormFieldModule, MatInputModule, MatSelectModule, ProfileInfo, TrackModeration, InboxCard, UserCard
   ],
   selector: 'app-admin-portal',
-  styleUrl: './admin-portal.css',
+  styleUrls: [
+    '../../components/administration.css',
+    './admin-portal.css'
+  ],
   templateUrl: './admin-portal.html'
 })
 export class AdminPortal {
