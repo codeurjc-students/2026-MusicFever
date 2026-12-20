@@ -124,7 +124,7 @@ jobs:
 
       - name: Show backend logs on failure
         if: failure()
-        run: cat backend.log
+        run: cat backend/music-fever/backend.log
 
       # System
       - name: Start frontend
