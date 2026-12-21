@@ -57,7 +57,7 @@
 
 #song-name {
     color: var(--color-text-primary);
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 16px;
     font-weight: 500;
     line-height: 93.75%;

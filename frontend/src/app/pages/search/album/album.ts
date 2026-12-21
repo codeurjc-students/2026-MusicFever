@@ -70,6 +70,6 @@ export class AlbumPage {
   }
 
   artistPage(artistId: number): void{
-    this.router.navigate(['/artist', artistId]);
+    void this.router.navigate(['/artist', artistId]);
   }
 }

@@ -37,7 +37,7 @@ export class SearchBar {
     this.searchService.searchQuery.set(query);
 
     if (this.navigateOnSearch()) {
-      this.router.navigate(['/search'], {
+      void this.router.navigate(['/search'], {
         queryParams: { search: query }
       });
     } else {

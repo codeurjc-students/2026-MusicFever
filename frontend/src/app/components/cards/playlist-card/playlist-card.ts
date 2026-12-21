@@ -25,12 +25,12 @@ export class PlaylistCard {
   }
 
   edit() {
-    this.router.navigate(['/modify', this.playlist().id]);
+    void this.router.navigate(['/modify', this.playlist().id]);
   }
 
   playlistSelected = output<Playlist>();
 
   selectPlaylist(): void {
-    this.playlistSelected.emit(this.playlist());
+    void this.playlistSelected.emit(this.playlist());
   }
 }

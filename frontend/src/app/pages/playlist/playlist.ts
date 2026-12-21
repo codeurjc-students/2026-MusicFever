@@ -89,7 +89,7 @@ export class PlaylistEditor {
     if (!this.name.trim()) return;
 
     this.playlistService.addPlaylist(this.buildPlaylist()).subscribe({
-      next: () => this.router.navigate(['/player']),
+      next: () => void this.router.navigate(['/player']),
       error: (error) => console.error(error)
     });
   }
@@ -99,7 +99,7 @@ export class PlaylistEditor {
     if (id == null || !this.name.trim()) return;
 
     this.playlistService.modifyPlaylist(id, this.buildPlaylist()).subscribe({
-      next: () => this.router.navigate(['/player']),
+      next: () => void this.router.navigate(['/player']),
       error: (error) => console.error(error)
     });
   }
@@ -111,7 +111,7 @@ export class PlaylistEditor {
 
     if (!confirmed) return;
 
-    this.router.navigate(['/player']);
+    void this.router.navigate(['/player']);
   }
 
   deleting = signal(false);
@@ -131,19 +131,19 @@ export class PlaylistEditor {
     this.playlistService.deletePlaylist(playlist.id)
       .pipe(finalize(() => this.deleting.set(false)))
       .subscribe({
-        next: () => this.router.navigate(['/player']),
+        next: () => void this.router.navigate(['/player']),
         error: (error) => console.error(error)
       });
   }
 
     login(): void {
-    this.router.navigate(['/login'], {
+    void this.router.navigate(['/login'], {
       queryParams: { returnUrl: this.router.url }
     });
   }
 
   register(): void {
-    this.router.navigate(['/register'], {
+    void this.router.navigate(['/register'], {
       queryParams: { returnUrl: this.router.url }
     });
   }

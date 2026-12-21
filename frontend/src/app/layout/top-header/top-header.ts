@@ -28,19 +28,19 @@ export class TopHeader {
     private readonly dialog = inject(MatDialog);
 
     profile(): void {
-        this.router.navigate(['/profile']);
+        void this.router.navigate(['/profile']);
     }
 
     login(): void {
-        this.router.navigate(['/login']);
+        void this.router.navigate(['/login']);
     }
 
     register(): void {
-        this.router.navigate(['/register']);
+        void this.router.navigate(['/register']);
     }
 
     howItWorks(): void {
-        this.router.navigate(['/info']);
+        void this.router.navigate(['/info']);
     }
 
     contactUs(): void {

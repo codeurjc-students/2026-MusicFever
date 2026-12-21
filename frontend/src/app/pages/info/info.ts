@@ -16,11 +16,11 @@ export class Info {
   private router = inject(Router);
 
   createRoom(): void {
-    this.router.navigate(['/rooms']);
+    void this.router.navigate(['/rooms']);
   }
 
   joinRoom(): void {
-    this.router.navigate(['/rooms']);
+    void this.router.navigate(['/rooms']);
   }
 
   readonly authService = inject(AuthService);

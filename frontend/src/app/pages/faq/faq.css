@@ -41,7 +41,7 @@ h3 {
     margin-bottom: 4px;
 
     color: var(--color-text-heading);
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 32px;
     font-style: normal;
     font-weight: 600;
