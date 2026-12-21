@@ -62,7 +62,7 @@ mat-icon {
 .title {
     margin: 0;
     color: var(--color-text-heading);
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 20px;
     font-style: normal;
     font-weight: 600;
@@ -84,7 +84,7 @@ mat-icon {
     justify-self: left;
 
     color: var(--color-text-secondary);
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 10px;
     font-weight: 600;
 }
