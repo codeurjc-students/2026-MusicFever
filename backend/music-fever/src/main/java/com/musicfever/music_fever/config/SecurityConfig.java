@@ -87,6 +87,44 @@ public class SecurityConfig {
                 if ("dev".equals(activeProfile)) {
                     auth.requestMatchers("/h2-console/**").permitAll();
                 }
+
+                if ("docker".equals(activeProfile)) {
+                    auth.requestMatchers(
+                        HttpMethod.GET,
+                        "/",
+                        "/index.html",
+                        "/*.js",
+                        "/*.css",
+                        "/*.ico",
+                        "/*.png",
+                        "/*.jpg",
+                        "/*.jpeg",
+                        "/*.webp",
+                        "/*.svg",
+                        "/icons/**",
+                        "/media/**",
+                        "/home",
+                        "/info",
+                        "/search",
+                        "/profile",
+                        "/admin-portal",
+                        "/artist/*",
+                        "/album/*",
+                        "/player",
+                        "/create-playlist",
+                        "/modify/*",
+                        "/rooms",
+                        "/rooms/*",
+                        "/stats",
+                        "/faq",
+                        "/privacy",
+                        "/terms",
+                        "/login",
+                        "/register",
+                        "/error"
+                    ).permitAll();
+                }
+
                 auth.requestMatchers("/api/v1/tracks/").permitAll()
                 .requestMatchers(
                     "/swagger-ui/**",
