@@ -16,7 +16,7 @@ export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
   const backendUrl = new URL(environment.apiUrl, document.baseURI);
   const requestUrl = new URL(req.url, document.baseURI);
 
-  const backendPath = backendUrl.pathname.replace(/\/+$/, '');
+  const backendPath = backendUrl.pathname.replace(/(?<!\/)\/+$/, '');
 
   if (
     requestUrl.origin !== backendUrl.origin ||
