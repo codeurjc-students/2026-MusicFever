@@ -8,7 +8,7 @@ import { csrfInterceptor } from '../../app/interceptors/csrf.interceptor';
 describe('CsrfService Integration', () => {
     let service: CsrfService;
 
-    const csrfUrl = 'https://127.0.0.1:443/api/v1/auth/csrf';
+    const csrfUrl = 'https://127.0.0.1:8443/api/v1/auth/csrf';
 
     let requests: HttpRequest<unknown>[];
 

@@ -11,7 +11,7 @@ import { SpotifyService } from '../../../app/services/spotify.services';
 import { RoomPlayerStateService } from '../../../app/services/room-player-state.services';
 
 export function createBackendSession() {
-    const backendOrigin = 'https://127.0.0.1:443';
+    const backendOrigin = 'https://127.0.0.1:8443';
 
     const cookies = new Map<string, string>();
     const requests: HttpRequest<unknown>[] = [];

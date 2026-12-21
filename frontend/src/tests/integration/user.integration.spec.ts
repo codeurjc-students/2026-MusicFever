@@ -18,8 +18,8 @@ describe('UserService Integration', () => {
     let spotify: ReturnType<typeof mockSpotifyPlayback>;
     let credentials: Awaited<ReturnType<typeof registerTestUser>>;
 
-    const apiUrl = 'https://127.0.0.1:443/api/v1/me';
-    const csrfUrl = 'https://127.0.0.1:443/api/v1/auth/csrf';
+    const apiUrl = 'https://127.0.0.1:8443/api/v1/me';
+    const csrfUrl = 'https://127.0.0.1:8443/api/v1/auth/csrf';
 
     const newProfilePicture = 'https://example.com/profile-picture.jpg';
 

@@ -13,8 +13,8 @@ describe('SpotifyService Integration', () => {
     let authService: AuthService;
     let environment: ReturnType<typeof createAuthTestEnvironment>;
 
-    const apiUrl = 'https://127.0.0.1:443/api/v1/spotify';
-    const csrfUrl = 'https://127.0.0.1:443/api/v1/auth/csrf';
+    const apiUrl = 'https://127.0.0.1:8443/api/v1/spotify';
+    const csrfUrl = 'https://127.0.0.1:8443/api/v1/auth/csrf';
 
     const spotifyId = '1234567890123456789012';
     const deviceId = 'test-device';

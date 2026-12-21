@@ -100,12 +100,12 @@ jobs:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           SPOTIFY_TOKEN_ENCRYPTION_KEY: ${{ secrets.SPOTIFY_TOKEN_ENCRYPTION_KEY }}
-          SPOTIFY_REDIRECT_URI: https://127.0.0.1:443/api/v1/spotify/callback
+          SPOTIFY_REDIRECT_URI: https://127.0.0.1:8443/api/v1/spotify/callback
 
       - name: Wait for backend
         run: |
           for i in {1..30}; do
-            if nc -z localhost 443; then
+            if nc -z localhost 8443; then
               echo "Backend is ready"
               exit 0
             fi
@@ -129,7 +129,7 @@ jobs:
       # System
       - name: Start frontend
         working-directory: frontend
-        run: nohup npm start -- --host 0.0.0.0 > frontend.log 2>&1 &
+        run: nohup npm start -- --configuration system --host 0.0.0.0 > frontend.log 2>&1 &
 
       - name: Wait for frontend
         run: |

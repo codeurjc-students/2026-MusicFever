@@ -48,7 +48,7 @@ import io.restassured.specification.RequestSpecification;
     "spotify.token-encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
     "spotify.client-id=test-client-id",
     "spotify.client-secret=test-client-secret",
-    "spotify.redirect-uri=https://127.0.0.1:443/api/v1/spotify/callback"
+    "spotify.redirect-uri=https://127.0.0.1:8443/api/v1/spotify/callback"
 })
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
