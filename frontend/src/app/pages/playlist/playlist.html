@@ -8,7 +8,7 @@
             <img
                 [src]="draftImage() || playlist()?.image || '/image_not_found.png'"
                 alt="Playlist cover image">
-            <input id="photo-input" #photoInput type="file" accept="image/*" hidden
+            <input aria-label="Upload playlist cover image" #photoInput type="file" accept="image/*" hidden
                 (change)="onPhotoSelected($event)">
 
             <button class="photo-btn" type="button" matFab extended (click)="photoInput.click()">

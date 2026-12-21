@@ -14,7 +14,7 @@ export class MiniPlayer {
   isPlaying = this.playerState.isPlaying;
 
   togglePlay(): void {
-    this.playerState.togglePlay();
+    void this.playerState.togglePlay();
   }
 
   nextTrack(): void {

@@ -36,7 +36,7 @@
                 Logout
               </button>
             } @else {
-              <input id="photo-input" #photoInput type="file" accept="image/*" hidden
+              <input aria-label="Upload profile photo" #photoInput type="file" accept="image/*" hidden
                     (change)="onPhotoSelected($event)">
 
               <button class="photo-btn" type="button" matFab extended (click)="photoInput.click()">
