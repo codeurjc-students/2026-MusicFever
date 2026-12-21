@@ -1,7 +1,4 @@
-Para ajustarlo lo máximo posible a **Keep a Changelog**, eliminaría las subdivisiones por fases y organizaría los cambios según su naturaleza: `Added` y `Changed`. También incluiría la sección `Unreleased` y los enlaces de versión al final.
-
 # Changelog
-
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
