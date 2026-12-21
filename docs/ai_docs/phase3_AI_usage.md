@@ -398,3 +398,75 @@ AI assistance was used to review the application's styles, identify duplicated C
 #### Usage
 AI assistance was used to adapt the application's interface to different screen sizes, with particular emphasis on mobile usability. This included reorganising navigation, adapting components and adjusting layouts while preserving the original desktop design and existing functionality. Visual feedback was provided throughout the process to refine the resulting interface.
 
+## 16. Docker & Documentation
+### 16.1 Docker Packaging
+#### Entry Details
+| Entry details    | Value                                                |
+| ---------------- | ---------------------------------------------------- |
+| **Date**         | 21/12/2026                                           |
+| **Phase**        | 3 (Basic functionality development)   |
+| **Objective**    | Application packaging with Docker and Docker Compose |
+| **AI Tool**      | ChatGPT                                              |
+| **Tool version** | Not available                                        |
+
+#### Tool Configuration
+| Setting              | Value          |
+| -------------------- | -------------- |
+| **Model**            | GPT-6.2        |
+| **Reasoning level**  | Not available  |
+| **Interaction mode** | Conversational |
+| **Agent mode**       | Not used       |
+| **Plan mode**        | Not used       |
+| **Web search**       | Yes            |
+| **Connected tools**  | Web search     |
+
+#### Usage
+AI assistance was used to understand and implement the application packaging process using Docker and Docker Compose. It also helped resolve issues related to application startup, database initialization, authentication, Spotify account connections and environment variable configuration, ensuring that sensitive credentials were not included in the published artifacts.
+
+### 16.2 Continuous Delivery
+#### **Entry Details**
+| Entry details    | Value                                                  |
+| ---------------- | ------------------------------------------------------ |
+| **Date**         | 21/12/2026                                             |
+| **Phase**        | 3 (Basic functionality development)   |
+| **Objective**    | Continuous delivery and automated artifact publication |
+| **AI Tool**      | ChatGPT                                                |
+| **Tool version** | Not available                                          |
+
+#### **Tool Configuration**
+| Setting              | Value           |
+| -------------------- | --------------- |
+| **Model**            | GPT-6.2         |
+| **Reasoning level**  | Not available   |
+| **Interaction mode** | Conversational  |
+| **Agent mode**       | Not used        |
+| **Plan mode**        | Not used        |
+| **Web search**       | Not verified    |
+| **Connected tools**  | None identified |
+
+#### **Usage**
+AI assistance was used to design and configure a continuous delivery workflow that automates the generation and publication of Docker images and Docker Compose OCI artifacts. It also provided guidance on version management, DockerHub publication and the validation of development and manually triggered builds, as well as preparing the future release procedure.
+
+### 16.3 Execution Environments and Documentation
+#### **Entry Details**
+| Entry details    | Value                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| **Date**         | 21/12/2026                                                                                |
+| **Phase**        | 3 (Basic functionality development)   |
+| **Objective**    | Execution environment configuration, sample data initialization and project documentation |
+| **AI Tool**      | ChatGPT                                                                                   |
+| **Tool version** | Not available                                                                             |
+
+#### **Tool Configuration**
+| Setting              | Value                                |
+| -------------------- | ------------------------------------ |
+| **Model**            | GPT-6.2                              |
+| **Reasoning level**  | Not available                        |
+| **Interaction mode** | Conversational                       |
+| **Agent mode**       | Not used                             |
+| **Plan mode**        | Not used                             |
+| **Web search**       | Yes                                  |
+| **Connected tools**  | Web search and uploaded file reading |
+
+#### Usage
+AI assistance was used to adapt the application to different execution scenarios, allowing developers to enable or disable sample data initialization while preserving existing database contents. It also helped prepare and review the README documentation covering Docker execution, environment variables, database configuration, continuous delivery and versioning, ensuring alignment with the project requirements.
