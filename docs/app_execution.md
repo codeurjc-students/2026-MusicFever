@@ -1,11 +1,128 @@
 # 📖 Installation, Execution and Development Guide
 
 ## 🐳 Docker Execution
-> TODO: docker execution guide
+Music Fever can be executed directly from DockerHub using the published Docker Compose OCI artifact, without cloning the source code repository.
 
 ### 📦 Requirements
+- **Windows:** [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
+- **macOS:** [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/)
+- **Linux:** [Docker Engine](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/linux/)
+
+The installed Docker Compose version must support OCI artifacts.
+
 ### ⚙️ Configuration
+
+Create a `.env` file containing the following environment variables:
+
+```dotenv
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_TOKEN_ENCRYPTION_KEY=
+LASTFM_API_KEY=
+```
+
+Spotify and Last.fm API credentials must be obtained from their respective developer platforms.
+
+Generate the Spotify token encryption key using:
+
+```bash
+openssl rand -base64 32
+```
+
+This key must remain unchanged between deployments to ensure that previously stored Spotify tokens can still be decrypted.
+
+The remaining environment variables have default values and can optionally be overridden in the `.env` file.
+
+| Variable | Default value |
+| --- | --- |
+| `POSTGRES_DB` | `musicfever` |
+| `POSTGRES_USER` | `musicfever` |
+| `POSTGRES_PASSWORD` | `musicfever-db` |
+| `SSL_KEYSTORE_PASSWORD` | `musicfever-keystore` |
+| `SSL_KEY_PASSWORD` | `musicfever-key` |
+| `SPOTIFY_REDIRECT_URI` | `https://127.0.0.1:443/api/v1/spotify/callback` |
+| `MUSICFEVER_SEED_DEMO` | `false` |
+| `MUSICFEVER_SEED_FAQS` | `true` |
+| `DEMO_USER_PASSWORD` | `demo-user-password` |
+| `DEMO_ADMIN_PASSWORD` | `demo-admin-password` |
+| `DB_DDL_AUTO` | `update` |
+| `DB_SESSION_SCHEMA` | `always` |
+
+Default passwords are intended for local execution only. Do not use them in public deployments.
+
 ### ▶️ Run the Application
+
+#### Latest Version
+
+To run the latest released version using the OCI artifact published on DockerHub:
+
+```bash
+docker compose --env-file .env -f oci://docker.io/armiiin13/musicfever-compose:latest up -d --pull always
+```
+
+#### Specific Version
+
+To run a specific version, replace the `latest` tag with the desired version:
+
+```bash
+docker compose --env-file .env -f oci://docker.io/armiiin13/musicfever-compose:0.1 up -d
+```
+
+#### Execution with Sample Data
+
+Add the following variables to the `.env` file before running the application:
+
+```dotenv
+MUSICFEVER_SEED_DEMO=true
+MUSICFEVER_SEED_FAQS=true
+DB_DDL_AUTO=update
+DB_SESSION_SCHEMA=always
+```
+
+The application initializes the database with the following sample data when applicable:
+
+- Two registered users, including an administrator.
+- Seven frequently asked questions.
+- Three inbox messages with different statuses: NEW, IN_PROGRESS and RESOLVED.
+
+The default demo credentials are:
+
+| Username | Password | Role |
+| --- | --- | --- |
+| armiiin | demo-user-password | User |
+| fonssi | demo-admin-password | Administrator |
+
+#### Execution without Database Initialization
+
+To run the application without initializing sample data or modifying the existing database schema at startup, configure the following variables:
+
+```dotenv
+MUSICFEVER_SEED_DEMO=false
+MUSICFEVER_SEED_FAQS=false
+DB_DDL_AUTO=validate
+DB_SESSION_SCHEMA=never
+```
+
+This configuration requires an existing database with a compatible schema.
+
+#### Access the Application
+
+The web application is available at:
+
+- https://localhost/
+- https://127.0.0.1/
+
+Use the second URL when connecting a Spotify account, as it matches the configured OAuth redirect address.
+
+The application uses a self-signed HTTPS certificate for local execution, so the browser may display a certificate warning.
+
+#### Stop the Application
+
+```bash
+docker compose --env-file .env -f oci://docker.io/armiiin13/musicfever-compose:latest down
+```
+
+Database data is preserved through a persistent Docker volume.
 
 ## 💻 Local Execution
 The following steps describe how to run the application locally from the source code available in the repository.
