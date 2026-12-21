@@ -185,6 +185,31 @@ The application artifacts are publicly distributed through DockerHub:
 | Docker Compose OCI artifact | [armiiin13/musicfever-compose](https://hub.docker.com/r/armiiin13/musicfever-compose) |
 
 ### 🏷️ Versioning
-> TODO: section
+Music Fever follows a versioning strategy based on the `MAJOR.MINOR.PATCH` format. Stable versions are distributed through GitHub Releases and DockerHub.
+
+#### Release Procedure
+1. Prepare the release by updating the version identifiers in the following files:
+   - Backend: `backend/music-fever/pom.xml`.
+   - Frontend: `frontend/package.json` and `frontend/package-lock.json`.
+   - Docker Compose: `docker/docker-compose.yml`.
+
+2. Merge the changes into the `main` branch after successfully passing the quality checks.
+
+3. Create and publish a GitHub Release with the corresponding Git tag, including a description of the new features, improvements and bug fixes.
+
+4. The continuous delivery workflow automatically builds and publishes the Docker image and Docker Compose OCI artifact with the corresponding version tags and updates the `latest` tag.
+
+5. Verify that the published artifacts can be downloaded and executed correctly.
+
+6. Update the version identifiers in the `main` branch to prepare the next development version, using the `SNAPSHOT` suffix for the backend.
+
+#### Release History
+| Release | Publication Date | Description |
+| --- | --- | --- |
+| `0.1` | Pending | First application release. Includes user authentication, music search, Spotify integration, playlist management, collaborative listening rooms, playback simulation, statistics and administration features. |
+
+Further information about the changes introduced in each version is available in the [CHANGELOG](CHANGELOG.md).
+
+Development versions are distributed using the `dev` tag, while manually generated builds are identified by their branch name, date, time and short commit hash.
 
 [<-- Back to README](../README.md)
