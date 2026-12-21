@@ -57,7 +57,7 @@ export class Overview {
   }
 
   copyCode(code: string): void {
-    navigator.clipboard.writeText(code).then(() => {
+    void navigator.clipboard.writeText(code).then(() => {
         this.snackBar.open('Room code copied to clipboard', 'Close', {
             duration: 3000,
             horizontalPosition: 'center',
