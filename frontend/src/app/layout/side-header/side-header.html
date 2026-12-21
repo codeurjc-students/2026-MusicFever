@@ -7,7 +7,13 @@
 
     <div id="user-layout">
         @if (authService.currentUser(); as user) {
-            <div id="user-info" (click)="profile()" [class.active]="isProfileActive()">
+            <div id="user-info"
+                role="button"
+                tabindex="0"
+                (click)="profile()"
+                (keydown.enter)="profile()"
+                (keydown.space)="$event.preventDefault(); profile()"
+                [class.active]="isProfileActive()">
                 <img id="profile-picture" [src]="user.profilePicture ?? '/image_not_found.png'">
                 <div id="text-layout">
                     <p id="say-hi">hi!</p>
