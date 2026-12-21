@@ -1,26 +1,30 @@
-import { inject } from '@angular/core';
+import { DOCUMENT, inject } from '@angular/core';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { switchMap } from 'rxjs';
 
 import { CsrfService } from '../services/csrf.services';
-
-const BACKEND_ORIGIN = 'https://127.0.0.1:8443';
+import { environment } from '../../environments/environment';
 
 export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
 
-  let url: URL;
-
-  try {
-    url = new URL(req.url);
-  } catch {
-    return next(req);
-  }
-
-  if (url.origin !== BACKEND_ORIGIN) {
-    return next(req);
-  }
-
   if (['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(req.method)) {
+    return next(req);
+  }
+
+  const document = inject(DOCUMENT);
+
+  const backendUrl = new URL(environment.apiUrl, document.baseURI);
+  const requestUrl = new URL(req.url, document.baseURI);
+
+  const backendPath = backendUrl.pathname.replace(/\/+$/, '');
+
+  if (
+    requestUrl.origin !== backendUrl.origin ||
+    (
+      requestUrl.pathname !== backendPath &&
+      !requestUrl.pathname.startsWith(`${backendPath}/`)
+    )
+  ) {
     return next(req);
   }
 

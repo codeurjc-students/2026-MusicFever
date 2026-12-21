@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { Track, TrackPlayer } from '../model/track.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class QueueService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/queues';
+  private readonly apiUrl = `${environment.apiUrl}/queues`;
 
   getUserQueue(): Observable<Track[]> {
     return this.http.get<Track[]>(this.apiUrl, {

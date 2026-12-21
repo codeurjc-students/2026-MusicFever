@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 
 import { Playlist, PlaylistPage } from '../model/playlist.model';
 import { TrackPlayer } from '../model/track.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PlaylistService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/playlists';
+  private readonly apiUrl = `${environment.apiUrl}/playlists`;
 
   getUserPlaylists(page: number = 0, size: number = 10) {
     return this.http.get<PlaylistPage>(`${this.apiUrl}/me`, {

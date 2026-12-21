@@ -8,6 +8,7 @@ import { SpotifyPlaybackService } from './spotify-playback.service';
 import { SpotifyService } from './spotify.services';
 import { RoomPlayerStateService } from './room-player-state.services';
 import { LOCAL_ERROR_CODES } from '../interceptors/error.interceptor';
+import { environment } from '../../environments/environment';
 
 interface Request {
   username: string | null;
@@ -26,7 +27,7 @@ interface AuthResponse {
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
   private readonly roomPlayerState = inject(RoomPlayerStateService);
 

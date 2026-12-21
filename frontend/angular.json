@@ -27,7 +27,24 @@
             "styles": ["src/material-theme.scss", "src/styles.css"]
           },
           "configurations": {
+            "system": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.system.ts"
+                }
+              ]
+            },
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.production.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -53,6 +70,9 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "system": {
+              "buildTarget": "frontend:build:system"
+            },
             "production": {
               "buildTarget": "frontend:build:production"
             },
@@ -65,7 +85,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest-base.config.ts"
+            "runnerConfig": "vitest-base.config.ts",
+            "buildTarget": "frontend:build:system"
           }
         }
       }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface ContactRequest {
   username: string;
@@ -14,7 +15,7 @@ export interface ContactRequest {
 })
 export class ContactService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/inbox';
+  private readonly apiUrl = `${environment.apiUrl}/inbox`;
 
   sendMessage(request: ContactRequest): Observable<void> {
     return this.http.post<void>(

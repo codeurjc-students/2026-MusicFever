@@ -129,7 +129,7 @@ jobs:
       # System
       - name: Start frontend
         working-directory: frontend
-        run: nohup npm start -- --host 0.0.0.0 > frontend.log 2>&1 &
+        run: nohup npm start -- --configuration system --host 0.0.0.0 > frontend.log 2>&1 &
 
       - name: Wait for frontend
         run: |

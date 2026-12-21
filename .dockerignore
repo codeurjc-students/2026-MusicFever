@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+
+**/.env
+**/.env.*
+
+backend/music-fever/target
+frontend/node_modules
+frontend/dist
+frontend/.angular
+
+**/keystore.jks

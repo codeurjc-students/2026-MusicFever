@@ -5,13 +5,14 @@ import { Room, RoomTrack, RoomUserPage } from '../model/room.model';
 import { Observable } from 'rxjs';
 import { Track, TrackPlayer } from '../model/track.model';
 import { LOCAL_ERROR_CODES } from '../interceptors/error.interceptor';
+import { environment } from '../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class RoomService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/rooms';
+    private readonly apiUrl = `${environment.apiUrl}/rooms`;
 
     createRoom(playlist: Playlist) {
         return this.http.post<Room>(

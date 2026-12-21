@@ -172,13 +172,21 @@ describe('CsrfInterceptor Integration', () => {
         expect(requests[0].withCredentials).toBe(false);
     });
 
-    it('should not modify requests with relative URLs', async () => {
+    it('should include the CSRF token and credentials for relative API requests', async () => {
         await firstValueFrom(http.post('/api/v1/test', {}));
 
-        expect(requests.length).toBe(1);
-        expect(requests[0].url).toBe('/api/v1/test');
-        expect(requests[0].headers.has(csrfHeader)).toBe(false);
-        expect(requests[0].withCredentials).toBe(false);
+        expect(requests.length).toBe(2);
+
+        expect(requests[0].url).toBe(csrfUrl);
+        expect(requests[0].method).toBe('GET');
+        expect(requests[0].withCredentials).toBe(true);
+
+        expect(requests[1].url).toBe('/api/v1/test');
+        expect(requests[1].method).toBe('POST');
+        expect(requests[1].withCredentials).toBe(true);
+
+        expect(csrfToken).toBeTruthy();
+        expect(requests[1].headers.get(csrfHeader)).toBe(csrfToken);
     });
 
     it('should preserve explicitly configured credentials for external requests', async () => {

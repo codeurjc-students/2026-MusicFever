@@ -8,6 +8,7 @@ import { AdminOverview, UserOverview } from '../model/overview.model';
 import { InboxPage } from '../model/inbox.model';
 import { UserPage } from '../model/user.model';
 import { ModTrackPage, Track } from '../model/track.model';
+import { environment } from '../../environments/environment';
 
 interface InboxRequest {
     filter: InboxFilter;
@@ -28,7 +29,7 @@ interface UsersRequest {
 })
 export class AdminService {
     private readonly http = inject(HttpClient);
-    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/admin';
+    private readonly apiUrl = `${environment.apiUrl}/admin`;
 
     getAdminOverview(): Observable<AdminOverview> {
         return this.http.get<AdminOverview>(
