@@ -142,11 +142,9 @@ This strategy provides a simple and structured workflow, while keeping the devel
 The following metrics correspond to the state of the repository at the time of submission.
 | Metric | Value |
 | --- | ---: |
-| Total commits | 81 |
-| Active Branches | 2 |
-| Merged pull requests | 5 |
-
-> TODO: update metrics
+| Total commits | 318 |
+| Active Branches | 3 |
+| Merged pull requests | 38 |
 
 ### ⚙️ Continuous Integration
 Continuous Integration is implemented using __GitHub Actions__, which automatically executes quality checks whenever relevant changes are pushed or proposed for integration into `main`.

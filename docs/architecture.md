@@ -1351,6 +1351,4 @@ The backend communicates with the __PostgreSQL__ database through _JDBC_, using 
 ## 🌐 API REST
 The backend exposes a `REST API` as communication method with the frontend. This API have been decoumented using `OPEN API (Swagger)` and the documenation can be accessible through this [link](https://raw.githack.com/codeurjc-students/2026-MusicFever/refs/heads/main/docs/api/index.html).
 
-> TODO: update URL
-
 [<-- Back to Development Guide](/docs/development_guide.md)

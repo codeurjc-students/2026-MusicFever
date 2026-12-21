@@ -82,10 +82,7 @@ __E2E Testing__:
 
 `JaCoCo` has been used to analyze the code coverage achieved by the implemented tests:
 
-![JaCoCo report](./src/jacoco_phase2.png)
-
-> [!WARNING]
-> As can be seen, at the current stage of the project, test coverage does not yet reach the threshold required to be considered good code coverage. This is mainly due to methods such as `equals()` and `hashCode()` implemented in the application entities, which are not directly tested.
+![JaCoCo report](./src/jacoco_phase3.png)
 
 To be able to generate the JaCoCo report, its plugin should be on the `pom.xml` file:
 ```xml
@@ -220,7 +217,7 @@ __System Testing__:
 
 `Vitest` has been used to analyze the code coverage achieved by the implemented tests:
 
-![Frontend Coverage](./src/frontend_coverage.png)
+![Frontend Coverage](./src/vitests_phase3.png)
 
 > [!NOTE]
 > The generation of the `Vitest` report is explained in the [local executions](/docs/local_execution.md/#-test-execution) section.
@@ -228,20 +225,21 @@ __System Testing__:
 ### 🔍 Static Code Analysis
 In addition to test coverage analysis, the project has been integrated with **SonarCloud** to continuously monitor its code quality.
 
+![Sonar Screenshot](/docs/src/sonar_phase3.png)
+
 #### Code Size Metrics
 The following metrics summarize the size of the current implementation:
 
-> TODO: update Sonar metrics
+| Metric              | Value         |
+| ------------------- | ------------- |
+| Total Lines of Code | 20,025        |
+| Java                | 5,589         |
+| TypeScript          | ≈ 4,800       |
+| HTML                | ≈ 3,000       |
+| CSS                 | ≈ 6,600       |
+| Classes             | 215 |
 
-| Metric | Value |
-| --- | ---: |
-| Total Lines of Code | 259 |
-| Java | 182 |
-| TypeScript | 64 |
-| HTML | 13 |
-| Clases | 10 |
-
-These metrics correspond to the current development stage, which only includes the synchronization module of Music Fever.
+These metrics correspond to the current development stage, which only includes the basic features of the application.
 
 ![Sonar ScreenShot](./src/sonar_phase2.png)
 
