@@ -2,6 +2,7 @@
     <div class="info-container shift-left">
         @if (mode()) {
             <input
+                id="question-input"
                 #questionInput
                 class="question"
                 placeholder="Question"
@@ -14,6 +15,7 @@
             <div class="sep"></div>
 
             <textarea
+                id="answer-input"
                 #answerInput
                 class="answer"
                 placeholder="Answer"

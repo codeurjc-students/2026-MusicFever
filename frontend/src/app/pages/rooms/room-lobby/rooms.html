@@ -10,6 +10,7 @@
                     <mat-form-field appearance="outline" subscriptSizing="dynamic">
                         <mat-label>Insert Room code *</mat-label>
                         <input matInput
+                            id="code-input"
                             [formControl]="roomCode"
                             maxlength="6"
                             autocomplete="off">
@@ -24,6 +25,7 @@
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Insert Username</mat-label>
                                 <input matInput
+                                    id="username-input"
                                     [formControl]="username"
                                     autocomplete="off">
                                 
