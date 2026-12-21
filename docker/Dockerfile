@@ -27,7 +27,7 @@ COPY backend/music-fever/src ./src
 COPY --from=frontend-build /build/frontend/dist/frontend/browser/ \
     ./src/main/resources/static/
 
-RUN mvn -B -DskipTests package
+RUN mvn -B -DskipTests package && cp target/music-fever-*.jar /build/backend/app.jar
 
 
 # Stage 3: Runtime
@@ -35,9 +35,7 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=backend-build \
-    /build/backend/target/music-fever-0.0.1-SNAPSHOT.jar \
-    app.jar
+COPY --from=backend-build /build/backend/app.jar app.jar
 
 COPY docker/entrypoint.sh ./entrypoint.sh
 
