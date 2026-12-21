@@ -34,6 +34,8 @@ jobs:
     steps:
       # Checkout
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Set up
       - name: Set up JDK 21
@@ -148,6 +150,12 @@ jobs:
       - name: Run system tests with Selenium
         working-directory: backend/music-fever
         run: mvn test -Dgroups=system -Dtest.excludedGroups=
+
+      # Sonar
+      - name: Verify coverage reports
+        run: |
+          ls -lh backend/music-fever/target/site/jacoco/jacoco.xml
+          ls -lh frontend/coverage/frontend/lcov.info
 
       - name: Prepare dependencies for SonarQube
         working-directory: backend/music-fever
