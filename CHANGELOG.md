@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased](https://github.com/codeurjc-students/2026-MusicFever/compare/v0.1.0...HEAD)
 
-## [0.1.0](https://github.com/codeurjc-students/2026-MusicFever/releases/tag/v0.1.0) - 2026-12-22
+## [0.1.0](https://github.com/codeurjc-students/2026-MusicFever/releases/tag/v0.1.0) - 22/12/2026
 
 ### Added
 - Spring Boot backend and Angular frontend project structure.
