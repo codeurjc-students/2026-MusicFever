@@ -18,7 +18,7 @@
 }
 
 /* Badge text */
-#tab-name {
+.tab-name {
     margin: 0;
     align-self: center;
 

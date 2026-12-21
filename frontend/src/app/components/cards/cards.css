@@ -62,7 +62,7 @@ img {
     line-height: normal;
 }
 
-#secondary-text {
+.secondary-text {
     margin: 0;
 
     color: var(--color-text-card-secondary);
@@ -216,7 +216,7 @@ button.purple-btn mat-icon {
     }
 
     #main-name,
-    #secondary-text {
+    .secondary-text {
         max-width: 100%;
         overflow-wrap: anywhere;
     }
@@ -254,11 +254,11 @@ button.purple-btn mat-icon {
         font-size: 15px;
     }
 
-    #secondary-text {
+    .secondary-text {
         font-size: 12px;
     }
 
-    #tab-name {
+    .tab-name {
         font-size: 11px;
     }
 

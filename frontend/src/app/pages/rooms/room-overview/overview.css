@@ -111,7 +111,7 @@ span {
 
 /* QR code */
 
-.container qrcode {
+.container .qr-code {
     align-self: center;
 }
 

@@ -243,7 +243,7 @@ public class AdminSystemTest {
 
         String title = numberedTitle.replaceFirst("^\\d+\\.\\s*", "").trim();
 
-        List<WebElement> secondaryTexts = card.findElements(By.id("secondary-text"));
+        List<WebElement> secondaryTexts = card.findElements(By.className("secondary-text"));
 
         String album = secondaryTexts.get(0).getText().trim();
         String artists = secondaryTexts.get(2).getText().trim();
@@ -450,7 +450,7 @@ public class AdminSystemTest {
 
         for (WebElement card : cards) {
             String content = card.findElement(By.className("inbox-message")).getText();
-            String email = card.findElement(By.id("secondary-text")).getText();
+            String email = card.findElement(By.className("secondary-text")).getText();
 
             if (content.equals(message.message()) && email.equals(message.email())) {
                 return card;
@@ -480,7 +480,7 @@ public class AdminSystemTest {
         WebElement card = getInboxCard(message, read, status);
 
         assertThat(card.findElement(By.id("main-name")).getText()).isEqualTo(message.username());
-        assertThat(card.findElement(By.id("secondary-text")).getText()).isEqualTo(message.email());
+        assertThat(card.findElement(By.className("secondary-text")).getText()).isEqualTo(message.email());
         assertThat(card.findElement(By.className("inbox-category")).getText()).isEqualTo(message.categoryLabel());
         assertThat(card.findElement(By.className("inbox-message")).getText()).isEqualTo(message.message());
         assertThat(card.findElement(By.className("inbox-date")).getText()).isNotBlank();
@@ -634,7 +634,7 @@ public class AdminSystemTest {
         WebElement card = getUserCard(username, role);
 
         assertThat(card.findElement(By.id("main-name")).getText()).isEqualTo(username);
-        assertThat(card.findElement(By.id("secondary-text")).getText()).isEqualTo(email);
+        assertThat(card.findElement(By.className("secondary-text")).getText()).isEqualTo(email);
         assertThat(card.findElement(By.className("role-label")).getText()).isEqualTo(role);
         assertThat(card.findElement(By.className("user-date")).getText()).isNotBlank();
         assertThat(card.findElement(By.className("track-status")).getText()).isEqualTo("Active");
@@ -1087,7 +1087,7 @@ public class AdminSystemTest {
             WebElement playlistCard = getPlaylistCard(userDriver, playlistName);
 
             assertThat(playlistCard.findElement(By.id("main-name")).getText()).isEqualTo(playlistName);
-            assertThat(playlistCard.findElement(By.id("secondary-text")).getText()).isEqualTo("1 tracks");
+            assertThat(playlistCard.findElement(By.className("secondary-text")).getText()).isEqualTo("1 tracks");
 
             List<WebElement> buttons = playlistCard.findElements(By.tagName("button"));
             assertThat(buttons).hasSize(1);

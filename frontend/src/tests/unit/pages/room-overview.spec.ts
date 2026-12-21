@@ -557,7 +557,7 @@ describe('Overview (room-overview page)', () => {
 
         expect(card.track()).toEqual(track);
         expect(card.mode()).toBe(2);
-        expect(fixture.nativeElement.querySelector('#tab-name')?.textContent).toContain('1 songs');
+        expect(fixture.nativeElement.querySelector('.tab-name')?.textContent).toContain('1 songs');
     });
 
     it('should render multiple queued tracks and the correct count', () => {
@@ -570,7 +570,7 @@ describe('Overview (room-overview page)', () => {
         expect(cards.length).toBe(2);
         expect(cards[0].textContent).toContain('Test track');
         expect(cards[1].textContent).toContain('Second track');
-        expect(fixture.nativeElement.querySelector('#tab-name')?.textContent).toContain('2 songs');
+        expect(fixture.nativeElement.querySelector('.tab-name')?.textContent).toContain('2 songs');
     });
 
     it('should render the empty queue state', () => {
@@ -583,7 +583,7 @@ describe('Overview (room-overview page)', () => {
         expect(element.querySelector('.empty-queue')?.textContent).toContain('Empty queue!');
         expect(element.querySelector('.empty-queue')?.textContent).toContain('Default playlist playing');
         expect(element.querySelector('app-track-card')).toBeNull();
-        expect(element.querySelector('#tab-name')?.textContent).toContain('0 songs');
+        expect(element.querySelector('.tab-name')?.textContent).toContain('0 songs');
     });
 
     it('should not fetch queue data if the room is absent', () => {

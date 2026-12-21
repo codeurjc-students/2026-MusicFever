@@ -142,12 +142,12 @@ h1 {
     line-height: 75%;
 }
 
-#action-button {
+.action-button {
     --mat-button-tonal-container-color: var(--color-surface-primary);
     --mat-button-tonal-label-text-color: var(--color-primary);
 }
 
-#main-action-button {
+.main-action-button {
     height: clamp(36px, 3vw, 48px);
     min-height: 0;
 }
@@ -314,7 +314,7 @@ h1 {
     }
 
     #main-action-button,
-    #action-button {
+    .action-button {
         max-width: 100%;
         min-width: 0;
         padding-inline: 8px;
@@ -416,7 +416,7 @@ h1 {
     }
 
     #main-action-button,
-    #action-button {
+    .action-button {
         margin-top: auto;
         flex-shrink: 0;
         height: 34px;

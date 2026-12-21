@@ -42,7 +42,7 @@
 }
 
 .inbox-identity #main-name,
-.inbox-identity #secondary-text {
+.inbox-identity .secondary-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -53,7 +53,7 @@
     max-width: 100%;
 }
 
-.inbox-identity #secondary-text {
+.inbox-identity .secondary-text {
     font-size: 12px;
 }
 

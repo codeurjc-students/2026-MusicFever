@@ -1138,7 +1138,7 @@ describe('RoomService Integration', () => {
             expect(displayedTracks.length).toBeGreaterThan(0);
             expect(Array.from(displayedTracks).some(item => item.textContent?.includes(track.name))).toBe(true);
             expect(element.querySelector('.empty-queue')).toBeNull();
-            expect(element.querySelector('#tab-name')?.textContent).toContain(`${queue.length} songs`);
+            expect(element.querySelector('.tab-name')?.textContent).toContain(`${queue.length} songs`);
 
             expect(spotify.playback.activeRoomId()).toBe(room.id);
             expect(spotify.playback.activeRoomRole()).toBe('HOST');

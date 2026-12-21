@@ -69,7 +69,7 @@ describe('InboxCard', () => {
     expect(element.querySelector('#main-name')?.textContent)
       .toContain('Test user');
 
-    expect(element.querySelector('#secondary-text')?.textContent)
+    expect(element.querySelector('.secondary-text')?.textContent)
       .toContain('test@example.com');
 
     expect(element.querySelector('.inbox-message')?.textContent)
@@ -94,7 +94,7 @@ describe('InboxCard', () => {
     expect(element.querySelector('#main-name')?.textContent)
       .toContain('Second user');
 
-    expect(element.querySelector('#secondary-text')?.textContent)
+    expect(element.querySelector('.secondary-text')?.textContent)
       .toContain('second@example.com');
 
     expect(element.querySelector('.inbox-message')?.textContent)

@@ -198,7 +198,7 @@ describe('TrackCard', () => {
     expect(element.querySelector('.info-container').textContent.replace(/\s+/g, ' '))
       .toContain('Test artist 1, Test artist 2');
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Track');
   });
 
@@ -508,7 +508,7 @@ describe('TrackCard', () => {
     expect(element.querySelectorAll('button').length)
       .toBe(0);
 
-    expect(element.querySelector('#tab-name'))
+    expect(element.querySelector('.tab-name'))
       .toBeNull();
 
     expect(element.querySelector('#main-name').textContent
@@ -530,7 +530,7 @@ describe('TrackCard', () => {
     expect(element.querySelector('#main-button').textContent)
       .toContain('library_add');
 
-    expect(element.querySelector('#tab-name'))
+    expect(element.querySelector('.tab-name'))
       .toBeNull();
   });
 
@@ -566,7 +566,7 @@ describe('TrackCard', () => {
     expect(element.querySelector('#main-button').textContent)
       .toContain('delete');
 
-    expect(element.querySelector('#tab-name'))
+    expect(element.querySelector('.tab-name'))
       .toBeNull();
   });
 
@@ -597,7 +597,7 @@ describe('TrackCard', () => {
 
       expect(element.querySelectorAll('button').length).toBe(1);
       expect(element.querySelector('#main-button').textContent).toContain('library_add');
-      expect(element.querySelector('#tab-name')).toBeNull();
+      expect(element.querySelector('.tab-name')).toBeNull();
   });
 
   it('should emit the track when the add button is clicked in mode 5', () => {
@@ -655,7 +655,7 @@ describe('TrackCard', () => {
     expect(element.querySelector('.track-dates').textContent)
       .toContain('Played at 10:45');
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Played');
   });
 
@@ -670,7 +670,7 @@ describe('TrackCard', () => {
 
     const element = fixture.nativeElement;
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Not Played');
 
     expect(element.querySelector('.track-dates').textContent)
@@ -758,7 +758,7 @@ describe('TrackCard', () => {
     expect(element.querySelector('.track-dates'))
       .toBeNull();
 
-    expect(element.querySelector('#tab-name'))
+    expect(element.querySelector('.tab-name'))
       .toBeNull();
 
     expect(element.querySelectorAll('button').length)
@@ -922,6 +922,6 @@ describe('TrackCard', () => {
     expect(element.querySelectorAll('.moderation-button').length).toBe(1);
     expect(element.querySelectorAll('button.bubble').length).toBe(0);
     expect(element.querySelector('.login-button')).toBeNull();
-    expect(element.querySelector('#tab-name')).toBeNull();
+    expect(element.querySelector('.tab-name')).toBeNull();
   });
 });

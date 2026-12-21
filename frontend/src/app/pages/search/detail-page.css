@@ -112,7 +112,7 @@ h3 {
         font-size: 13px;
     }
 
-    :is(.artist-container, .album-container) #tab-name {
+    :is(.artist-container, .album-container) .tab-name {
         font-size: 12px;
         overflow-wrap: anywhere;
     }

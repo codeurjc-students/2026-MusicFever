@@ -72,7 +72,7 @@ describe('AlbumCard', () => {
     expect(element.textContent)
       .toContain('12 tracks');
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Album');
   });
 

@@ -10,9 +10,9 @@
                 {{ track().name }}
             </p>
             <div class="row-display">
-                <p id="secondary-text"> {{ track().album.name }}</p>
-                <p id="secondary-text"> · </p>
-                <p id="secondary-text">
+                <p class="secondary-text"> {{ track().album.name }}</p>
+                <p class="secondary-text"> · </p>
+                <p class="secondary-text">
                     @for (artist of track().album.artists; track artist.id; let last = $last) {
                         {{ artist.name }}{{ last ? '' : ', ' }}
                     }
@@ -70,7 +70,7 @@
 
             <div class="tab-layout">
                 <div class="tab">
-                    <p id="tab-name">Track</p>
+                    <p class="tab-name">Track</p>
                 </div>
             </div>
         } @else if(mode() === 3 || mode() === 5){
@@ -104,7 +104,7 @@
                     </button>
 
                     <div class="tab">
-                        <p id="tab-name">
+                        <p class="tab-name">
                             {{ song.playedAt ? 'Played' : 'Not Played' }}
                         </p>
                     </div>
