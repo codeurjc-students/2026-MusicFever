@@ -178,10 +178,61 @@ The default _application.properties_ file contains only configuration shared bet
 For local development, PostgreSQL must be running and the development database must exist before starting the backend: _musicfever_dev_
 
 #### Environment Variables
-> TODO: environment variables section
+Create a `.env` file inside the `backend/music-fever` directory with the following environment variables:
+
+```dotenv
+# HTTPS configuration
+SSL_KEYSTORE_PASSWORD=my_password
+SSL_KEY_PASSWORD=my_password
+
+# Spotify API configuration
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REDIRECT_URI=https://127.0.0.1:443/api/v1/spotify/callback
+SPOTIFY_TOKEN_ENCRYPTION_KEY=
+
+# Demo user credentials
+DEMO_USER_PASSWORD=demo-user-password
+DEMO_ADMIN_PASSWORD=demo-admin-password
+```
+
+Spotify API credentials must be obtained from the Spotify Developer Dashboard. The redirect URI must also be registered in the Spotify application configuration.
+
+The Spotify token encryption key can be generated using the following command:
+
+```bash
+openssl rand -base64 32
+```
+
+This key must contain 32 random bytes encoded in Base64 and must remain unchanged to allow the decryption of previously stored Spotify tokens.
+
+The `.env` file contains sensitive information and must never be committed to the repository.
 
 #### Database Configuration
-> TODO: database config
+
+The development database is initialized automatically through the `DatabaseInitializer` component.
+
+The sample dataset includes:
+
+- Two registered users, including an administrator.
+- Seven frequently asked questions.
+- Three sample inbox messages with different statuses.
+
+Sample data initialization is enabled by default in the development profile.
+
+To run the application with sample data:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+To start the application without initializing sample data or modifying the existing database schema:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev "-Dspring-boot.run.arguments=--musicfever.seed.demo=false --musicfever.seed.faqs=false --spring.jpa.hibernate.ddl-auto=validate --spring.session.jdbc.initialize-schema=never"
+```
+
+The second execution mode requires an existing database with a compatible schema.
 
 #### HTTPS Configuration
 The backend is served through HTTPS and requires a local Java keystore.
