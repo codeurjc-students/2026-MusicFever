@@ -81,7 +81,7 @@ public class UserTokenServiceTest {
 
     private static final String CLIENT_ID = "test-client-id";
     private static final String CLIENT_SECRET = "test-client-secret";
-    private static final String REDIRECT_URI = "https://127.0.0.1:8443/api/v1/spotify/callback";
+    private static final String REDIRECT_URI = "https://127.0.0.1:443/api/v1/spotify/callback";
 
     private static final String ACCESS_TOKEN = "test-access-token";
     private static final String REFRESH_TOKEN = "test-refresh-token";

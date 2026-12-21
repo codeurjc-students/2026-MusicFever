@@ -59,7 +59,7 @@ describe('PlaylistService Integration', () => {
     let environment: ReturnType<typeof createAuthTestEnvironment>;
     let spotify: ReturnType<typeof mockSpotifyPlayback>;
 
-    const apiUrl = 'https://127.0.0.1:8443/api/v1';
+    const apiUrl = 'https://127.0.0.1:443/api/v1';
     const playlistUrl = `${apiUrl}/playlists`;
     const csrfUrl = `${apiUrl}/auth/csrf`;
 

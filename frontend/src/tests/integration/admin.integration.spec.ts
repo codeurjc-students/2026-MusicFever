@@ -18,7 +18,7 @@ describe('AdminService Integration', () => {
   let service: AdminService;
   let httpMock: HttpTestingController;
 
-  const apiUrl = 'https://127.0.0.1:8443/api/v1/admin';
+  const apiUrl = 'https://127.0.0.1:443/api/v1/admin';
 
   beforeEach(() => {
     TestBed.configureTestingModule({

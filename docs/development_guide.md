@@ -439,7 +439,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 The `dev` profile connects the application to the local PostgreSQL development database.
 
-Once started, the backend will be available locally at: [https://localhost:8443](https://localhost:8443)
+Once started, the backend will be available locally at: [https://localhost:443](https://localhost:443)
 
 The development certificate is self-signed, so the browser may display a security warning the first time the backend is accessed. The certificate must be accepted locally before accessing the application through the browser.
 
@@ -522,7 +522,7 @@ System tests use Selenium to interact with the complete application through the 
 
 Unlike integration and backend E2E tests, system tests do not start the application themselves. They require:
 1. a __PostgreSQL__ database configured for the system profile;
-2. the backend running on port `8443`;
+2. the backend running on port `443`;
 3. the frontend running on port `4200`.
 
 Make sure the local `keystore.jks` and the required _SSL_ environment variables are available.

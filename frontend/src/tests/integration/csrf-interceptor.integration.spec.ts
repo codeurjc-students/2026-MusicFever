@@ -10,7 +10,7 @@ describe('CsrfInterceptor Integration', () => {
     let requests: HttpRequest<unknown>[];
     let csrfToken: string | null;
 
-    const backendOrigin = 'https://127.0.0.1:8443';
+    const backendOrigin = 'https://127.0.0.1:443';
     const csrfUrl = `${backendOrigin}/api/v1/auth/csrf`;
     const testUrl = `${backendOrigin}/api/v1/test`;
     const csrfHeader = 'X-XSRF-TOKEN';
@@ -159,9 +159,9 @@ describe('CsrfInterceptor Integration', () => {
     it.each([
         'https://api.spotify.com/v1/me',
         'https://accounts.spotify.com/api/token',
-        'http://127.0.0.1:8443/api/v1/test',
+        'http://127.0.0.1:443/api/v1/test',
         'https://127.0.0.1:8080/api/v1/test',
-        'https://localhost:8443/api/v1/test',
+        'https://localhost:443/api/v1/test',
         'https://example.com/api/v1/test'
     ])('should not modify requests targeting another origin: %s', async (url) => {
         await firstValueFrom(http.post(url, {}));

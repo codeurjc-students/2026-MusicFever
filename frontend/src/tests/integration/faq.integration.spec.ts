@@ -36,7 +36,7 @@ describe('FaqService integration test', () => {
   let component: FaqUI;
   let faqService: FaqService;
 
-  const apiUrl = 'https://127.0.0.1:8443/api/v1';
+  const apiUrl = 'https://127.0.0.1:443/api/v1';
 
   // Administrator created by the system profile
   const adminEmail = 'faq-test-admin@example.com';

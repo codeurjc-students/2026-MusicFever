@@ -192,7 +192,7 @@ public class FaqSystemTest {
                 ((JavascriptExecutor) d).executeScript(
                     "return performance.getEntriesByType('resource')"
                     + ".some(entry => entry.name.startsWith("
-                    + "'https://127.0.0.1:8443/api/v1/faqs?')"
+                    + "'https://127.0.0.1:443/api/v1/faqs?')"
                     + " && entry.responseEnd > 0);"
                 )
         ));

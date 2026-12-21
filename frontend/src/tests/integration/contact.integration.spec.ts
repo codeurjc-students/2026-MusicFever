@@ -14,7 +14,7 @@ describe('ContactService Integration', () => {
   let service: ContactService;
   let httpMock: HttpTestingController;
 
-  const apiUrl = 'https://127.0.0.1:8443/api/v1/inbox';
+  const apiUrl = 'https://127.0.0.1:443/api/v1/inbox';
 
   const contactRequest: ContactRequest = {
     username: 'Test user',
