@@ -210,29 +210,62 @@ The `.env` file contains sensitive information and must never be committed to th
 
 #### Database Configuration
 
-The development database is initialized automatically through the `DatabaseInitializer` component.
+Local development requires a running PostgreSQL instance and a database named `musicfever_dev`.
 
-The sample dataset includes:
+Create the database using the following SQL statement:
+
+```sql
+CREATE DATABASE musicfever_dev;
+```
+
+The database connection is configured in `application-dev.properties`. Ensure that the datasource username and password match your local PostgreSQL configuration.
+
+The `DatabaseInitializer` component manages sample data initialization. The sample dataset includes:
 
 - Two registered users, including an administrator.
 - Seven frequently asked questions.
-- Three sample inbox messages with different statuses.
+- Three inbox messages with different statuses: NEW, IN_PROGRESS and RESOLVED.
 
-Sample data initialization is enabled by default in the development profile.
+| Username | Password | Role |
+| --- | --- | --- |
+| `armiiin` | `DEMO_USER_PASSWORD` | User |
+| `fonssi` | `DEMO_ADMIN_PASSWORD` | Administrator |
 
-To run the application with sample data:
+Demo user passwords must be configured in the local `.env` file.
+
+The `run-dev.sh` script provides three database initialization modes:
+
+| Argument | Schema initialization or update | Sample data initialization |
+| --- | --- | --- |
+| `--seed` | Yes | Yes |
+| `--init-schema` | Yes | No |
+| `--no-seed` | No | No |
+
+All commands must be executed from the `backend/music-fever` directory.
+
+**Execution with sample data (default):**
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+./run-dev.sh --seed
 ```
 
-To start the application without initializing sample data or modifying the existing database schema:
+**Execution with schema initialization but without sample data:**
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=dev "-Dspring-boot.run.arguments=--musicfever.seed.demo=false --musicfever.seed.faqs=false --spring.jpa.hibernate.ddl-auto=validate --spring.session.jdbc.initialize-schema=never"
+./run-dev.sh --init-schema
 ```
 
-The second execution mode requires an existing database with a compatible schema.
+This mode allows the application to start with an empty database without inserting sample records.
+
+**Execution without database initialization:**
+
+```bash
+./run-dev.sh --no-seed
+```
+
+This mode validates the existing database schema without modifying it or inserting sample data. It requires a previously initialized database with a compatible schema.
+
+Existing data is preserved between executions in all three modes.
 
 #### HTTPS Configuration
 The backend is served through HTTPS and requires a local Java keystore.
