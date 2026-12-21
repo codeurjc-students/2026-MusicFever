@@ -10,9 +10,9 @@
                 {{ track().name }}
             </p>
             <div class="row-display">
-                <p id="secondary-text"> {{ track().album.name }}</p>
-                <p id="secondary-text"> · </p>
-                <p id="secondary-text">
+                <p class="secondary-text"> {{ track().album.name }}</p>
+                <p class="secondary-text"> · </p>
+                <p class="secondary-text">
                     @for (artist of track().album.artists; track artist.id; let last = $last) {
                         {{ artist.name }}{{ last ? '' : ', ' }}
                     }

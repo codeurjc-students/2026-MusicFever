@@ -602,7 +602,7 @@ public class PlaylistSystemTest {
                 By.xpath("//app-playlist-card[.//p[@id='main-name' and normalize-space(.)='" + PLAYLIST_TESTNAME + "']]")
             )
         );
-        assertThat(playlistCard.findElement(By.id("secondary-text")).getText()).isEqualTo("1 tracks");
+        assertThat(playlistCard.findElement(By.className("secondary-text")).getText()).isEqualTo("1 tracks");
 
         WebElement editButton = playlistCard.findElement(
             By.xpath(".//button[mat-icon[normalize-space(.)='edit']]")

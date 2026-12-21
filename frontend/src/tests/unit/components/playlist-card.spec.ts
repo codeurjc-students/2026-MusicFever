@@ -62,7 +62,7 @@ describe('PlaylistCard', () => {
 
     expect(element.querySelector('img').getAttribute('src')).toBe('test-playlist.jpg');
 
-    expect(element.querySelector('#secondary-text').textContent).toContain('12 tracks');
+    expect(element.querySelector('.secondary-text').textContent).toContain('12 tracks');
   });
 
   it('should display the default image when missing', () => {
@@ -124,7 +124,7 @@ describe('PlaylistCard', () => {
 
     expect(element.querySelector('#main-name')?.textContent).toContain('Test playlist');
 
-    expect(element.querySelector('#secondary-text')).toBeNull();
+    expect(element.querySelector('.secondary-text')).toBeNull();
     expect(element.querySelectorAll('button').length).toBe(0);
   });
 

@@ -47,10 +47,10 @@ describe('RoomCard', () => {
     expect(element.querySelector('#main-name').textContent)
       .toContain('Room ABC123');
 
-    expect(element.querySelector('#secondary-text').textContent)
+    expect(element.querySelector('.secondary-text').textContent)
       .toContain('Test host');
 
-    expect(element.querySelector('#secondary-text').textContent)
+    expect(element.querySelector('.secondary-text').textContent)
       .toContain('2026-01-01');
 
     expect(element.querySelector('#tab-name').textContent)
@@ -87,10 +87,10 @@ describe('RoomCard', () => {
     expect(element.querySelector('#main-name').textContent)
       .toContain('Room XYZ789');
 
-    expect(element.querySelector('#secondary-text').textContent)
+    expect(element.querySelector('.secondary-text').textContent)
       .toContain('Second test host');
 
-    expect(element.querySelector('#secondary-text').textContent)
+    expect(element.querySelector('.secondary-text').textContent)
       .toContain('2026-02-01');
 
     expect(element.querySelector('#tab-name').textContent)
