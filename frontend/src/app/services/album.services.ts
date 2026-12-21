@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 
 import { AlbumDisplay } from '../model/album.model';
 import { TrackPage } from '../model/track.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AlbumService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/albums';
+    private readonly apiUrl = `${environment.apiUrl}/albums`;
 
     getAlbum(id: number) {
         return this.http.get<AlbumDisplay>(`${this.apiUrl}/${id}`);

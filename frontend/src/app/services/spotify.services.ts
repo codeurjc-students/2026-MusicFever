@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { LOCAL_ERROR_CODES } from '../interceptors/error.interceptor';
+import { environment } from '../../environments/environment';
 
 export type SpotifyConnectionStatus =
   'DISCONNECTED' | 'CONNECTED' | 'RECONNECT_REQUIRED';
@@ -14,11 +15,8 @@ interface SpotifyAuthorizationResponse {
   providedIn: 'root'
 })
 export class SpotifyService {
-
   private readonly http = inject(HttpClient);
-
-  private readonly apiUrl =
-    'https://127.0.0.1:8443/api/v1/spotify';
+  private readonly apiUrl = `${environment.apiUrl}/spotify`;
 
   connectSpotify(): Observable<SpotifyAuthorizationResponse> {
     return this.http.post<SpotifyAuthorizationResponse>(

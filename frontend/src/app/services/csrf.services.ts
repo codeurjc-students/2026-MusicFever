@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, finalize, map, shareReplay } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 interface CsrfResponse {
   token: string;
@@ -13,13 +14,13 @@ interface CsrfResponse {
 })
 export class CsrfService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'https://127.0.0.1:8443/api/v1/auth/csrf';
+  private readonly apiUrl = `${environment.apiUrl}/auth/csrf`;
   private pendingRequest: Observable<string> | null = null;
 
   getToken(): Observable<string> {
     if (!this.pendingRequest) {
       this.pendingRequest = this.http.get<CsrfResponse>(
-        this.url,
+        this.apiUrl,
         { withCredentials: true }
       ).pipe(
         map(response => response.token),

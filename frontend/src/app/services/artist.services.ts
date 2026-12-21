@@ -4,14 +4,15 @@ import { HttpClient } from '@angular/common/http';
 import { ArtistDisplay } from '../model/artist.model';
 import { AlbumPage } from '../model/album.model';
 import { TrackPage } from '../model/track.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ArtistService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/artists';
-
+    private readonly apiUrl = `${environment.apiUrl}/artists`;
+    
     getArtist(id: string) {
         return this.http.get<ArtistDisplay>(`${this.apiUrl}/${id}`);
     }

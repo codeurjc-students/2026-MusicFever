@@ -1,13 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SearchResponse } from '../model/search.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SearchService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/search';
+  private readonly apiUrl = `${environment.apiUrl}/search`;
 
   searchQuery = signal('');
 
