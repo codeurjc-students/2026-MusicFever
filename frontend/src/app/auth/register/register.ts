@@ -81,7 +81,7 @@ export class Register {
             this.authService.setCurrentUser(user);
 
             const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-            this.router.navigateByUrl(returnUrl || '/');
+            void this.router.navigateByUrl(returnUrl || '/');
           },
           error: err => {
             this.errorMessage.set(err.error?.message ?? err.message);
