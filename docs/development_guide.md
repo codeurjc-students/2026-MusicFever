@@ -159,8 +159,30 @@ The workflows that govern the development and quality control processes of this 
 | `full-quality` | Runs on pull requests targeting `main`. It executes unit, integration, and system (E2E) tests for both the backend and frontend, generates code coverage reports, and sends the analysis results to SonarCloud. This workflow can be configured as a required quality check so that the pull request cannot be merged if any validation fails. |
 | `sonar-main-analysis` | Runs whenever a commit is pushed to `main` and synchronizes the latest code quality analysis with SonarCloud. Under the adopted GitHub Flow strategy, commits to `main` should normally result from merged pull requests. |
 
-### 🔄 Continuous Development
-> TODO: section
+### 🔄 Continuous Delivery
+Music Fever is packaged and distributed using Docker and Docker Compose.
+
+The application is packaged into a single Docker image containing both the Angular frontend and the Spring Boot backend. A multi-stage Dockerfile builds the frontend and integrates the resulting files into the backend as static resources. The application is served over HTTPS on port 443.
+
+Docker Compose orchestrates two containers:
+- **Application:** runs the Music Fever Docker image.
+- **Database:** runs the official PostgreSQL 16 image.
+
+A health check ensures that the database is ready before the application starts. Persistent volumes preserve database data between executions, and environment variables are used to configure the application without including sensitive credentials in the published artifacts.
+
+The continuous delivery process is automated through GitHub Actions:
+
+| Workflow | Tasks |
+| --- | --- |
+| `publish-docker` | Runs whenever changes are pushed to `main`, generating and publishing the Docker image and Docker Compose OCI artifact with the `dev` tag. When a GitHub release is published, both artifacts are published with the corresponding release version and the `latest` tag is updated. The workflow can also be triggered manually from any branch and commit, generating artifacts tagged with the branch name, date, time and short commit hash. |
+
+All publication scenarios share the same build and publication logic, avoiding duplication across workflows.
+
+The application artifacts are publicly distributed through DockerHub:
+| Artifact | Repository |
+| --- | --- |
+| Docker image | [armiiin13/musicfever](https://hub.docker.com/r/armiiin13/musicfever) |
+| Docker Compose OCI artifact | [armiiin13/musicfever-compose](https://hub.docker.com/r/armiiin13/musicfever-compose) |
 
 ### 🏷️ Versioning
 > TODO: section
