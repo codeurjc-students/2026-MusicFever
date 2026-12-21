@@ -122,7 +122,7 @@ export class TrackCard {
   }
 
   goToLogin(): void {
-    this.router.navigate(['/login'], {
+    void this.router.navigate(['/login'], {
       queryParams: { returnUrl: this.router.url }
     });
   }
@@ -132,7 +132,7 @@ export class TrackCard {
 
     this.searchService.searchQuery.set(query);
 
-    this.router.navigate(['/search'], {
+    void this.router.navigate(['/search'], {
         queryParams: { search: query }
     });
   }

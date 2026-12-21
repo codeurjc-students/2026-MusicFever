@@ -47,15 +47,15 @@ export class SideHeader {
   );
 
   login() {
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 
   register() {
-    this.router.navigate(['/register']);
+    void this.router.navigate(['/register']);
   }
 
   howItWorks() {
-    this.router.navigate(['/info']);
+    void this.router.navigate(['/info']);
   }
 
   private readonly dialog = inject(MatDialog);
@@ -71,7 +71,7 @@ export class SideHeader {
   readonly isProfileActive = isActive('/profile', this.router);
   
   profile() {
-    this.router.navigate(['/profile']);
+    void this.router.navigate(['/profile']);
   }
 
   ngOnInit(): void {

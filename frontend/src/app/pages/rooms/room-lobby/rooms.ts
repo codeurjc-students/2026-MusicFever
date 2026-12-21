@@ -65,7 +65,7 @@ export class Rooms {
         this.username.value
     ).subscribe({
         next: () => {
-            this.router.navigate(['/rooms', this.roomCode.value]);
+            void this.router.navigate(['/rooms', this.roomCode.value]);
         },
         error: (err) => {
             if (err.status === 404) {
@@ -125,7 +125,7 @@ export class Rooms {
         finalize(() => this.creatingRoom.set(false))
     ).subscribe({
         next: room => {
-            this.router.navigate(['/rooms', room.code]);
+            void this.router.navigate(['/rooms', room.code]);
         },
         error: err => {
             this.snackBar.open(
@@ -139,7 +139,7 @@ export class Rooms {
 
   /* Login Redirection */
   login(): void {
-    this.router.navigate(['/login'], {
+    void this.router.navigate(['/login'], {
       queryParams: {
         returnUrl: this.roomCode.value
           ? `/rooms?code=${encodeURIComponent(this.roomCode.value)}`

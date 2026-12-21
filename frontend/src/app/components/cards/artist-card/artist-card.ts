@@ -22,7 +22,7 @@ export class ArtistCard {
 
   artistPage(){
     if(this.navigateOnSearch()){
-      this.router.navigate(['/artist', this.artist().id]);
+      void this.router.navigate(['/artist', this.artist().id]);
     }
   }
 }

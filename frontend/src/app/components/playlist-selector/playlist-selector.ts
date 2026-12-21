@@ -92,7 +92,7 @@ export class PlaylistSelector {
   }
 
   createPlaylist(): void {
-    this.router.navigate(['/create-playlist']);
+    void this.router.navigate(['/create-playlist']);
   }
 
   playlistSelected = output<Playlist>();

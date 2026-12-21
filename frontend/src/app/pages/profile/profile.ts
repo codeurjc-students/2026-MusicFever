@@ -35,7 +35,7 @@ export class Profile {
   }
 
   stats(): void {
-    this.router.navigate(['/stats']);
+    void this.router.navigate(['/stats']);
   }
 
   /* Rooms */

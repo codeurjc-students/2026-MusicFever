@@ -58,6 +58,6 @@ export class ErrorPage {
   );
 
   goToHome(): void{
-    this.router.navigate(['/home']);
+    void this.router.navigate(['/home']);
   }
 }
