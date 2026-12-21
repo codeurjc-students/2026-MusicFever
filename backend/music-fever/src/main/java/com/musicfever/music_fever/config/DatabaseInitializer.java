@@ -40,6 +40,9 @@ public class DatabaseInitializer {
     @Value("${DEMO_ADMIN_PASSWORD:}")
     private String demoAdminPassword;
 
+    @Value("${musicfever.seed.faqs:true}")
+    private boolean seedFaqs;
+
     public DatabaseInitializer(
         UserService userService,
         UserRepository userRepository,
@@ -56,13 +59,11 @@ public class DatabaseInitializer {
 
     @PostConstruct
     public void initDatabase() {
-
-        if (faqRepository.count() == 0) {
+        if (seedFaqs && faqRepository.count() == 0) {
             initFaqs();
         }
 
         if (seedDemo) {
-
             if (demoUserPassword.isBlank() || demoAdminPassword.isBlank()) {
                 throw new IllegalStateException(
                     "Demo user passwords must be configured"
@@ -78,7 +79,6 @@ public class DatabaseInitializer {
     }
 
     private void initUsers() {
-
         if (
             userRepository.findByUsername("armiiin").isEmpty() &&
             userRepository.findByEmail("armin@gmail.com").isEmpty()
