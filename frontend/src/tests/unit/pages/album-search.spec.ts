@@ -126,7 +126,7 @@ describe('AlbumPage', () => {
     expect(element.textContent).toContain('Test artist');
     expect(element.textContent).toContain('2026-01-01');
     expect(element.textContent).toContain('12 tracks');
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Pop');
   });
 
@@ -171,7 +171,7 @@ describe('AlbumPage', () => {
     newFixture.detectChanges();
 
     const genreElements = newFixture.nativeElement
-        .querySelectorAll('.container > .row-display #tab-name');
+        .querySelectorAll('.container > .row-display .tab-name');
 
     expect(genreElements.length).toBe(0);
   });
