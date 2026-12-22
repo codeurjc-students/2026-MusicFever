@@ -66,6 +66,16 @@ The following video showcases the application's main features and functionality 
 
 [![Music Fever - Phase 3 Demo](https://img.youtube.com/vi/whrip9milpE/0.jpg)](https://youtu.be/whrip9milpE)
 
+
+### 🐳 DockerHub Publication
+The Docker image and Docker Compose OCI artifact are available on DockerHub with the `0.1`, `0.1.0`, `latest` and `dev` tags.
+
+**Docker image**
+![Docker image tags](/docs/src/docker_image.png)
+
+**Docker Compose OCI artifact**
+![Docker Compose OCI tags](/docs/src/docker_oci.png)
+
 ### 🔮 Future Versions
 It should be noted that the application is still under development. The following features are planned for future versions:
 - Introduction of general application statistics.

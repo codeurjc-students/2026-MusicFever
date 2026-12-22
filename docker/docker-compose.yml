@@ -19,7 +19,7 @@ services:
       retries: 10
 
   app:
-    image: armiiin13/musicfever:0.1
+    image: armiiin13/musicfever:0.2
 
     ports:
       - "127.0.0.1:443:443"
