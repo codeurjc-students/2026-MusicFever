@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ApplicationRef } from '@angular/core';
 import { provideHttpClient, HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
@@ -19,7 +20,11 @@ import { SearchResponse } from '../../app/model/search.model';
 import { Track, TrackPlayer } from '../../app/model/track.model';
 import { ActiveUser } from '../../app/model/user.model';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support';
+import {
+    createAuthTestEnvironment,
+    mockSpotifyPlayback,
+    registerTestUser
+} from './support/auth-support';
 
 describe('PlayerStateService Backend Integration', () => {
     let playerState: PlayerStateService;
@@ -56,12 +61,16 @@ describe('PlayerStateService Backend Integration', () => {
         const user = await firstValueFrom(authService.getCurrentUser());
 
         expect(user).not.toBeNull();
-
         authService.setCurrentUser(user);
+
+        // Run the authentication effect and wait for its initial API requests.
+        TestBed.tick();
 
         await vi.waitFor(() => {
             expect(spotify.playback.simulationMode()).toBe(true);
         }, { timeout: 5000 });
+
+        await TestBed.inject(ApplicationRef).whenStable();
     });
 
     afterEach(() => {
@@ -69,10 +78,12 @@ describe('PlayerStateService Backend Integration', () => {
     });
 
     async function findTrack(): Promise<Track> {
-        const results = await firstValueFrom(http.get<SearchResponse>(`${apiUrl}/search`, {
-            params: { search: 'Blinding Lights' },
-            withCredentials: true
-        }));
+        const results = await firstValueFrom(
+            http.get<SearchResponse>(`${apiUrl}/search`, {
+                params: { search: 'Blinding Lights' },
+                withCredentials: true
+            })
+        );
 
         expect(results.tracks.length).toBeGreaterThan(0);
 
@@ -82,7 +93,8 @@ describe('PlayerStateService Backend Integration', () => {
     it('should play a track and update the player using the real API', async () => {
         const track = await findTrack();
 
-        const fixture: ComponentFixture<PlayerComponent> = TestBed.createComponent(PlayerComponent);
+        const fixture: ComponentFixture<PlayerComponent> =
+            TestBed.createComponent(PlayerComponent);
 
         try {
             fixture.detectChanges();
@@ -91,7 +103,10 @@ describe('PlayerStateService Backend Integration', () => {
 
             expect(playerState.currentTrack()).toBeNull();
             expect(playerState.isPlaying()).toBe(false);
-            expect(element.querySelector('.info-frame .title').textContent).toContain('---');
+
+            expect(
+                element.querySelector('.info-frame .title').textContent
+            ).toContain('---');
 
             playerState.playTrack(track.id);
 
@@ -108,10 +123,21 @@ describe('PlayerStateService Backend Integration', () => {
             expect(currentTrack.name).toBe(track.name);
             expect(playerState.playbackError()).toBeNull();
 
-            expect(element.querySelector('.info-frame .title').textContent).toContain(currentTrack.name);
-            expect(element.querySelector('img').getAttribute('src')).toBe(currentTrack.album.bigImage);
-            expect(element.querySelector('.info-frame .description').textContent).toContain(currentTrack.album.name);
-            expect(element.querySelector('.duration-labels span:last-child').textContent).toContain(currentTrack.formatDuration);
+            expect(
+                element.querySelector('.info-frame .title').textContent
+            ).toContain(currentTrack.name);
+
+            expect(
+                element.querySelector('img').getAttribute('src')
+            ).toBe(currentTrack.album.bigImage);
+
+            expect(
+                element.querySelector('.info-frame .description').textContent
+            ).toContain(currentTrack.album.name);
+
+            expect(
+                element.querySelector('.duration-labels span:last-child').textContent
+            ).toContain(currentTrack.formatDuration);
 
             const buttons = element.querySelectorAll('.player-button');
 
@@ -134,10 +160,14 @@ describe('PlayerStateService Backend Integration', () => {
 
             // Verify that the backend stores the current track
             const queueService = TestBed.inject(QueueService);
-            const storedTrack = await firstValueFrom(queueService.getTrackPlaying());
+
+            const storedTrack = await firstValueFrom(
+                queueService.getTrackPlaying()
+            );
 
             expect(storedTrack).toEqual(currentTrack);
             expect(spotify.initialize).not.toHaveBeenCalled();
+
         } finally {
             fixture.destroy();
         }
@@ -184,11 +214,13 @@ class SpotifyPlayerMock {
     seek = vi.fn().mockResolvedValue(undefined);
     getCurrentState = vi.fn().mockResolvedValue(null);
 
-    addListener = vi.fn((event: string, callback: (event: unknown) => void) => {
-        this.listeners.set(event, callback);
+    addListener = vi.fn(
+        (event: string, callback: (event: unknown) => void) => {
+            this.listeners.set(event, callback);
 
-        return true;
-    });
+            return true;
+        }
+    );
 
     constructor() {
         SpotifyPlayerMock.instances.push(this);
@@ -208,7 +240,7 @@ describe('PlayerStateService Playback Integration', () => {
 
     const user: ActiveUser = {
         username: 'Test user',
-        email: "Test Email",
+        email: 'Test Email',
         profilePicture: 'test-user.jpg',
         isAdmin: false
     };
@@ -338,14 +370,25 @@ describe('PlayerStateService Playback Integration', () => {
         http = TestBed.inject(HttpTestingController);
         spotifyService = TestBed.inject(SpotifyService);
 
-        vi.spyOn(spotifyService, 'getConnectionStatus').mockReturnValue(of('DISCONNECTED'));
-        vi.spyOn(spotifyService, 'playTrack').mockReturnValue(of(undefined));
+        vi.spyOn(spotifyService, 'getConnectionStatus')
+            .mockReturnValue(of('DISCONNECTED'));
+
+        vi.spyOn(spotifyService, 'playTrack')
+            .mockReturnValue(of(undefined));
 
         authService = TestBed.inject(AuthService);
         playback = TestBed.inject(SpotifyPlaybackService);
         playerState = TestBed.inject(PlayerStateService);
 
         authService.setCurrentUser(user);
+
+        // Complete the initial authentication effect before each test starts.
+        TestBed.tick();
+
+        // Initial loading is setup, not an action performed by the test.
+        queueMock.getTrackPlaying.mockClear();
+        queueMock.getUserQueue.mockClear();
+        queueMock.hasPrevious.mockClear();
     });
 
     afterEach(() => {
@@ -372,14 +415,21 @@ describe('PlayerStateService Playback Integration', () => {
 
         await playback.initialize();
 
-        const player = SpotifyPlayerMock.instances[SpotifyPlayerMock.instances.length - 1];
+        const player =
+            SpotifyPlayerMock.instances[SpotifyPlayerMock.instances.length - 1];
 
         player.emit('ready', { device_id: deviceId });
 
         return player;
     }
 
-    function emitPlaybackState(player: SpotifyPlayerMock, position: number, paused = false, id: string | null = spotifyId, duration = 210000): void {
+    function emitPlaybackState(
+        player: SpotifyPlayerMock,
+        position: number,
+        paused = false,
+        id: string | null = spotifyId,
+        duration = 210000
+    ): void {
         player.emit('player_state_changed', {
             paused,
             position,
@@ -408,6 +458,52 @@ describe('PlayerStateService Playback Integration', () => {
         expect(playerState.duration()).toBe(0);
         expect(playerState.progress()).toBe(0);
         expect(playerState.isRoomActive()).toBe(false);
+    });
+
+    /* Automatic loading on authentication changes */
+
+    it('should automatically load the current track and queue when the authenticated user changes', () => {
+        queueMock.getTrackPlaying.mockReturnValue(of(secondTrack));
+        queueMock.getUserQueue.mockReturnValue(of([queuedTrack]));
+        queueMock.hasPrevious.mockReturnValue(of(true));
+
+        authService.setCurrentUser({
+            ...user,
+            username: 'Another user'
+        });
+
+        TestBed.tick();
+
+        expect(queueMock.getTrackPlaying).toHaveBeenCalledTimes(1);
+        expect(queueMock.getUserQueue).toHaveBeenCalledTimes(1);
+        expect(queueMock.hasPrevious).toHaveBeenCalledTimes(1);
+
+        expect(playerState.currentTrack()).toEqual(secondTrack);
+        expect(playerState.queue()).toEqual([queuedTrack]);
+        expect(playerState.canGoPrevious()).toBe(true);
+        expect(playerState.isPlaying()).toBe(false);
+    });
+
+    it('should reset the player state when the user logs out', () => {
+        playerState.currentTrack.set(track);
+        playerState.queue.set([queuedTrack]);
+        playerState.canGoPrevious.set(true);
+        playerState.playbackError.set('Previous error');
+
+        authService.setCurrentUser(null);
+
+        TestBed.tick();
+
+        expect(playerState.currentTrack()).toBeNull();
+        expect(playerState.queue()).toEqual([]);
+        expect(playerState.canGoPrevious()).toBe(false);
+        expect(playerState.canGoNext()).toBe(false);
+        expect(playerState.playbackError()).toBeNull();
+        expect(playerState.isPlaying()).toBe(false);
+
+        expect(queueMock.getTrackPlaying).not.toHaveBeenCalled();
+        expect(queueMock.getUserQueue).not.toHaveBeenCalled();
+        expect(queueMock.hasPrevious).not.toHaveBeenCalled();
     });
 
     /* Loading player information */
@@ -557,7 +653,6 @@ describe('PlayerStateService Playback Integration', () => {
 
         await settle();
         await vi.advanceTimersByTimeAsync(2000);
-
         await playerState.togglePlay();
 
         expect(playerState.isPlaying()).toBe(false);
@@ -597,7 +692,10 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(player.activateElement).toHaveBeenCalledTimes(1);
         expect(queueMock.playTrack).toHaveBeenCalledExactlyOnceWith(1);
-        expect(spotifyService.playTrack).toHaveBeenCalledExactlyOnceWith(spotifyId, deviceId);
+
+        expect(spotifyService.playTrack)
+            .toHaveBeenCalledExactlyOnceWith(spotifyId, deviceId);
+
         expect(playerState.currentTrack()).toEqual(track);
         expect(playerState.simulationMessage()).toBe(false);
         expect(playerState.playbackError()).toBeNull();
@@ -611,7 +709,9 @@ describe('PlayerStateService Playback Integration', () => {
         await settle();
 
         expect(player.activateElement.mock.invocationCallOrder[0])
-          .toBeLessThan(vi.mocked(spotifyService.playTrack).mock.invocationCallOrder[0]);
+            .toBeLessThan(
+                vi.mocked(spotifyService.playTrack).mock.invocationCallOrder[0]
+            );
     });
 
     it('should pause the existing Spotify playback before playing a new track', async () => {
@@ -628,9 +728,15 @@ describe('PlayerStateService Playback Integration', () => {
         await settle();
 
         expect(player.pause).toHaveBeenCalledTimes(1);
-        expect(spotifyService.playTrack).toHaveBeenCalledExactlyOnceWith(secondSpotifyId, deviceId);
+
+        expect(spotifyService.playTrack)
+            .toHaveBeenCalledExactlyOnceWith(secondSpotifyId, deviceId);
+
         expect(player.activateElement.mock.invocationCallOrder[0])
-          .toBeLessThan(vi.mocked(spotifyService.playTrack).mock.invocationCallOrder[0]);
+            .toBeLessThan(
+                vi.mocked(spotifyService.playTrack).mock.invocationCallOrder[0]
+            );
+
         expect(playerState.currentTrack()).toEqual(secondTrack);
     });
 
@@ -716,6 +822,7 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(player.activateElement).toHaveBeenCalledTimes(1);
         expect(player.togglePlay).toHaveBeenCalledTimes(1);
+
         expect(spotifyService.playTrack).not.toHaveBeenCalled();
         expect(playerState.playbackLoading()).toBe(false);
     });
@@ -731,7 +838,9 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(player.activateElement).toHaveBeenCalledTimes(1);
         expect(player.togglePlay).not.toHaveBeenCalled();
-        expect(spotifyService.playTrack).toHaveBeenCalledExactlyOnceWith(spotifyId, deviceId);
+
+        expect(spotifyService.playTrack)
+            .toHaveBeenCalledExactlyOnceWith(spotifyId, deviceId);
     });
 
     it('should report an error when toggling Spotify playback fails', async () => {
@@ -825,6 +934,7 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(queueMock.getUserQueue).toHaveBeenCalledTimes(1);
         expect(queueMock.hasPrevious).toHaveBeenCalledTimes(1);
+
         expect(playerState.queue()).toEqual([queuedTrack]);
         expect(playerState.canGoPrevious()).toBe(true);
     });
@@ -845,6 +955,7 @@ describe('PlayerStateService Playback Integration', () => {
         expect(player.pause).toHaveBeenCalledTimes(1);
         expect(playerState.currentTrack()).toBeNull();
         expect(playerState.isPlaying()).toBe(false);
+
         expect(spotifyService.playTrack).not.toHaveBeenCalled();
     });
 
@@ -856,6 +967,7 @@ describe('PlayerStateService Playback Integration', () => {
         await settle();
 
         expect(playlistMock.playPlaylist).toHaveBeenCalledExactlyOnceWith(5);
+
         expect(playerState.currentTrack()).toEqual(track);
         expect(playerState.isPlaying()).toBe(true);
         expect(playerState.simulationMessage()).toBe(true);
@@ -885,7 +997,10 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(playlistMock.playPlaylist).toHaveBeenCalledExactlyOnceWith(5);
         expect(player.activateElement).toHaveBeenCalledTimes(1);
-        expect(spotifyService.playTrack).toHaveBeenCalledExactlyOnceWith(spotifyId, deviceId);
+
+        expect(spotifyService.playTrack)
+            .toHaveBeenCalledExactlyOnceWith(spotifyId, deviceId);
+
         expect(playerState.simulationMessage()).toBe(false);
     });
 
@@ -900,6 +1015,7 @@ describe('PlayerStateService Playback Integration', () => {
         expect(queueMock.clearQueue).toHaveBeenCalledTimes(1);
         expect(queueMock.getUserQueue).toHaveBeenCalledTimes(1);
         expect(queueMock.hasPrevious).toHaveBeenCalledTimes(1);
+
         expect(playerState.queue()).toEqual([]);
         expect(playerState.canGoPrevious()).toBe(false);
     });
@@ -914,7 +1030,9 @@ describe('PlayerStateService Playback Integration', () => {
 
     it('should not refresh the queue when clearing it fails', () => {
         const error = new Error('Clear failed');
-        const consoleErrorMock = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        const consoleErrorMock = vi.spyOn(console, 'error')
+            .mockImplementation(() => {});
 
         queueMock.clearQueue.mockReturnValue(throwError(() => error));
 
@@ -924,6 +1042,7 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(consoleErrorMock).toHaveBeenCalledWith(error);
         expect(queueMock.getUserQueue).not.toHaveBeenCalled();
+
         expect(playerState.queue()).toEqual([queuedTrack]);
     });
 
@@ -941,7 +1060,10 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(queueMock.getNextTrack).toHaveBeenCalledTimes(1);
         expect(playerState.currentTrack()).toEqual(secondTrack);
-        expect(spotifyService.playTrack).toHaveBeenCalledExactlyOnceWith(secondSpotifyId, deviceId);
+
+        expect(spotifyService.playTrack)
+            .toHaveBeenCalledExactlyOnceWith(secondSpotifyId, deviceId);
+
         expect(player.activateElement).not.toHaveBeenCalled();
     });
 
@@ -1165,7 +1287,8 @@ describe('PlayerStateService Playback Integration', () => {
 
         const response = new Subject<void>();
 
-        vi.mocked(spotifyService.playTrack).mockReturnValue(response.asObservable());
+        vi.mocked(spotifyService.playTrack)
+            .mockReturnValue(response.asObservable());
 
         playerState.playTrack(1);
 
@@ -1229,7 +1352,9 @@ describe('PlayerStateService Playback Integration', () => {
     /* Error handling */
 
     it('should report an error when the queue request fails', async () => {
-        queueMock.playTrack.mockReturnValue(throwError(() => new Error('Queue error')));
+        queueMock.playTrack.mockReturnValue(
+            throwError(() => new Error('Queue error'))
+        );
 
         playerState.playTrack(1);
 
@@ -1243,7 +1368,9 @@ describe('PlayerStateService Playback Integration', () => {
     it('should report an error when Spotify playback fails', async () => {
         await enableSpotify();
 
-        vi.mocked(spotifyService.playTrack).mockReturnValue(throwError(() => new Error('Spotify unavailable')));
+        vi.mocked(spotifyService.playTrack).mockReturnValue(
+            throwError(() => new Error('Spotify unavailable'))
+        );
 
         playerState.playTrack(1);
 
@@ -1256,11 +1383,14 @@ describe('PlayerStateService Playback Integration', () => {
 
     it('should report an error when activating the Spotify element fails', async () => {
         const player = await enableSpotify();
+
         const queueRequest = vi.fn(() => of(track));
 
         queueMock.playTrack.mockReturnValue(defer(queueRequest));
 
-        player.activateElement.mockRejectedValueOnce(new Error('Activation failed'));
+        player.activateElement.mockRejectedValueOnce(
+            new Error('Activation failed')
+        );
 
         playerState.playTrack(1);
 
@@ -1268,12 +1398,15 @@ describe('PlayerStateService Playback Integration', () => {
 
         expect(playerState.playbackError()).toBe('Unable to play track');
         expect(playerState.playbackLoading()).toBe(false);
+
         expect(queueRequest).not.toHaveBeenCalled();
         expect(spotifyService.playTrack).not.toHaveBeenCalled();
     });
 
     it('should allow playback again after a failed request', async () => {
-        queueMock.playTrack.mockReturnValueOnce(throwError(() => new Error('Queue error')));
+        queueMock.playTrack.mockReturnValueOnce(
+            throwError(() => new Error('Queue error'))
+        );
 
         playerState.playTrack(1);
 
@@ -1377,21 +1510,24 @@ describe('PlayerStateService Playback Integration', () => {
         expect(playerState.isPlaying()).toBe(false);
     });
 
-    it.each(['HOST', 'PARTICIPANT'] as const)('should block individual track playback while in a room as %s', async (role) => {
-        const request = vi.fn(() => of(track));
+    it.each(['HOST', 'PARTICIPANT'] as const)(
+        'should block individual track playback while in a room as %s',
+        async (role) => {
+            const request = vi.fn(() => of(track));
 
-        queueMock.playTrack.mockReturnValue(defer(request));
+            queueMock.playTrack.mockReturnValue(defer(request));
 
-        await playback.enterRoom(7, role);
+            await playback.enterRoom(7, role);
 
-        playerState.playTrack(1);
+            playerState.playTrack(1);
 
-        await settle();
+            await settle();
 
-        expect(request).not.toHaveBeenCalled();
-        expect(playerState.currentTrack()).toBeNull();
-        expect(playerState.playbackLoading()).toBe(false);
-    });
+            expect(request).not.toHaveBeenCalled();
+            expect(playerState.currentTrack()).toBeNull();
+            expect(playerState.playbackLoading()).toBe(false);
+        }
+    );
 
     it('should block next-track requests while a room is active', async () => {
         const request = vi.fn(() => of(secondTrack));

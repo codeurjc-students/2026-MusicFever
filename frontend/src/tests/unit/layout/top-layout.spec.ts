@@ -5,12 +5,14 @@ import { signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { of } from 'rxjs';
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { TopHeader } from '../../../app/layout/top-header/top-header';
 import { SearchService } from '../../../app/services/search.services';
 import { AuthService } from '../../../app/services/auth.services';
+import { QueueService } from '../../../app/services/queue.services';
 import { ContactDialog } from '../../../app/components/dialogs/contact-dialog/contact-dialog';
 
 describe('TopHeader', () => {
@@ -31,6 +33,13 @@ describe('TopHeader', () => {
     // MatDialogMock
     const dialogMock = {
         open: vi.fn()
+    };
+
+    // QueueServiceMock
+    const queueServiceMock = {
+        getTrackPlaying: vi.fn().mockReturnValue(of(null)),
+        getUserQueue: vi.fn().mockReturnValue(of([])),
+        hasPrevious: vi.fn().mockReturnValue(of(false))
     };
 
     beforeEach(async () => {
@@ -56,6 +65,10 @@ describe('TopHeader', () => {
                 {
                     provide: MatDialog,
                     useValue: dialogMock
+                },
+                {
+                    provide: QueueService,
+                    useValue: queueServiceMock
                 }
             ]
         }).compileComponents();

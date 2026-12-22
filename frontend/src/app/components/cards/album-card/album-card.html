@@ -5,7 +5,7 @@
         <div class="info-container">
             <p id="main-name">{{ album().name }}</p>
             <div class="row-display">
-                <p id="secondary-text">
+                <p class="secondary-text">
                     @for (artist of album().artists; track artist.id; let last = $last) {
                         {{ artist.name }}{{ last ? '' : ', ' }}
                     }

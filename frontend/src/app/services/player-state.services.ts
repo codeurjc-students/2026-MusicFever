@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal, effect, untracked } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 
 import { Track, TrackPlayer } from '../model/track.model';
@@ -9,7 +9,7 @@ import { SpotifyPlaybackService } from './spotify-playback.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Injectable({
-  providedIn: 'root',
+    providedIn: 'root',
 })
 export class PlayerStateService {
     readonly currentTrack = signal<TrackPlayer | null>(null);
@@ -24,8 +24,12 @@ export class PlayerStateService {
                 ? this.simulatedPlaying()
                 : this.spotifyPlaybackService.isPlaying() &&
                 this.currentTrack()?.spotifyId ===
-                    this.spotifyPlaybackService.currentSpotifyId()
+                this.spotifyPlaybackService.currentSpotifyId()
         )
+    );
+
+    private readonly username = computed(() =>
+        this.authService.currentUser()?.username ?? null
     );
 
     private readonly queueService = inject(QueueService);
@@ -44,6 +48,16 @@ export class PlayerStateService {
         await this.spotifyPlaybackService.playTrack(track.spotifyId);
     }
 
+    private reset(): void {
+        this.currentTrack.set(null);
+        this.queue.set([]);
+        this.canGoPrevious.set(false);
+        this.simulatedPlaying.set(false);
+        this.playbackLoading.set(false);
+        this.playbackError.set(null);
+        this.simulationMessage.set(false);
+    }
+
     constructor() {
         this.spotifyPlaybackService.trackEnded$.subscribe(spotifyId => {
             if (this.isRoomActive()) return;
@@ -54,6 +68,18 @@ export class PlayerStateService {
             if (this.currentTrack()?.spotifyId === spotifyId) {
                 this.nextTrack(false);
             }
+        });
+
+        effect(() => {
+            const username = this.username();
+
+            untracked(() => {
+                this.reset();
+
+                if (username) {
+                    this.loadPlayer();
+                }
+            });
         });
     }
 
@@ -68,10 +94,15 @@ export class PlayerStateService {
     }
 
     loadCurrentTrack(): void {
-        if (!this.authService.currentUser()) return;
+        const username = this.username();
+        if (!username) return;
 
         this.queueService.getTrackPlaying().subscribe({
-            next: (track) => this.currentTrack.set(track)
+            next: track => {
+                if (this.username() === username) {
+                    this.currentTrack.set(track);
+                }
+            }
         });
     }
 
@@ -130,14 +161,23 @@ export class PlayerStateService {
     readonly canGoNext = computed(() => this.currentTrack() !== null);
 
     refreshQueue(): void {
-        if (!this.authService.currentUser()) return;
+        const username = this.username();
+        if (!username) return;
 
         this.queueService.getUserQueue().subscribe({
-            next: (tracks) => this.queue.set(tracks)
+            next: tracks => {
+                if (this.username() === username) {
+                    this.queue.set(tracks);
+                }
+            }
         });
 
         this.queueService.hasPrevious().subscribe({
-            next: (value) => this.canGoPrevious.set(value)
+            next: value => {
+                if (this.username() === username) {
+                    this.canGoPrevious.set(value);
+                }
+            }
         });
     }
 
@@ -167,7 +207,7 @@ export class PlayerStateService {
     }
 
     private async changeTrack(request: Observable<TrackPlayer | null>, keepCurrentIfEmpty = false,
-            userInitiated = true, notifySimulation = false): Promise<void> {
+        userInitiated = true, notifySimulation = false): Promise<void> {
         if (this.isRoomActive()) return;
 
         const username = this.authService.currentUser()?.username;
@@ -228,7 +268,7 @@ export class PlayerStateService {
     /* Progress Bar */
     readonly position = computed(() =>
         this.currentTrack()?.spotifyId &&
-        this.currentTrack()?.spotifyId ===
+            this.currentTrack()?.spotifyId ===
             this.spotifyPlaybackService.currentSpotifyId()
             ? this.spotifyPlaybackService.position()
             : 0
