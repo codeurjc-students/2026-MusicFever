@@ -10,6 +10,8 @@ Depending on whether the user is registered or not, the page displays either a d
 
 [IMAGE: Home – Registered user]
 
+[IMAGE: Home Bottom Page]
+
 The Info page provides a more detailed explanation of what rooms are. It describes the rules and principles governing the room system, the steps to follow to make the most of it, situations in which rooms may be useful, and some warnings that should be considered to fully access their functionality. Like the Home page, it provides direct access to creating or joining a room, allowing users to put this knowledge into practice immediately. It also includes a brief section explaining the application's basic features, which do not require as much explanation as Music Fever's room system.
 
 [IMAGE: Info page]
