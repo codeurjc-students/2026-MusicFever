@@ -5,7 +5,7 @@
 Music Fever is a music-streaming web application that includes the main features offered by platforms such as Spotify or Apple Music: searching for and listening to your favourite artists, albums, and songs, as well as creating playlists to enjoy them all together. The app’s main new feature is the ability to create rooms where users can listen to music with their friends through a shared and equitable listening queue. The app will also have administrator accounts whose main responsibilities will include answering users’ questions and adding new music to the app’s database. 
 
 ## 🚀 Version 0.1.0
-Music Fever is currently on version 0.1.0 (released on 20/12/2026). This version includes all the features implemented during Phase 3 of the project, establishing the core foundations required for the application to be fully functional.
+Music Fever is currently on version 0.1.0 (released on 22/12/2026). This version includes all the features implemented during Phase 3 of the project, establishing the core foundations required for the application to be fully functional.
 
 ### 📦 Features
 #### Core Music Streaming Features
