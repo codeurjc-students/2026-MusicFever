@@ -76,6 +76,15 @@ public class MusicIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup() {
+        artistRepository.deleteAll();
+        artistRepository.flush();
+
+        albumRepository.deleteAll();
+        albumRepository.flush();
+
+        trackRepository.deleteAll();
+        trackRepository.flush();
+
         // Given
         spotifyArtistTest = new SpotifyArtistDTO();
         spotifyArtistTest.setId(ARTIST_ID);

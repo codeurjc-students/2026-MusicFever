@@ -1,14 +1,14 @@
-<div class="container">
+<div class="container room-card">
     <div class="column-display">
         <div class="info-container">
             <p id="main-name">Room {{ room().code }}</p>
-            <p id="secondary-text">
+            <p class="secondary-text">
                     {{ room().hostName }} · {{room().createdAt }}
             </p>
         </div>
         <div class="tab-layout">
             <div class="tab">
-                <p id="tab-name">{{ room().role }}</p>
+                <p class="tab-name">{{ room().role }}</p>
             </div>
         </div>
         <button mat-button class="purple-btn"

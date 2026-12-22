@@ -1,15 +1,17 @@
-<div class="container cover" [class.compact]="mode() === 2">
+<div class="container cover mf-panel" [class.compact]="mode() === 2">
     <div class="row-display">
         <nav mat-tab-nav-bar [tabPanel]="tabPanel">
             <a mat-tab-link
                 [active]="selectedTab === 'global'"
-                (click)="onTabChange('global')">
+                (click)="onTabChange('global')"
+                id="global-playlists-tab">
                 Music Fever Playlists
             </a>
 
             <a mat-tab-link
                 [active]="selectedTab === 'personal'"
-                (click)="onTabChange('personal')">
+                (click)="onTabChange('personal')"
+                id="personal-playlists-tab">
                 My Playlists
             </a>
         </nav>
@@ -17,10 +19,12 @@
         @if (mode() === 1) {
             <div class="gap"></div>
 
-            <button mat-button class="purple-btn"
-                (click)="createPlaylist()">
+            <button mat-button class="purple-btn mf-button mf-button-primary"
+                (click)="createPlaylist()"
+                id="open-playlist-editor-button"
+                aria-label="Create Playlist">
                 <mat-icon>add</mat-icon>
-                Create Playlist
+                <span class="create-playlist-label">Create Playlist</span>
             </button>
         }
     </div>
@@ -35,6 +39,7 @@
                                 [playlist]="playlist"
                                 [selected]="selectedPlaylist()?.id === playlist.id"
                                 [mode]="mode()"
+                                [adminPlaylist]="true"
                                 (playlistSelected)="selectPlaylist($event)" />
                         }
                     </div>

@@ -1,4 +1,4 @@
-<div class="player">
+<div class="player mf-panel">
     @if (currentTrack(); as track) {
         <img [src]="track.album.bigImage" alt="">
     } @else {
@@ -23,6 +23,7 @@
     <div class="duration-frame">
         @if (mode() === 1 || showControls()) {
             <input
+                id="duration-input"
                 type="range"
                 class="music-progress-slider"
                 min="0"

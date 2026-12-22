@@ -4,13 +4,14 @@ import { Observable } from 'rxjs';
 
 import { UserDisplay } from '../model/user.model';
 import { Room } from '../model/room.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/me';
+  private readonly apiUrl = `${environment.apiUrl}/me`;
 
   getProfile(): Observable<UserDisplay> {
     return this.http.get<UserDisplay>(`${this.apiUrl}/profile`, {

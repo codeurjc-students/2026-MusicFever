@@ -2,17 +2,17 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Track } from '../model/track.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TrackService {
-
-  private url = 'https://127.0.0.1:8443/api/v1/tracks/';
+  private readonly apiUrl = `${environment.apiUrl}/tracks/`;
 
   constructor(private http: HttpClient) {}
 
   getTracks(): Observable<Track[]> {
-    return this.http.get<Track[]>(this.url);
+    return this.http.get<Track[]>(this.apiUrl);
   }
 }

@@ -84,6 +84,9 @@ public class PlaylistIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup(){
+        repository.deleteAll();
+        repository.flush();
+        
         // Given
         TrackQueue userQueue = queueRepository.save(new TrackQueue());
         TrackQueue adminQueue = queueRepository.save(new TrackQueue());

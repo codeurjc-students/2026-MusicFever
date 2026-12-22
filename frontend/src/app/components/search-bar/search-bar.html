@@ -1,5 +1,6 @@
 <form class="search-bar" (ngSubmit)="search()">
-    <input id="search-input" type="search" name="search" [(ngModel)]="searchText" placeholder="Search artists, albums, songs...">
+    <input id="search-input" type="search" name="search" [(ngModel)]="searchText" 
+        aria-label="Search artists, albums, songs" placeholder="Search artists, albums, songs...">
 
     <button id="submit-search" type="submit" aria-label="Search">
         <mat-icon>search</mat-icon>

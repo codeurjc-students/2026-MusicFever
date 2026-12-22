@@ -17,12 +17,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (!localErrors.includes(error.status)) {
 
         if (error.status === 401 && router.url === '/profile') {
-          router.navigate(['/login'], {
+          void router.navigate(['/login'], {
             queryParams: { returnUrl: router.url }
           });
 
         } else if (globalErrors.includes(error.status)) {
-          router.navigate(['/error'], {
+          void router.navigate(['/error'], {
             queryParams: { error: error.status }
           });
         }

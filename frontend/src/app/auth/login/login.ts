@@ -12,19 +12,10 @@ import { PasswordInput } from '../components/password-input/password-input';
 import { UsernameInput } from '../components/username-input/username-input';
 
 @Component({
-  imports: [
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    RouterLink,
-    UsernameInput,
-    EmailInput,
-    PasswordInput,
-    ReactiveFormsModule,
-  ],
+  imports: [ MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, RouterLink, UsernameInput,
+    EmailInput, PasswordInput, ReactiveFormsModule ],
   selector: 'app-login',
-  styleUrl: './login.css',
+  styleUrls: ['../auth.css', './login.css'],
   templateUrl: './login.html',
 })
 export class Login {
@@ -100,7 +91,7 @@ export class Login {
             this.authService.setCurrentUser(user);
 
             const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-            this.router.navigateByUrl(returnUrl || '/');
+            void this.router.navigateByUrl(returnUrl || '/');
           },
           error: err => {
             this.errorMessage.set(err.error?.message ?? err.message);

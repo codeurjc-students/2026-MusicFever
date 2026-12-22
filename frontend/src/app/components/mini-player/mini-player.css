@@ -1,5 +1,6 @@
+/* Mini player */
+
 #mini-player {
-    /* Layout */
     display: flex;
     width: 400px;
     max-width: 100%;
@@ -10,16 +11,16 @@
     padding: 10px;
     box-sizing: border-box;
 
-    /* Styles */
-    border-radius: 8px;
-    border: 1px solid rgba(140, 107, 184, 0.10);
-    background: rgba(255, 255, 255, 0.65);
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.07) inset, 0 8px 30px 0 rgba(81, 58, 107, 0.10);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-mini-player-border);
+    background: var(--color-mini-player-background);
+    box-shadow: var(--shadow-mini-player);
     backdrop-filter: blur(9px);
 }
 
+/* Track information */
+
 .frame {
-    /* Layout */
     display: flex;
     flex: 1 1 0;
     min-width: 0;
@@ -28,13 +29,11 @@
 }
 
 #album-photo {
-    /* Layout */
     width: 50px;
     height: 50px;
 }
 
 .text-layout {
-    /* Layout */
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -43,36 +42,38 @@
     min-width: 0;
 }
 
-#song-name {
+/* Typography */
+
+#song-name,
+#artist-name {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
     padding-bottom: 0.5%;
-
-    /* Typography */
-    color: #2F2936;
-    font-family: Inter;
-    font-size: 16px;
+    margin: 0;
     font-style: normal;
+}
+
+#song-name {
+    color: var(--color-text-primary);
+    font-family: Inter, sans-serif;
+    font-size: 16px;
     font-weight: 500;
     line-height: 93.75%;
-    margin: 0;
 }
 
 #artist-name {
-    white-space: nowrap;
-    padding-bottom: 0.5%;
-
-    /* Typography */
-    color: #8B8494;
-    font-family: Inter, sans-serif;
+    color: var(--color-player-artist);
+    font-family: var(--font-family);
     font-size: 13px;
-    font-style: normal;
     font-weight: 250;
     line-height: 100%;
-    margin: 0;
 }
 
+/* Playback controls */
+
 #actions-layout {
-    /* Layout */
     display: flex;
     width: fit-content;
     align-items: center;
@@ -82,16 +83,13 @@
 }
 
 mat-icon {
-    /* Layout */
     width: 30px;
     height: 30px;
     font-size: 30px;
     line-height: 30px;
     margin: 0;
     cursor: pointer;
-
-    /* Styles */
-    color: rgba(111, 104, 120, 0.72);
+    color: var(--color-player-control);
 }
 
 #mini-player button {
@@ -104,17 +102,56 @@ mat-icon {
     padding: 0;
     border: none;
     background: transparent;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
 }
 
 #mini-player button mat-icon {
     flex-shrink: 0;
 }
 
-#song-name,
-#artist-name {
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+/* Responsive */
+
+@media (max-width: 1024px) {
+
+    #mini-player {
+        width: fit-content;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .frame {
+        flex: 0 0 auto;
+        gap: 0;
+    }
+
+    #album-photo {
+        width: 32px;
+        height: 32px;
+        object-fit: cover;
+    }
+
+    .text-layout {
+        display: none;
+    }
+
+    #actions-layout {
+        gap: 0;
+        margin: 0;
+    }
+
+    #mini-player button {
+        width: 32px;
+        height: 32px;
+    }
+
+    #mini-player button mat-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
+        line-height: 24px;
+    }
+
+    #actions-layout button:last-child {
+        display: none;
+    }
 }

@@ -66,6 +66,15 @@ public class RoomIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup() {
+        userRepository.deleteAll();
+        userRepository.flush();
+
+        playlistRepository.deleteAll();
+        playlistRepository.flush();
+
+        repository.deleteAll();
+        repository.flush();
+
         // Given
         hostTest = new UserEntity(
             "TestHost", "password", "host@test.com"
@@ -499,5 +508,17 @@ public class RoomIntegrationTest extends PostgresTestBase {
         }
 
         room.getParticipants().add(guest);
+    }
+
+    @Test
+    @DisplayName("Count rooms by their state")
+    void countByStateTest() {
+        // When
+        int activeRooms = repository.countByState(RoomState.ACTIVE);
+        int closedRooms = repository.countByState(RoomState.CLOSED);
+
+        // Then
+        assertEquals(2, activeRooms);
+        assertEquals(1, closedRooms);
     }
 }

@@ -7,7 +7,13 @@
 
     <div id="user-layout">
         @if (authService.currentUser(); as user) {
-            <div id="user-info" (click)="profile()" [class.active]="isProfileActive()">
+            <div id="user-info"
+                role="button"
+                tabindex="0"
+                (click)="profile()"
+                (keydown.enter)="profile()"
+                (keydown.space)="$event.preventDefault(); profile()"
+                [class.active]="isProfileActive()">
                 <img id="profile-picture" [src]="user.profilePicture ?? '/image_not_found.png'">
                 <div id="text-layout">
                     <p id="say-hi">hi!</p>
@@ -28,7 +34,7 @@
 
     <div id="header-elements">
         <app-menu-item id="home" label="Home" icon="home" route="/home"/>
-        @if (isSearchPage()) {
+        @if (isSearchPage() || isMobile()) {
             <app-menu-item
                 id="search"
                 label="Search"
@@ -66,6 +72,6 @@
 
     <div id="links-layout">
         <a class="link" id="how-it-works-link" (click)="howItWorks()">How It Works</a>
-        <a class="link" id="contact-us-link" (click)="contactUs()">Contact Us</a>
+        <a class="link" id="contact-us-link" (click)="contactUs(authService.currentUser())">Contact Us</a>
     </div>
 </div>

@@ -1,739 +1,430 @@
+
+import { Component, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { Profile } from '../../../app/pages/profile/profile';
-import { ActiveUser, UserDisplay } from '../../../app/model/user.model';
-import { AuthService } from '../../../app/services/auth.services';
+import { ProfileInfo } from '../../../app/components/profile-info/profile-info';
+import { RoomCard } from '../../../app/components/cards/room-card/room-card';
+import { RoomOverview } from '../../../app/components/room-overview/room-overview';
+
+import { UserDisplay } from '../../../app/model/user.model';
+import { Room } from '../../../app/model/room.model';
 import { UserService } from '../../../app/services/user.services';
-import { SpotifyConnectionStatus, SpotifyService } from '../../../app/services/spotify.services';
-import { SpotifyPlaybackService } from '../../../app/services/spotify-playback.service';
+
+// Child component stubs
+
+@Component({
+  selector: 'app-profile-info',
+  standalone: true,
+  template: '<div class="profile-info-test">{{ userProfile().username }}</div>'
+})
+class ProfileInfoStub {
+  userProfile = input.required<UserDisplay>();
+  profileUpdated = output<UserDisplay>();
+}
+
+@Component({
+  selector: 'app-room-card',
+  standalone: true,
+  template: `
+    <button class="room-card-test"
+            (click)="viewDetails.emit(room())">
+      View room
+    </button>
+  `
+})
+class RoomCardStub {
+  room = input.required<Room>();
+  viewDetails = output<Room>();
+}
+
+@Component({
+  selector: 'app-room-overview',
+  standalone: true,
+  template: `
+    <button class="back-test" (click)="back.emit()">
+      Back
+    </button>
+  `
+})
+class RoomOverviewStub {
+  room = input.required<Room>();
+  back = output<void>();
+}
 
 describe('Profile', () => {
-    let fixture: ComponentFixture<Profile>;
-    let component: Profile;
-
-    // Test user to display
-    const user: UserDisplay = {
-        username: 'Test user',
-        profilePicture: 'test-user.jpg',
-        email: 'test@example.com',
-        accountCreatedDate: '2026-01-01',
-        musicProvider: 'SPOTIFY'
-    };
-
-    const activeUser: ActiveUser = {
-        username: user.username,
-        profilePicture: user.profilePicture
-    };
-
-    // UserServiceMock
-    const userServiceMock = {
-        getProfile: vi.fn(),
-        updateProfile: vi.fn(),
-        getUserRooms: vi.fn()
-    };
-
-    // AuthServiceMock
-    const authServiceMock = {
-        currentUser: vi.fn(),
-        setCurrentUser: vi.fn(),
-        logout: vi.fn()
-    };
-
-    // RouterMock
-    const routerMock = {
-        navigate: vi.fn()
-    };
-
-    // SpotifyServiceMock
-    const spotifyServiceMock = {
-        getConnectionStatus: vi.fn(),
-        connectSpotify: vi.fn(),
-        disconnectSpotify: vi.fn()
-    };
-
-    // SpotifyPlaybackServiceMock
-    const spotifyPlaybackMock = {
-        disconnect: vi.fn(),
-        simulationMode: signal(false)
-    };
-
-    beforeEach(async () => {
-        vi.clearAllMocks();
-
-        userServiceMock.getProfile.mockReturnValue(of(user));
-        userServiceMock.getUserRooms.mockReturnValue(of([]));
-        userServiceMock.updateProfile.mockReturnValue(of(user));
-
-        authServiceMock.currentUser.mockReturnValue(activeUser);
-
-        spotifyServiceMock.getConnectionStatus.mockReturnValue(of('CONNECTED'));
-        spotifyServiceMock.disconnectSpotify.mockReturnValue(of(undefined));
-        spotifyServiceMock.connectSpotify.mockReturnValue(throwError(() => new Error('Connection error')));
-
-        spotifyPlaybackMock.simulationMode.set(false);
-
-        await TestBed.configureTestingModule({
-            imports: [Profile],
-            providers: [
-                {
-                    provide: UserService,
-                    useValue: userServiceMock
-                },
-                {
-                    provide: AuthService,
-                    useValue: authServiceMock
-                },
-                {
-                    provide: Router,
-                    useValue: routerMock
-                },
-                {
-                    provide: SpotifyService,
-                    useValue: spotifyServiceMock
-                },
-                {
-                    provide: SpotifyPlaybackService,
-                    useValue: spotifyPlaybackMock
-                }
-            ]
-        }).compileComponents();
-
-        fixture = TestBed.createComponent(Profile);
-        component = fixture.componentInstance;
-
-        fixture.detectChanges();
-        await fixture.whenStable();
-        fixture.detectChanges();
-    });
-
-    // Test helpers
-
-    function startEditing(): void {
-        fixture.nativeElement.querySelector('.profile-container .purple-btn').click();
-        fixture.detectChanges();
-    }
-
-    function getConnectButton(): HTMLButtonElement {
-        return fixture.nativeElement.querySelector('#clickable');
-    }
-
-    function getDisconnectButton(): HTMLButtonElement {
-        return fixture.nativeElement.querySelector('.app-container button');
-    }
-
-    /* Profile initialization */
-
-    it('should load and display the user profile', () => {
-        const element = fixture.nativeElement;
-
-        expect(userServiceMock.getProfile).toHaveBeenCalledTimes(1);
-        expect(element.querySelector('.profile-info').textContent).toContain('Test user');
-        expect(element.querySelector('.profile-info').textContent).toContain('test@example.com');
-        expect(element.querySelector('.profile-info').textContent).toContain('2026-01-01');
-        expect(element.querySelector('#profile-picture').getAttribute('src')).toBe('test-user.jpg');
-    });
-
-    it('should load the user rooms on initialization', () => {
-        expect(userServiceMock.getUserRooms).toHaveBeenCalledTimes(1);
-        expect(component.rooms()).toEqual([]);
-    });
-
-    it('should load the Spotify connection status on initialization', () => {
-        expect(spotifyServiceMock.getConnectionStatus).toHaveBeenCalledTimes(1);
-        expect(component.spotifyStatus()).toBe('CONNECTED');
-    });
-
-    /* Profile editing */
-
-    it('should enter edit mode with the current email', async () => {
-        const element = fixture.nativeElement;
-
-        startEditing();
-
-        await fixture.whenStable();
-
-        expect(element.querySelector('.profile-container h4').textContent).toContain('Edit Profile');
-        expect(element.querySelector('input[type="email"]').value).toBe('test@example.com');
-        expect(element.querySelector('.photo-btn').textContent).toContain('Change photo');
-    });
-
-    it('should preview the selected photo without saving it', async () => {
-        const element = fixture.nativeElement;
-        const file = new File(['test'], 'test-photo.png', { type: 'image/png' });
-
-        startEditing();
-
-        const photoInput: HTMLInputElement = element.querySelector('input[type="file"]');
-
-        Object.defineProperty(photoInput, 'files', {
-            value: [file]
-        });
-
-        photoInput.dispatchEvent(new Event('change'));
-
-        await vi.waitFor(() => {
-            fixture.detectChanges();
-
-            expect(element.querySelector('#profile-picture').getAttribute('src')).toBe('data:image/png;base64,dGVzdA==');
-        });
-
-        expect(userServiceMock.updateProfile).not.toHaveBeenCalled();
-    });
-
-    it('should discard changes and restore the original profile picture', () => {
-        const element = fixture.nativeElement;
-
-        startEditing();
-
-        component.draftEmail.setValue('changed@example.com');
-        component.draftImage.set('data:image/png;base64,dGVzdA==');
-
-        fixture.detectChanges();
-
-        element.querySelector('.discard-btn').click();
-
-        fixture.detectChanges();
-
-        expect(element.querySelector('input[type="email"]')).toBeNull();
-        expect(element.querySelector('.profile-info').textContent).toContain('test@example.com');
-        expect(element.querySelector('#profile-picture').getAttribute('src')).toBe('test-user.jpg');
-        expect(userServiceMock.updateProfile).not.toHaveBeenCalled();
-    });
-
-    it('should exit edit mode without updating the profile when nothing changed', () => {
-        const element = fixture.nativeElement;
-
-        startEditing();
-
-        element.querySelector('.save-btn').click();
-
-        fixture.detectChanges();
-
-        expect(userServiceMock.updateProfile).not.toHaveBeenCalled();
-        expect(element.querySelector('.profile-container h4').textContent).toContain('Your Profile');
-    });
-
-    it('should save the new email and photo and update the active user', async () => {
-        const element = fixture.nativeElement;
-        const draftImage = 'data:image/png;base64,dGVzdA==';
-
-        const updatedUser: UserDisplay = {
-            ...user,
-            email: 'changed@example.com',
-            profilePicture: 'updated-user.jpg'
-        };
-
-        userServiceMock.updateProfile.mockReturnValue(of(updatedUser));
-
-        startEditing();
-
-        await fixture.whenStable();
-
-        const emailInput: HTMLInputElement = element.querySelector('input[type="email"]');
-
-        emailInput.value = 'changed@example.com';
-        emailInput.dispatchEvent(new Event('input', { bubbles: true }));
-
-        component.draftImage.set(draftImage);
-
-        fixture.detectChanges();
-
-        element.querySelector('.save-btn').click();
-
-        fixture.detectChanges();
-
-        expect(userServiceMock.updateProfile).toHaveBeenCalledWith({
-            email: 'changed@example.com',
-            image: draftImage
-        });
-
-        expect(userServiceMock.updateProfile).toHaveBeenCalledTimes(1);
-
-        expect(authServiceMock.setCurrentUser).toHaveBeenCalledWith({
-            ...activeUser,
-            profilePicture: updatedUser.profilePicture
-        });
-
-        expect(element.querySelector('.profile-info').textContent).toContain('changed@example.com');
-        expect(element.querySelector('#profile-picture').getAttribute('src')).toBe('updated-user.jpg');
-        expect(element.querySelector('input[type="email"]')).toBeNull();
-    });
-
-    it('should keep edit mode open when saving fails', () => {
-        const element = fixture.nativeElement;
-        const error = new Error('Update failed');
-        const consoleErrorMock = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-        userServiceMock.updateProfile.mockReturnValue(throwError(() => error));
-
-        try {
-            startEditing();
-
-            component.draftEmail.setValue('changed@example.com');
-
-            fixture.detectChanges();
-
-            element.querySelector('.save-btn').click();
-
-            fixture.detectChanges();
-
-            expect(consoleErrorMock).toHaveBeenCalledWith('Profile could not be saved', error);
-            expect(element.querySelector('input[type="email"]')).not.toBeNull();
-            expect(component.userProfile()).toEqual(user);
-            expect(authServiceMock.setCurrentUser).not.toHaveBeenCalled();
-        } finally {
-            consoleErrorMock.mockRestore();
+  let fixture: ComponentFixture<Profile>;
+  let component: Profile;
+
+  const user: UserDisplay = {
+    username: 'Test user',
+    profilePicture: 'test-user.jpg',
+    email: 'test@example.com',
+    accountCreatedDate: '2026-01-01',
+    musicProvider: 'SPOTIFY',
+    isAdmin: false
+  };
+
+  // Only the fields used by Profile are relevant to these mocks
+  const hostRoom = {
+    id: 1,
+    role: 'HOST'
+  } as Room;
+
+  const participantRoom = {
+    id: 2,
+    role: 'PARTICIPANT'
+  } as Room;
+
+  const secondHostRoom = {
+    id: 3,
+    role: 'HOST'
+  } as Room;
+
+  const userServiceMock = {
+    getProfile: vi.fn(),
+    getUserRooms: vi.fn()
+  };
+
+  const routerMock = {
+    navigate: vi.fn()
+  };
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+
+    userServiceMock.getProfile.mockReturnValue(of(user));
+    userServiceMock.getUserRooms.mockReturnValue(of([]));
+
+    await TestBed.configureTestingModule({
+      imports: [Profile],
+      providers: [
+        provideNoopAnimations(),
+        {
+          provide: UserService,
+          useValue: userServiceMock
+        },
+        {
+          provide: Router,
+          useValue: routerMock
         }
+      ]
+    })
+    .overrideComponent(Profile, {
+      remove: {
+        imports: [ProfileInfo, RoomCard, RoomOverview]
+      },
+      add: {
+        imports: [
+          ProfileInfoStub,
+          RoomCardStub,
+          RoomOverviewStub
+        ]
+      }
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Profile);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  // Initialization
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should load the user profile on initialization', () => {
+    expect(userServiceMock.getProfile)
+      .toHaveBeenCalledTimes(1);
+
+    expect(component.userProfile()).toEqual(user);
+  });
+
+  it('should load rooms on initialization', () => {
+    expect(userServiceMock.getUserRooms)
+      .toHaveBeenCalledTimes(1);
+
+    expect(component.rooms()).toEqual([]);
+  });
+
+  it('should not render the profile tabs without user data', () => {
+    component.userProfile.set(null);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('.profile-tabs')
+    ).toBeNull();
+  });
+
+  it('should update the profile when ProfileInfo emits profileUpdated', () => {
+    const updatedUser: UserDisplay = {
+      ...user,
+      email: 'updated@example.com'
+    };
+
+    const profileInfo = fixture.debugElement.query(
+      By.directive(ProfileInfoStub)
+    ).componentInstance as ProfileInfoStub;
+
+    profileInfo.profileUpdated.emit(updatedUser);
+    fixture.detectChanges();
+
+    expect(component.userProfile()).toEqual(updatedUser);
+  });
+
+  // Analytics
+
+  it('should navigate to analytics', () => {
+    component.stats();
+
+    expect(routerMock.navigate)
+      .toHaveBeenCalledExactlyOnceWith(['/stats']);
+  });
+
+  // Rooms
+
+  it('should load the user\'s rooms', () => {
+    const rooms = [hostRoom, participantRoom];
+
+    userServiceMock.getUserRooms.mockReturnValue(of(rooms));
+
+    component.loadRooms();
+
+    expect(component.rooms()).toEqual(rooms);
+  });
+
+  it('should display an empty state when no rooms exist', () => {
+    expect(component.rooms()).toEqual([]);
+    expect(component.paginatedRooms()).toEqual([]);
+  });
+
+  it('should handle an error when loading rooms', () => {
+    const error = new Error('Rooms error');
+
+    const consoleErrorMock = vi.spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    try {
+      userServiceMock.getUserRooms.mockReturnValue(
+        throwError(() => error)
+      );
+
+      component.loadRooms();
+
+      expect(consoleErrorMock)
+        .toHaveBeenCalledWith('Error loading rooms:', error);
+
+      expect(component.rooms()).toEqual([]);
+    } finally {
+      consoleErrorMock.mockRestore();
+    }
+  });
+
+  it('should preserve rooms until an asynchronous request completes', () => {
+    const response = new Subject<Room[]>();
+
+    userServiceMock.getUserRooms.mockReturnValue(
+      response.asObservable()
+    );
+
+    component.loadRooms();
+
+    expect(component.rooms()).toEqual([]);
+
+    response.next([hostRoom, participantRoom]);
+    response.complete();
+
+    expect(component.rooms())
+      .toEqual([hostRoom, participantRoom]);
+  });
+
+  // Room filters
+
+  it('should filter hosted rooms', () => {
+    component.rooms.set([
+      hostRoom,
+      participantRoom,
+      secondHostRoom
+    ]);
+
+    expect(component.hostedRooms())
+      .toEqual([hostRoom, secondHostRoom]);
+  });
+
+  it('should filter joined rooms', () => {
+    component.rooms.set([
+      hostRoom,
+      participantRoom,
+      secondHostRoom
+    ]);
+
+    expect(component.joinedRooms())
+      .toEqual([participantRoom]);
+  });
+
+  it('should display all rooms by default', () => {
+    const rooms = [
+      hostRoom,
+      participantRoom,
+      secondHostRoom
+    ];
+
+    component.rooms.set(rooms);
+
+    expect(component.selectedRoomTab()).toBe(0);
+    expect(component.filteredRooms()).toEqual(rooms);
+  });
+
+  it('should display only hosted rooms when selecting the hosted tab', () => {
+    component.rooms.set([
+      hostRoom,
+      participantRoom,
+      secondHostRoom
+    ]);
+
+    component.onRoomTabChange(1);
+
+    expect(component.selectedRoomTab()).toBe(1);
+    expect(component.filteredRooms())
+      .toEqual([hostRoom, secondHostRoom]);
+  });
+
+  it('should display only joined rooms when selecting the joined tab', () => {
+    component.rooms.set([
+      hostRoom,
+      participantRoom,
+      secondHostRoom
+    ]);
+
+    component.onRoomTabChange(2);
+
+    expect(component.selectedRoomTab()).toBe(2);
+    expect(component.filteredRooms())
+      .toEqual([participantRoom]);
+  });
+
+  it('should restore all rooms when returning to the all tab', () => {
+    const rooms = [hostRoom, participantRoom];
+
+    component.rooms.set(rooms);
+
+    component.onRoomTabChange(1);
+    component.onRoomTabChange(0);
+
+    expect(component.filteredRooms()).toEqual(rooms);
+  });
+
+  it('should reset pagination when switching room filters', () => {
+    component.pageIndex.set(2);
+
+    component.onRoomTabChange(1);
+
+    expect(component.pageIndex()).toBe(0);
+    expect(component.selectedRoomTab()).toBe(1);
+  });
+
+  // Pagination
+
+  it('should initialize pagination correctly', () => {
+    expect(component.pageIndex()).toBe(0);
+    expect(component.pageSize()).toBe(5);
+  });
+
+  it('should update pagination from a page event', () => {
+    component.onPageChange({
+      pageIndex: 1,
+      pageSize: 10,
+      length: 25
     });
 
-    it.each(['', 'invalid-email', 'test@'])('should disable saving when the email is invalid: %s', (email) => {
-        startEditing();
+    expect(component.pageIndex()).toBe(1);
+    expect(component.pageSize()).toBe(10);
+  });
 
-        component.draftEmail.setValue(email);
+  it('should paginate rooms correctly', () => {
+    const rooms = Array.from({ length: 12 }, (_, index) => ({
+      ...hostRoom,
+      id: index + 1
+    })) as Room[];
 
-        fixture.detectChanges();
+    component.rooms.set(rooms);
 
-        const button = fixture.nativeElement.querySelector('.save-btn');
+    expect(component.paginatedRooms()).toEqual(rooms.slice(0, 5));
 
-        expect(component.draftEmail.invalid).toBe(true);
-        expect(button.disabled).toBe(true);
-
-        button.click();
-
-        expect(userServiceMock.updateProfile).not.toHaveBeenCalled();
+    component.onPageChange({
+      pageIndex: 1,
+      pageSize: 5,
+      length: 12
     });
 
-    it('should mark the email as touched when attempting to save an invalid email', () => {
-        startEditing();
+    expect(component.paginatedRooms()).toEqual(rooms.slice(5, 10));
 
-        component.draftEmail.setValue('invalid-email');
-
-        component.saveChanges();
-
-        expect(component.draftEmail.touched).toBe(true);
-        expect(component.isEditing).toBe(true);
-        expect(userServiceMock.updateProfile).not.toHaveBeenCalled();
+    component.onPageChange({
+      pageIndex: 2,
+      pageSize: 5,
+      length: 12
     });
 
-    /* Profile actions */
+    expect(component.paginatedRooms()).toEqual(rooms.slice(10, 12));
+  });
 
-    it('should log out when the logout button is clicked', () => {
-        const button = fixture.nativeElement.querySelector('.logout-btn');
+  it('should paginate the filtered rooms rather than all rooms', () => {
+    component.rooms.set([
+      hostRoom,
+      participantRoom,
+      secondHostRoom
+    ]);
 
-        button.click();
+    component.onRoomTabChange(1);
+    component.pageSize.set(1);
 
-        expect(authServiceMock.logout).toHaveBeenCalledTimes(1);
-    });
+    expect(component.paginatedRooms()).toEqual([hostRoom]);
 
-    it('should navigate to the analytics page when clicked', () => {
-        const button = fixture.nativeElement.querySelector('.container .purple-btn');
+    component.pageIndex.set(1);
 
-        button.click();
+    expect(component.paginatedRooms()).toEqual([secondHostRoom]);
+  });
 
-        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats']);
-        expect(routerMock.navigate).toHaveBeenCalledTimes(1);
-    });
+  it('should return an empty page when the index exceeds the available rooms', () => {
+    component.rooms.set([hostRoom]);
 
-    /* Spotify connection status */
+    component.pageIndex.set(5);
 
-    it('should display Spotify as connected', () => {
-        const account = fixture.nativeElement.querySelector('.app-container');
+    expect(component.paginatedRooms()).toEqual([]);
+  });
 
-        expect(component.spotifyStatus()).toBe('CONNECTED');
-        expect(account.textContent).toContain('Spotify');
-        expect(account.textContent).toContain('Connected');
-        expect(account.querySelector('img').getAttribute('src')).toBe('/spotify.webp');
-    });
+  // Room overview
 
-    it('should display a message when no music account is connected', () => {
-        component.spotifyStatus.set('DISCONNECTED');
+  it('should open the selected room overview', () => {
+    component.openOverview(hostRoom);
 
-        fixture.detectChanges();
+    expect(component.selectedRoom()).toEqual(hostRoom);
+  });
 
-        expect(fixture.nativeElement.querySelector('.app-container').textContent).toContain('No music account connected');
-    });
+  it('should close the room overview', () => {
+    component.openOverview(hostRoom);
 
-    it('should display a warning when Spotify reconnection is required', () => {
-        component.spotifyStatus.set('RECONNECT_REQUIRED');
+    expect(component.selectedRoom()).toEqual(hostRoom);
 
-        fixture.detectChanges();
+    component.closeOverview();
 
-        const account = fixture.nativeElement.querySelector('.app-container');
+    expect(component.selectedRoom()).toBeNull();
+  });
 
-        expect(account.textContent).toContain('Spotify');
-        expect(account.textContent).toContain('Reconnection required');
-        expect(account.querySelector('mat-icon').textContent).toContain('warning');
-    });
+  it('should replace the selected room when another overview is opened', () => {
+    component.openOverview(hostRoom);
+    component.openOverview(participantRoom);
 
-    it('should use the Spotify connection status instead of the user music provider', () => {
-        expect(component.userProfile()?.musicProvider).toBe('SPOTIFY');
-
-        component.spotifyStatus.set('DISCONNECTED');
-
-        fixture.detectChanges();
-
-        expect(fixture.nativeElement.querySelector('.app-container').textContent).toContain('No music account connected');
-    });
-
-    it.each(['CONNECTED', 'DISCONNECTED', 'RECONNECT_REQUIRED'] as SpotifyConnectionStatus[])('should update the Spotify status to %s', (status) => {
-        spotifyServiceMock.getConnectionStatus.mockReturnValue(of(status));
-
-        component.loadSpotifyStatus();
-
-        expect(component.spotifyStatus()).toBe(status);
-    });
-
-    it('should display a loading message while fetching the Spotify status', () => {
-        const response = new Subject<SpotifyConnectionStatus>();
-
-        spotifyServiceMock.getConnectionStatus.mockReturnValue(response.asObservable());
-
-        component.spotifyStatus.set(null);
-        component.loadSpotifyStatus();
-
-        fixture.detectChanges();
-
-        expect(component.spotifyStatus()).toBeNull();
-        expect(fixture.nativeElement.querySelector('.app-container').textContent).toContain('Loading...');
-
-        response.next('CONNECTED');
-        response.complete();
-
-        fixture.detectChanges();
-
-        expect(component.spotifyStatus()).toBe('CONNECTED');
-        expect(fixture.nativeElement.querySelector('.app-container').textContent).toContain('Connected');
-    });
-
-    it('should display an error when the Spotify status cannot be loaded', () => {
-        spotifyServiceMock.getConnectionStatus.mockReturnValue(throwError(() => new Error('Status error')));
-
-        component.spotifyStatus.set(null);
-        component.loadSpotifyStatus();
-
-        fixture.detectChanges();
-
-        expect(component.spotifyStatus()).toBeNull();
-        expect(component.spotifyError()).toBe('Unable to load Spotify status');
-        expect(fixture.nativeElement.querySelector('.app-container').textContent).toContain('Status unavailable');
-        expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Unable to load Spotify status');
-    });
-
-    /* Spotify connection controls */
-
-    it.each(['CONNECTED', 'DISCONNECTED', 'RECONNECT_REQUIRED'] as SpotifyConnectionStatus[])('should hide Spotify connection controls outside edit mode for status %s', (status) => {
-        component.spotifyStatus.set(status);
-
-        fixture.detectChanges();
-
-        expect(getConnectButton()).toBeNull();
-        expect(getDisconnectButton()).toBeNull();
-    });
-
-    it('should display the disconnect button when editing a connected account', () => {
-        startEditing();
-
-        expect(getDisconnectButton()).not.toBeNull();
-        expect(getDisconnectButton().textContent).toContain('Disconnect the account');
-        expect(getConnectButton()).toBeNull();
-    });
-
-    it('should display the connect button when editing a disconnected account', () => {
-        component.spotifyStatus.set('DISCONNECTED');
-
-        startEditing();
-
-        expect(getConnectButton()).not.toBeNull();
-        expect(getConnectButton().textContent).toContain('Spotify');
-        expect(fixture.nativeElement.querySelector('.profile-info').textContent).toContain('Link your account');
-        expect(getDisconnectButton()).toBeNull();
-    });
-
-    it('should display the reconnect option when reconnection is required', () => {
-        component.spotifyStatus.set('RECONNECT_REQUIRED');
-
-        startEditing();
-
-        expect(getConnectButton()).not.toBeNull();
-        expect(fixture.nativeElement.querySelector('.profile-info').textContent).toContain('Reconnect your account');
-        expect(getDisconnectButton()).toBeNull();
-    });
-
-    it('should hide connection controls when the Spotify status is unknown', () => {
-        component.spotifyStatus.set(null);
-
-        startEditing();
-
-        expect(getConnectButton()).toBeNull();
-        expect(getDisconnectButton()).toBeNull();
-    });
-
-    /* Spotify connection */
-
-    it('should request Spotify authorization when the connect button is clicked', () => {
-        const response = new Subject<{ authorizationUrl: string }>();
-
-        spotifyServiceMock.connectSpotify.mockReturnValue(response.asObservable());
-
-        component.spotifyStatus.set('DISCONNECTED');
-
-        startEditing();
-
-        getConnectButton().click();
-
-        fixture.detectChanges();
-
-        expect(spotifyServiceMock.connectSpotify).toHaveBeenCalledTimes(1);
-        expect(component.spotifyLoading()).toBe(true);
-        expect(getConnectButton().disabled).toBe(true);
-
-        response.error(new Error('Connection error'));
-    });
-
-    it('should request Spotify authorization when reconnecting an account', () => {
-        const response = new Subject<{ authorizationUrl: string }>();
-
-        spotifyServiceMock.connectSpotify.mockReturnValue(response.asObservable());
-
-        component.spotifyStatus.set('RECONNECT_REQUIRED');
-
-        startEditing();
-
-        getConnectButton().click();
-
-        expect(spotifyServiceMock.connectSpotify).toHaveBeenCalledTimes(1);
-        expect(component.spotifyLoading()).toBe(true);
-
-        response.error(new Error('Connection error'));
-    });
-
-    it('should clear previous Spotify errors when starting a connection', () => {
-        const response = new Subject<{ authorizationUrl: string }>();
-
-        spotifyServiceMock.connectSpotify.mockReturnValue(response.asObservable());
-
-        component.spotifyError.set('Previous error');
-
-        component.connectSpotify();
-
-        expect(component.spotifyError()).toBeNull();
-        expect(component.spotifyLoading()).toBe(true);
-
-        response.error(new Error('Connection error'));
-    });
-
-    it('should prevent multiple simultaneous Spotify connection requests', () => {
-        const response = new Subject<{ authorizationUrl: string }>();
-
-        spotifyServiceMock.connectSpotify.mockReturnValue(response.asObservable());
-
-        component.connectSpotify();
-        component.connectSpotify();
-
-        expect(spotifyServiceMock.connectSpotify).toHaveBeenCalledTimes(1);
-        expect(component.spotifyLoading()).toBe(true);
-
-        response.error(new Error('Connection error'));
-    });
-
-    it('should display an error when Spotify authorization fails', () => {
-        spotifyServiceMock.connectSpotify.mockReturnValue(throwError(() => new Error('Connection error')));
-
-        component.spotifyStatus.set('DISCONNECTED');
-
-        startEditing();
-
-        getConnectButton().click();
-
-        fixture.detectChanges();
-
-        expect(component.spotifyLoading()).toBe(false);
-        expect(component.spotifyStatus()).toBe('DISCONNECTED');
-        expect(component.spotifyError()).toBe('Unable to connect Spotify');
-        expect(getConnectButton().disabled).toBe(false);
-        expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Unable to connect Spotify');
-    });
-
-    /* Spotify authorization URL validation */
-
-    it.each([
-        'invalid-url',
-        'http://accounts.spotify.com/authorize',
-        'https://example.com/authorize',
-        'https://accounts.spotify.com.example.com/authorize',
-        'https://accounts.spotify.com/api/token',
-        'https://accounts.spotify.com/authorize/invalid',
-        'https://user@accounts.spotify.com/authorize',
-        'https://user:password@accounts.spotify.com/authorize',
-        'javascript:alert(1)'
-    ])('should reject an invalid Spotify authorization URL: %s', (authorizationUrl) => {
-        spotifyServiceMock.connectSpotify.mockReturnValue(of({ authorizationUrl }));
-
-        component.spotifyStatus.set('DISCONNECTED');
-
-        startEditing();
-
-        getConnectButton().click();
-
-        fixture.detectChanges();
-
-        expect(spotifyServiceMock.connectSpotify).toHaveBeenCalledTimes(1);
-        expect(component.spotifyLoading()).toBe(false);
-        expect(component.spotifyError()).toBe('Invalid Spotify authorization URL');
-        expect(component.spotifyStatus()).toBe('DISCONNECTED');
-        expect(getConnectButton().disabled).toBe(false);
-        expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Invalid Spotify authorization URL');
-    });
-
-    /* Spotify disconnection */
-
-    it('should disconnect Spotify when the disconnect button is clicked', () => {
-        startEditing();
-
-        getDisconnectButton().click();
-
-        fixture.detectChanges();
-
-        expect(spotifyPlaybackMock.disconnect).toHaveBeenCalledTimes(1);
-        expect(spotifyServiceMock.disconnectSpotify).toHaveBeenCalledTimes(1);
-        expect(component.spotifyStatus()).toBe('DISCONNECTED');
-        expect(component.spotifyLoading()).toBe(false);
-        expect(component.spotifyError()).toBeNull();
-    });
-
-    it('should enable simulation mode after disconnecting Spotify', () => {
-        expect(spotifyPlaybackMock.simulationMode()).toBe(false);
-
-        component.disconnectSpotify();
-
-        expect(spotifyPlaybackMock.simulationMode()).toBe(true);
-    });
-
-    it('should update the displayed account after disconnecting Spotify', () => {
-        startEditing();
-
-        getDisconnectButton().click();
-
-        fixture.detectChanges();
-
-        expect(fixture.nativeElement.querySelector('.app-container').textContent).toContain('No music account connected');
-        expect(getDisconnectButton()).toBeNull();
-        expect(getConnectButton()).not.toBeNull();
-        expect(component.isEditing).toBe(true);
-    });
-
-    it('should disable the disconnect button while disconnection is in progress', () => {
-        const response = new Subject<void>();
-
-        spotifyServiceMock.disconnectSpotify.mockReturnValue(response.asObservable());
-
-        startEditing();
-
-        getDisconnectButton().click();
-
-        fixture.detectChanges();
-
-        expect(component.spotifyLoading()).toBe(true);
-        expect(component.spotifyStatus()).toBe('CONNECTED');
-        expect(getDisconnectButton().disabled).toBe(true);
-        expect(spotifyPlaybackMock.simulationMode()).toBe(false);
-
-        response.next();
-        response.complete();
-
-        fixture.detectChanges();
-
-        expect(component.spotifyLoading()).toBe(false);
-        expect(component.spotifyStatus()).toBe('DISCONNECTED');
-        expect(spotifyPlaybackMock.simulationMode()).toBe(true);
-    });
-
-    it('should prevent multiple simultaneous Spotify disconnection requests', () => {
-        const response = new Subject<void>();
-
-        spotifyServiceMock.disconnectSpotify.mockReturnValue(response.asObservable());
-
-        component.disconnectSpotify();
-        component.disconnectSpotify();
-
-        expect(spotifyServiceMock.disconnectSpotify).toHaveBeenCalledTimes(1);
-        expect(spotifyPlaybackMock.disconnect).toHaveBeenCalledTimes(1);
-        expect(component.spotifyLoading()).toBe(true);
-
-        response.next();
-        response.complete();
-    });
-
-    it('should clear previous Spotify errors when starting a disconnection', () => {
-        const response = new Subject<void>();
-
-        spotifyServiceMock.disconnectSpotify.mockReturnValue(response.asObservable());
-
-        component.spotifyError.set('Previous error');
-
-        component.disconnectSpotify();
-
-        expect(component.spotifyError()).toBeNull();
-        expect(component.spotifyLoading()).toBe(true);
-
-        response.next();
-        response.complete();
-    });
-
-    it('should disconnect the playback SDK before requesting Spotify disconnection', () => {
-        component.disconnectSpotify();
-
-        expect(spotifyPlaybackMock.disconnect.mock.invocationCallOrder[0]).toBeLessThan(spotifyServiceMock.disconnectSpotify.mock.invocationCallOrder[0]);
-    });
-
-    it('should display an error when Spotify disconnection fails', () => {
-        spotifyServiceMock.disconnectSpotify.mockReturnValue(throwError(() => new Error('Disconnection error')));
-
-        startEditing();
-
-        getDisconnectButton().click();
-
-        fixture.detectChanges();
-
-        expect(component.spotifyLoading()).toBe(false);
-        expect(component.spotifyStatus()).toBe('CONNECTED');
-        expect(component.spotifyError()).toBe('Unable to disconnect Spotify');
-        expect(spotifyPlaybackMock.simulationMode()).toBe(false);
-        expect(getDisconnectButton().disabled).toBe(false);
-        expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Unable to disconnect Spotify');
-    });
-
-    /* Concurrent Spotify operations */
-
-    it('should not disconnect Spotify while a connection request is in progress', () => {
-        const response = new Subject<{ authorizationUrl: string }>();
-
-        spotifyServiceMock.connectSpotify.mockReturnValue(response.asObservable());
-
-        component.connectSpotify();
-        component.disconnectSpotify();
-
-        expect(spotifyServiceMock.disconnectSpotify).not.toHaveBeenCalled();
-        expect(spotifyPlaybackMock.disconnect).not.toHaveBeenCalled();
-
-        response.error(new Error('Connection error'));
-    });
-
-    it('should not connect Spotify while a disconnection request is in progress', () => {
-        const response = new Subject<void>();
-
-        spotifyServiceMock.disconnectSpotify.mockReturnValue(response.asObservable());
-
-        component.disconnectSpotify();
-        component.connectSpotify();
-
-        expect(spotifyServiceMock.connectSpotify).not.toHaveBeenCalled();
-
-        response.next();
-        response.complete();
-    });
+    expect(component.selectedRoom()).toEqual(participantRoom);
+  });
 });

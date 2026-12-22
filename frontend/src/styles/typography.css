@@ -1,0 +1,31 @@
+/* Description */
+.description {
+    margin: 0;
+    align-self: stretch;
+
+    color: var(--color-text-secondary);
+    text-align: center;
+    font-family: var(--font-family);
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 300;
+    line-height: 130%;
+}
+
+.description.justify {
+    padding-left: 1%;
+    text-align: left;
+}
+
+/* Badge text */
+.tab-name {
+    margin: 0;
+    align-self: center;
+
+    color: var(--color-primary);
+    font-family: Inter, sans-serif;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 100%;
+}

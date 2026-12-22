@@ -33,6 +33,9 @@ public class RedirectionSystemTest {
     private static final String INVALID_PASSWORD = "WrongPassword123!";
     private static final String INVALID_CODE = "!!!!!!";
     private static final String INVALID_ID = "999999999";
+    private static final String ADMIN_USERNAME = "faq-test-admin";
+    private static final String ADMIN_EMAIL = "faq-test-admin@example.com";
+    private static final String ADMIN_PASSWORD = "FaqTest123!";
 
     protected WebDriver driver;
     protected WebDriverWait wait;
@@ -232,13 +235,10 @@ public class RedirectionSystemTest {
         checkErrorPage("404", "Page Not Found");
 
         assertThat(driver.findElement(By.id("error-song")).getText())
-                .isEqualTo("I still haven't found what I'm looking for");
+            .isEqualTo("I still haven't found what I'm looking for");
 
-        assertThat(driver.findElement(By.id("error-artist")).getText())
-                .isEqualTo("— U2");
+        assertThat(driver.findElement(By.id("error-artist")).getText()).isEqualTo("— U2");
     }
-
-    /* Local authentication errors */
 
     @ParameterizedTest(name = "{0}")
     @Tag("system")
@@ -265,20 +265,11 @@ public class RedirectionSystemTest {
         // Then
         String errorMessage = getAuthenticationError();
 
-        assertThat(driver.getCurrentUrl())
-                .isEqualTo(BASE_URL + "/login");
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/login");
+        assertThat(errorMessage).isEqualTo("Invalid email or password");
+        assertThat(driver.findElement(By.id("login-form")).isDisplayed()).isTrue();
 
-        if (existingUser) {
-            assertThat(errorMessage).isNotBlank();
-        } else {
-            assertThat(errorMessage).isEqualTo("Invalid username or email");
-        }
-
-        assertThat(driver.findElement(By.id("login-form")).isDisplayed())
-                .isTrue();
-
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.id("login-button")));
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("login-button")));
 
         assertThat(driver.findElements(By.id("error-number"))).isEmpty();
 
@@ -308,8 +299,8 @@ public class RedirectionSystemTest {
 
         // When
         fillRegisterForm(
-                duplicatedUsername ? username : newUsername,
-                duplicatedUsername ? newUsername + "@example.com" : email
+            duplicatedUsername ? username : newUsername,
+            duplicatedUsername ? newUsername + "@example.com" : email
         );
 
         submitRegisterForm();
@@ -317,19 +308,16 @@ public class RedirectionSystemTest {
         // Then
         String errorMessage = getAuthenticationError();
 
-        assertThat(driver.getCurrentUrl())
-                .isEqualTo(BASE_URL + "/register");
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/register");
 
         assertThat(errorMessage).isEqualTo(
-                duplicatedUsername
-                        ? "This username already exists"
-                        : "This email already exists");
+            duplicatedUsername
+                ? "This username already exists"
+                : "This email already exists");
 
-        assertThat(driver.findElement(By.id("register-form")).isDisplayed())
-                .isTrue();
+        assertThat(driver.findElement(By.id("register-form")).isDisplayed()).isTrue();
 
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.id("register-button")));
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("register-button")));
 
         assertThat(driver.findElements(By.id("error-number"))).isEmpty();
 
@@ -339,8 +327,6 @@ public class RedirectionSystemTest {
         checkUnauthenticatedUser();
     }
 
-    /* Local room errors */
-
     @Test
     @Tag("system")
     @DisplayName("Should display a local validation error for an invalid room code")
@@ -349,12 +335,10 @@ public class RedirectionSystemTest {
         openJoinRoom();
 
         WebElement codeInput = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
-                        By.cssSelector(".room-selector input[maxlength='6']")));
+            ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".room-selector input[maxlength='6']")));
 
         WebElement joinButton = driver.findElement(
-                By.xpath("//div[contains(@class, 'room-selector')]"
-                        + "//button[contains(., 'Join Room')]"));
+            By.xpath("//div[contains(@class, 'room-selector')]" + "//button[contains(., 'Join Room')]"));
 
         assertThat(joinButton.isEnabled()).isFalse();
 
@@ -368,31 +352,25 @@ public class RedirectionSystemTest {
         codeInput.sendKeys(INVALID_CODE);
 
         wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath("//div[contains(@class, 'room-selector')]"
-                        + "//button[contains(., 'Join Room')]"))).click();
+            By.xpath("//div[contains(@class, 'room-selector')]" + "//button[contains(., 'Join Room')]"))).click();
 
         // Then
         WebElement error = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
-                        By.xpath("//mat-error[normalize-space(.)="
-                                + "'Invalid room code']")));
+            ExpectedConditions.visibilityOfElementLocated(By.xpath("//mat-error[normalize-space(.)=" + "'Invalid room code']")));
 
         assertThat(error.getText()).isEqualTo("Invalid room code");
 
-        assertThat(driver.getCurrentUrl())
-                .isEqualTo(BASE_URL + "/rooms");
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/rooms");
 
         assertThat(driver.findElements(By.id("error-number"))).isEmpty();
 
         assertThat(driver.findElements(By.tagName("app-overview"))).isEmpty();
 
         assertThat(driver.findElement(
-                By.cssSelector(".room-selector input[maxlength='6']"))
-                .getAttribute("value"))
-                .isEqualTo(INVALID_CODE);
+            By.cssSelector(".room-selector input[maxlength='6']"))
+            .getAttribute("value"))
+            .isEqualTo(INVALID_CODE);
     }
-
-    /* Error page navigation */
 
     @Test
     @Tag("system")
@@ -404,18 +382,62 @@ public class RedirectionSystemTest {
         checkErrorPage("404", "Page Not Found");
 
         // When
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath("//button[contains(., 'Back to home')]"))).click();
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[contains(., 'Back to home')]"))).click();
 
         // Then
         wait.until(ExpectedConditions.urlToBe(BASE_URL + "/home"));
 
-        assertThat(driver.getCurrentUrl())
-                .isEqualTo(BASE_URL + "/home");
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/home");
 
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(
-                By.id("error-number")));
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("error-number")));
 
         checkUnauthenticatedUser();
+    }
+
+    @Test
+    @Tag("system")
+    @DisplayName("Should redirect an administrator from Profile to Admin Portal")
+    void redirectAdminFromProfileToAdminPortal() {
+        // Given
+        driver.get(BASE_URL + "/login");
+
+        fillLoginForm(ADMIN_EMAIL, ADMIN_PASSWORD);
+        submitLoginForm();
+
+        wait.until(ExpectedConditions.urlToBe(BASE_URL + "/home"));
+        checkAuthenticatedUser(ADMIN_USERNAME);
+
+        // When
+        driver.get(BASE_URL + "/profile");
+
+        // Then
+        wait.until(ExpectedConditions.urlToBe(BASE_URL + "/admin-portal"));
+
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/admin-portal");
+
+        checkAuthenticatedUser(ADMIN_USERNAME);
+    }
+
+    @Test
+    @Tag("system")
+    @DisplayName("Should redirect a non-admin user from Admin Portal to Profile")
+    void redirectNonAdminFromAdminPortalToProfile() {
+        // Given
+        String username = generateUsername();
+        String email = username + "@example.com";
+
+        register(username, email);
+
+        // When
+        driver.get(BASE_URL + "/admin-portal");
+
+        // Then
+        wait.until(ExpectedConditions.urlToBe(BASE_URL + "/profile"));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector(".profile-info")));
+
+        assertThat(driver.getCurrentUrl()).isEqualTo(BASE_URL + "/profile");
+
+        checkAuthenticatedUser(username);
     }
 }

@@ -57,7 +57,7 @@ export class Overview {
   }
 
   copyCode(code: string): void {
-    navigator.clipboard.writeText(code).then(() => {
+    void navigator.clipboard.writeText(code).then(() => {
         this.snackBar.open('Room code copied to clipboard', 'Close', {
             duration: 3000,
             horizontalPosition: 'center',
@@ -101,7 +101,7 @@ export class Overview {
         next: async () => {
             this.roomPlayerState.reset();
             await this.spotifyPlaybackService.exitRoom();
-            this.router.navigate(['/rooms']);
+            void this.router.navigate(['/rooms']);
         },
         error: error => console.error(error)
     });
@@ -115,7 +115,7 @@ export class Overview {
           next: async () => {
               this.roomPlayerState.reset();
               await this.spotifyPlaybackService.exitRoom();
-              this.router.navigate(['/rooms']);
+              void this.router.navigate(['/rooms']);
           },
           error: error => console.error(error)
       });

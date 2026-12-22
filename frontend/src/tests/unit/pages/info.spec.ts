@@ -1,9 +1,11 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-
+import { signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { AuthService } from '../../../app/services/auth.services';
+import { ContactDialog } from '../../../app/components/dialogs/contact-dialog/contact-dialog';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-
 import { Info } from '../../../app/pages/info/info';
 
 describe('Info', () => {
@@ -11,11 +13,33 @@ describe('Info', () => {
   let component: Info;
   let router: Router;
 
+  const authServiceMock = {
+    currentUser: signal<{
+      username: string;
+      isAdmin: boolean;
+    } | null>(null)
+  };
+
+  const dialogMock = {
+    open: vi.fn()
+  };
+
   beforeEach(async () => {
+    vi.clearAllMocks();
+    authServiceMock.currentUser.set(null);
+
     await TestBed.configureTestingModule({
       imports: [Info],
       providers: [
-        provideRouter([])
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: authServiceMock
+        },
+        {
+          provide: MatDialog,
+          useValue: dialogMock
+        }
       ]
     }).compileComponents();
 
@@ -143,5 +167,75 @@ describe('Info', () => {
     component.joinRoom();
 
     expect(router.navigate).toHaveBeenCalledWith(['/rooms']);
+  });
+
+
+  // Contact dialog
+
+  it('should open the contact dialog for an unauthenticated user', () => {
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('#requirements .more-info a:last-child');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: null
+      }
+    );
+  });
+
+  it('should open the contact dialog with the authenticated user', () => {
+    const user = {
+      username: 'testuser',
+      isAdmin: false
+    };
+
+    authServiceMock.currentUser.set(user);
+    fixture.detectChanges();
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('#requirements .more-info a:last-child');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: user
+      }
+    );
+  });
+
+  it('should pass administrator data to the contact dialog', () => {
+    const admin = {
+      username: 'admin',
+      isAdmin: true
+    };
+
+    authServiceMock.currentUser.set(admin);
+    fixture.detectChanges();
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('#requirements .more-info a:last-child');
+
+    link.click();
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(
+      ContactDialog,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        disableClose: true,
+        data: admin
+      }
+    );
   });
 });

@@ -58,6 +58,12 @@ public class SpotifyConnectionIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup() {
+        userRepository.deleteAll();
+        userRepository.flush();
+
+        repository.deleteAll();
+        repository.flush();
+        
         // Given
         String suffix = UUID.randomUUID().toString().substring(0, 8);
 

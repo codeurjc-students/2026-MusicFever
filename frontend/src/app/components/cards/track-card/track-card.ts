@@ -18,7 +18,7 @@ import { SearchService } from '../../../services/search.services';
 @Component({
   imports: [MatIconModule, MatMenuModule, MatTooltipModule, DatePipe],
   selector: 'app-track-card',
-  styleUrl: '../cards.css',
+  styleUrls: ['../cards.css', './track-card.css'],
   templateUrl: './track-card.html',
 })
 export class TrackCard {
@@ -32,6 +32,8 @@ export class TrackCard {
   roomTrack = input<RoomTrack | null>(null);
   addTrack = output<Track>();
   deleteTrack = output<Track>();
+  blocked = input<boolean>(false);
+  updating = input<boolean>(false);
 
   /*
     Mode 1: search display
@@ -120,7 +122,7 @@ export class TrackCard {
   }
 
   goToLogin(): void {
-    this.router.navigate(['/login'], {
+    void this.router.navigate(['/login'], {
       queryParams: { returnUrl: this.router.url }
     });
   }
@@ -130,7 +132,7 @@ export class TrackCard {
 
     this.searchService.searchQuery.set(query);
 
-    this.router.navigate(['/search'], {
+    void this.router.navigate(['/search'], {
         queryParams: { search: query }
     });
   }

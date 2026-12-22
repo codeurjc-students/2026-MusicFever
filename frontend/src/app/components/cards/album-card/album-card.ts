@@ -21,7 +21,7 @@ export class AlbumCard {
 
   albumPage(){
     if (this.navigateOnSearch()){
-      this.router.navigate(['/album', this.album().id]);
+      void this.router.navigate(['/album', this.album().id]);
     }
   }
 }

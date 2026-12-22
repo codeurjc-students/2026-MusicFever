@@ -22,7 +22,7 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
 @Component({
   selector: 'email-input',
   templateUrl: './email-input.html',
-  styleUrl: './email-input.css',
+  styleUrl: '../auth-input.css',
   imports: [FormsModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
 })
 export class EmailInput {

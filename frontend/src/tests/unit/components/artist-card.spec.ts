@@ -49,7 +49,7 @@ describe('ArtistCard', () => {
     expect(element.querySelector('img').getAttribute('src'))
       .toBe('test-image.jpg');
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Artist');
   });
 

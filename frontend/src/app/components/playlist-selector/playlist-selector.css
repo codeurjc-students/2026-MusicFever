@@ -1,3 +1,5 @@
+/* Layout */
+
 :host {
     display: flex;
     flex: 1;
@@ -5,65 +7,25 @@
     align-self: stretch;
 }
 
-/* Angular Material CSS */
-mat-tab-nav-panel {
+.container {
     display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1%;
     flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 20px;
+}
+
+.container.cover {
     flex: 1;
-    height: 100%;
-}
-
-:host ::ng-deep .row-display .mat-mdc-tab-nav-bar {
-    --mat-tab-header-inactive-label-text-color: #707070;
-    --mat-tab-header-inactive-hover-label-text-color: #707070;
-    --mat-tab-header-inactive-focus-label-text-color: #707070;
-
-    --mat-tab-header-active-label-text-color: #7c3aed;
-    --mat-tab-header-active-hover-label-text-color: #7c3aed;
-    --mat-tab-header-active-focus-label-text-color: #7c3aed;
-
-    --mdc-tab-indicator-active-indicator-color: #7c3aed;
-    --mat-tab-header-active-hover-indicator-color: #7c3aed;
-    --mat-tab-header-active-focus-indicator-color: #7c3aed;
-}
-
-:host ::ng-deep .row-display .mdc-tab__text-label {
-    color: #707070 !important;
-}
-
-:host ::ng-deep .row-display .mdc-tab--active .mdc-tab__text-label {
-    color: #7c3aed !important;
-}
-
-:host ::ng-deep .row-display .mdc-tab-indicator__content--underline {
-    border-color: #7c3aed !important;
-}
-
-mat-paginator {
-    margin-top: auto;
-}
-
-button.purple-btn {
-    background-color: #7c3aed;
-    color: #fff;
-    box-shadow: none;
-    padding: 6px 15px;
+    align-self: stretch;
     height: auto;
-    border-radius: 10px;
+    min-height: 0;
+    max-height: none;
 }
 
-button.purple-btn:hover,
-button.purple-btn:focus-visible,
-button.purple-btn:active {
-    box-shadow: none;
-}
-
-button.purple-btn mat-icon {
-    color: inherit;
-    margin-inline-end: 4px;
-}
-
-/* Music Fever CSS */
 .row-display {
     display: flex;
     height: fit-content;
@@ -78,29 +40,63 @@ button.purple-btn mat-icon {
     align-items: center;
 }
 
-.container {
+/* Material tabs */
+
+mat-tab-nav-panel {
     display: flex;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 1%;
     flex-direction: column;
-    overflow-y: auto;
-    overflow-x: hidden;
-    gap: 20px;
-
-    border-radius: 18px;
-    border: 1px solid #DDD6FE;
-    background: #FFF;
-    box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
-}
-
-.container.cover {
     flex: 1;
-    align-self: stretch;
-    height: auto;
-    min-height: 0;
-    max-height: none;
+    height: 100%;
 }
+
+:host ::ng-deep .row-display .mat-mdc-tab-nav-bar {
+    --mat-tab-header-inactive-label-text-color: var(--color-text-secondary);
+    --mat-tab-header-inactive-hover-label-text-color: var(--color-text-secondary);
+    --mat-tab-header-inactive-focus-label-text-color: var(--color-text-secondary);
+
+    --mat-tab-header-active-label-text-color: var(--color-primary);
+    --mat-tab-header-active-hover-label-text-color: var(--color-primary);
+    --mat-tab-header-active-focus-label-text-color: var(--color-primary);
+
+    --mdc-tab-indicator-active-indicator-color: var(--color-primary);
+    --mat-tab-header-active-hover-indicator-color: var(--color-primary);
+    --mat-tab-header-active-focus-indicator-color: var(--color-primary);
+}
+
+:host ::ng-deep .row-display .mdc-tab__text-label {
+    color: var(--color-text-secondary) !important;
+}
+
+:host ::ng-deep .row-display .mdc-tab--active .mdc-tab__text-label {
+    color: var(--color-primary) !important;
+}
+
+:host ::ng-deep .row-display .mdc-tab-indicator__content--underline {
+    border-color: var(--color-primary) !important;
+}
+
+/* Playlist list */
+
+.playlist-list {
+    flex: 1;
+    max-height: 350px;
+}
+
+mat-paginator {
+    margin-top: auto;
+}
+
+/* Create playlist button */
+
+button.purple-btn {
+    height: 36px;
+    min-height: 36px;
+    padding: 6px 15px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+}
+
+/* Empty state */
 
 .description {
     display: block;
@@ -119,12 +115,8 @@ button.purple-btn mat-icon {
     }
 }
 
-.playlist-list {
-    flex: 1;
-    max-height: 350px;
-}
+/* Compact mode - Mode 2 */
 
-/* Compact mode (mode 2) */
 .container.cover.compact {
     flex: none;
     height: 270px;
@@ -176,4 +168,131 @@ button.purple-btn mat-icon {
 :host ::ng-deep .compact .mat-mdc-paginator-range-label {
     margin: 0 8px;
     font-size: 11px;
+}
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    :host {
+        min-width: 0;
+    }
+
+    .container {
+        padding: 10px;
+        gap: 12px;
+    }
+
+    .container:not(.compact) > .row-display {
+        flex-wrap: wrap;
+    }
+
+    nav {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #open-playlist-editor-button {
+        min-height: 36px;
+        flex-shrink: 0;
+    }
+
+    .playlist-list {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    mat-tab-nav-panel {
+        min-height: 0;
+        height: auto;
+    }
+
+    .scroll-content {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        gap: 10px;
+    }
+
+    mat-paginator {
+        flex-shrink: 0;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 768px) {
+
+    .container.cover:not(.compact) {
+        min-height: 240px;
+    }
+
+    .container:not(.compact) > .row-display {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .row-display > .gap {
+        display: none;
+    }
+
+    nav {
+        width: 100%;
+    }
+
+    nav a {
+        flex: 1;
+        min-width: 0;
+        padding: 0 8px;
+        font-size: 13px;
+    }
+
+    #open-playlist-editor-button {
+        align-self: flex-end;
+        min-height: 40px;
+    }
+
+    .empty-display {
+        flex: 1;
+        min-height: 100px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .container:not(.compact) > .row-display {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+
+    .container:not(.compact) nav {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    nav a {
+        font-size: 11px;
+        padding-inline: 4px;
+    }
+
+    #open-playlist-editor-button {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        padding: 0;
+        align-self: center;
+    }
+
+    #open-playlist-editor-button mat-icon {
+        margin: 0;
+    }
+
+    .create-playlist-label {
+        display: none;
+    }
 }

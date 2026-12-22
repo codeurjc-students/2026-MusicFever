@@ -1,0 +1,124 @@
+/* Detail page layout */
+.container {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1%;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 20px;
+}
+
+.album-container,
+.artist-container,
+.results-container {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.album-container > .row-display,
+.artist-container > .row-display {
+    flex-shrink: 0;
+}
+
+.scroll-content {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+}
+
+.row-display {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Typography */
+
+h3 {
+    color: var(--color-text-heading);
+    font-family: Inter, sans-serif;
+    font-size: 32px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}
+
+.description {
+    text-align: left;
+}
+
+/* Responsive — Tablet */
+
+@media (max-width: 1024px) {
+
+    :is(.artist-container, .album-container) {
+        min-width: 0;
+        min-height: 0;
+        padding: 10px;
+        gap: 12px;
+    }
+
+    :is(.artist-container, .album-container) > .row-display {
+        gap: 12px;
+        flex-shrink: 0;
+    }
+
+    :is(.artist-container, .album-container) .column-display {
+        flex: 1;
+        min-width: 0;
+    }
+
+    :is(.artist-container, .album-container) .column-display .row-display {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    :is(.artist-container, .album-container) .results-container {
+        padding: 8px;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    :is(.artist-container, .album-container) .scroll-content {
+        gap: 10px;
+        padding-right: 4px;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    :is(.artist-container, .album-container) > .row-display {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    :is(.artist-container, .album-container) > .row-display > img {
+        width: 90px;
+        height: 90px;
+        flex-shrink: 0;
+        object-fit: cover;
+    }
+
+    :is(.artist-container, .album-container) h3 {
+        font-size: 22px;
+        overflow-wrap: anywhere;
+    }
+
+    :is(.artist-container, .album-container) .description {
+        font-size: 13px;
+    }
+
+    :is(.artist-container, .album-container) .tab-name {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    :is(.artist-container, .album-container) .tab {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}

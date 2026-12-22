@@ -1,5 +1,6 @@
+/* Search results layout */
+
 .container {
-    /* Layout */
     display: flex;
     width: 100%;
     max-height: 495px;
@@ -7,24 +8,64 @@
     padding: 1%;
     flex-direction: column;
     overflow: hidden;
-
-    /* Style */
-    border-radius: 18px;
-    border: 1px solid #DDD6FE;
-    background: #FFF;
-    box-shadow: 0 8px 28px rgba(76, 29, 149, 0.12);
 }
 
-.scroll-content {
-    min-height: 0;
-    overflow-y: auto;
-}
+/* Back button */
 
 button.back-btn {
     width: fit-content;
     height: 32px;
-    color: #7c3aed;
-    font-family: Inter, sans-serif;
+    color: var(--color-primary);
+    font-family: var(--font-family);
     font-size: 13px;
     margin-bottom: 8px;
+}
+
+/* Responsive */
+
+@media (max-width: 1024px) {
+
+    :host {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .container {
+        min-width: 0;
+        min-height: 0;
+        max-height: min(495px, 75dvh);
+        padding: 8px;
+        gap: 8px;
+    }
+
+    app-search-bar {
+        flex-shrink: 0;
+        min-width: 0;
+    }
+
+    .scroll-content {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        gap: 10px;
+        padding-right: 4px;
+        overflow-y: auto;
+    }
+
+    .scroll-content > * {
+        flex-shrink: 0;
+        min-width: 0;
+    }
+
+    button.back-btn {
+        flex-shrink: 0;
+        margin-bottom: 0;
+    }
+
+    mat-paginator {
+        flex-shrink: 0;
+        min-width: 0;
+    }
 }

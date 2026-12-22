@@ -15,7 +15,7 @@ import { SpotifyPlaybackService } from '../../services/spotify-playback.service'
         MatProgressBarModule
     ],
     selector: 'app-player-component',
-    styleUrl: './player-component.css',
+    styleUrls: ['./player-shared.css', './player-component.css'],
     templateUrl: './player-component.html',
 })
 export class PlayerComponent {

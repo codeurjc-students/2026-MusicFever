@@ -13,13 +13,13 @@ export class RestrictedAccess {
   private readonly router = inject(Router);
 
   login(): void {
-    this.router.navigate(['/login'], {
+    void this.router.navigate(['/login'], {
       queryParams: { returnUrl: this.router.url }
     });
   }
 
   register(): void {
-    this.router.navigate(['/register'], {
+    void this.router.navigate(['/register'], {
       queryParams: { returnUrl: this.router.url }
     });
   }

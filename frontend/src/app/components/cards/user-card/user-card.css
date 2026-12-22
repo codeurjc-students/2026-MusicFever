@@ -1,0 +1,274 @@
+/* Card layout */
+.container.user-display {
+    display: grid;
+    grid-template-columns: var(
+        --user-grid-columns,
+        minmax(0, 2.5fr)
+        minmax(0, 1.5fr)
+        minmax(0, 1.5fr)
+        minmax(0, 1fr)
+        140px
+    );
+    align-items: center;
+    gap: 12px;
+}
+
+/* User identity */
+.user-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.user-picture {
+    width: 55px;
+    height: 55px;
+    border-radius: var(--radius-circle);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.user-identity .info-container {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+}
+
+.user-identity #main-name,
+.user-identity .secondary-text {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-identity #main-name {
+    font-size: 16px;
+}
+
+.user-identity .secondary-text {
+    font-size: 13px;
+}
+
+/* User role */
+.user-role {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+}
+
+.role-label {
+    color: var(--color-text-primary);
+    font-family: var(--font-family);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.role-label.admin-role {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-alpha-15);
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Music account */
+.music-status {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.music-status mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: inherit;
+}
+
+.music-status.connected {
+    color: var(--color-success);
+}
+
+/* Member since */
+.user-date {
+    color: var(--color-text-muted);
+    font-family: var(--font-family);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* Account status */
+.user-display .track-status {
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.user-display .status-dot {
+    flex-shrink: 0;
+}
+
+/* Make administrator */
+.user-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button.make-admin-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+button.make-admin-button mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    margin: 0;
+}
+
+button.make-admin-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-image: none;
+}
+
+/* Responsive — Administration cards */
+
+@media (max-width: 1024px) {
+
+    /* User cards */
+
+    .container.user-display {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .user-identity {
+        grid-column: 1 / -1;
+    }
+
+    .user-role {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .user-display .track-status {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    .user-date {
+        grid-column: 1;
+        grid-row: 3;
+        white-space: normal;
+    }
+
+    .user-actions {
+        grid-column: 2;
+        grid-row: 3;
+        justify-self: end;
+    }
+
+    .user-identity #main-name,
+    .user-identity .secondary-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .music-status {
+        white-space: normal;
+    }
+
+    /* Inbox cards */
+
+    .container.inbox-display {
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .inbox-icon {
+        grid-column: 1;
+        grid-row: 1;
+        width: 36px;
+        height: 36px;
+    }
+
+    .inbox-identity {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .inbox-content {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .inbox-message {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        white-space: normal;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+
+    .inbox-date {
+        grid-column: 1 / 3;
+        grid-row: 3;
+        white-space: normal;
+    }
+
+    .inbox-status {
+        grid-column: 1 / 3;
+        grid-row: 4;
+    }
+
+    .inbox-open-button {
+        grid-column: 3;
+        grid-row: 3 / 5;
+        justify-self: end;
+        align-self: end;
+    }
+}
+
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
+    .container.user-display,
+    .container.inbox-display {
+        padding: 10px;
+    }
+
+    .user-picture {
+        width: 40px;
+        height: 40px;
+    }
+
+    .make-admin-button,
+    .inbox-open-button {
+        min-height: 36px;
+        font-size: 12px;
+    }
+}

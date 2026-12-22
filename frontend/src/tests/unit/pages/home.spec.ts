@@ -94,7 +94,7 @@ describe('Home', () => {
   });
 
   it('should navigate to player when clicking Open Player', () => {
-    const buttons = fixture.nativeElement.querySelectorAll('#action-button');
+    const buttons = fixture.nativeElement.querySelectorAll('.action-button');
 
     buttons[1].click();
 
@@ -102,7 +102,7 @@ describe('Home', () => {
   });
 
   it('should navigate to stats when clicking View Stats', () => {
-    const buttons = fixture.nativeElement.querySelectorAll('#action-button');
+    const buttons = fixture.nativeElement.querySelectorAll('.action-button');
 
     buttons[2].click();
 

@@ -481,7 +481,7 @@ public class RoomSystemTest {
                 By.className("empty-queue")));
 
         assertThat(emptyQueue.findElement(By.className("title")).getText()).isEqualTo("Empty queue!");
-        assertThat(webDriver.findElement(By.cssSelector(".queue-header #tab-name")).getText()).isEqualTo("0 songs");
+        assertThat(webDriver.findElement(By.cssSelector(".queue-header .tab-name")).getText()).isEqualTo("0 songs");
         checkQueue(webDriver, List.of());
     }
 
@@ -517,10 +517,10 @@ public class RoomSystemTest {
 
         getWait(webDriver).until(
             ExpectedConditions.textToBePresentInElementLocated(
-                    By.cssSelector(".queue-header #tab-name"),
+                    By.cssSelector(".queue-header .tab-name"),
                     expectedTracks.size() + " songs"));
 
-        assertThat(webDriver.findElement(By.cssSelector(".queue-header #tab-name")).getText()).isEqualTo(expectedTracks.size() + " songs");
+        assertThat(webDriver.findElement(By.cssSelector(".queue-header .tab-name")).getText()).isEqualTo(expectedTracks.size() + " songs");
     }
 
     private void selectAddMode(String mode) {
@@ -631,7 +631,7 @@ public class RoomSystemTest {
                             + username + "']]")));
 
         assertThat(participantCard.findElement(By.id("main-name")).getText()).isEqualTo(username);
-        assertThat(participantCard.findElement(By.id("tab-name")).getText()).isEqualTo(userType);
+        assertThat(participantCard.findElement(By.className("tab-name")).getText()).isEqualTo(userType);
     }
 
     private void checkHistoryTrack(WebElement trackCard, String expectedName, String state) {
@@ -642,7 +642,7 @@ public class RoomSystemTest {
         assertThat(trackName.getText()).isEqualTo(expectedName);
 
         // Check the playback state
-        WebElement trackState = trackCard.findElement(By.id("tab-name"));
+        WebElement trackState = trackCard.findElement(By.className("tab-name"));
 
         wait.until(ExpectedConditions.textToBePresentInElement(trackState, state));
         assertThat(trackState.getText()).isEqualTo(state);
@@ -1038,7 +1038,7 @@ public class RoomSystemTest {
         assertThat(rooms).hasSize(1);
         assertThat(rooms.get(0).findElement(By.id("main-name")).getText()).isEqualTo("Room " + code);
 
-        WebElement roomRole = rooms.get(0).findElement(By.id("tab-name"));
+        WebElement roomRole = rooms.get(0).findElement(By.className("tab-name"));
         wait.until(ExpectedConditions.textToBePresentInElement(roomRole, "HOST"));
         assertThat(roomRole.getText()).isEqualTo("HOST");
 

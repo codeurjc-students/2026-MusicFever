@@ -15,7 +15,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
     ReactiveFormsModule
   ],
   templateUrl: './password-input.html',
-  styleUrl: './password-input.css'
+  styleUrl: '../auth-input.css',
 })
 export class PasswordInput {
   label = input('Password')

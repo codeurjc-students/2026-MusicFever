@@ -2,7 +2,11 @@
     [class.selectable]="mode() === 2"
     [class.compact]="mode() === 2"
     [class.selected]="mode() === 2 && selected()"
-    (click)="mode() === 2 ? selectPlaylist() : null">
+    [attr.tabindex]="mode() === 2 ? 0 : null"
+    [attr.role]="mode() === 2 ? 'button' : null"
+    (click)="mode() === 2 ? selectPlaylist() : null"
+    (keydown.enter)="mode() === 2 ? selectPlaylist() : null"
+    (keydown.space)="mode() === 2 ? selectPlaylist() : null">
 
     <div class="column-display">
         <img [src]="playlist().image || '/image_not_found.png'" alt="">
@@ -12,7 +16,7 @@
 
             @if (mode() === 1) {
                 <div class="row-display">
-                    <p id="secondary-text">{{ playlist().size }} tracks</p>
+                    <p class="secondary-text">{{ playlist().size }} tracks</p>
                 </div>
             }
         </div>
@@ -25,9 +29,11 @@
                     <mat-icon>play_arrow</mat-icon>
                 </button>
 
-                <button class="bubble" (click)="edit()">
-                    <mat-icon>edit</mat-icon>
-                </button>
+                @if (!adminPlaylist()){
+                    <button class="bubble" (click)="edit()">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                }
             </div>
         }
     </div>

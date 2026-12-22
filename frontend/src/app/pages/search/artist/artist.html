@@ -4,7 +4,7 @@
         <p>Fetching external data…</p>
     </div>
 } @else if (artist()) {
-    <div class="container artist-container">
+    <div class="container results-container mf-panel">
         <div class="row-display">
             <img [src]="artist()?.bigImage" alt="Artist image">
             <div class="column-display">
@@ -17,7 +17,7 @@
                     @for (genre of artist()!.genres; track genre) {
                         @if (genre != null) {
                             <div class="tab">
-                                <p id="tab-name">{{ genre }}</p>
+                                <p class="tab-name">{{ genre }}</p>
                             </div>
                         }
                     }
@@ -25,7 +25,7 @@
             </div>
         </div>
 
-        <mat-tab-group [dynamicHeight]="true" 
+        <mat-tab-group [dynamicHeight]="false" 
             mat-stretch-tabs="false"
             mat-align-tabs="start" 
             (selectedTabChange)="onTabChange($event.index)"

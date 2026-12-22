@@ -63,6 +63,15 @@ public class QueueIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup(){
+        userRepository.deleteAll();
+        userRepository.flush();
+
+        trackRepository.deleteAll();
+        trackRepository.flush();
+
+        queueRepository.deleteAll();
+        queueRepository.flush();
+
         // Given
         TrackQueue queue = queueRepository.save(new TrackQueue());
 

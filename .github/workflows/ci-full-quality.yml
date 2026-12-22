@@ -1,6 +1,7 @@
 name: Full Quality Check
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -33,6 +34,8 @@ jobs:
     steps:
       # Checkout
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Set up
       - name: Set up JDK 21
@@ -123,13 +126,12 @@ jobs:
 
       - name: Show backend logs on failure
         if: failure()
-        working-directory: backend/music-fever
-        run: tail -n 500 backend.log
+        run: cat backend/music-fever/backend.log
 
       # System
       - name: Start frontend
         working-directory: frontend
-        run: nohup npm start -- --host 0.0.0.0 > frontend.log 2>&1 &
+        run: nohup npm start -- --configuration system --host 0.0.0.0 > frontend.log 2>&1 &
 
       - name: Wait for frontend
         run: |
@@ -148,6 +150,18 @@ jobs:
       - name: Run system tests with Selenium
         working-directory: backend/music-fever
         run: mvn test -Dgroups=system -Dtest.excludedGroups=
+
+      # Sonar
+      - name: Verify coverage reports
+        run: |
+          ls -lh backend/music-fever/target/site/jacoco/jacoco.xml
+          ls -lh frontend/coverage/frontend/lcov.info
+
+      - name: Prepare dependencies for SonarQube
+        working-directory: backend/music-fever
+        run: |
+          mvn -B dependency:copy-dependencies -DincludeScope=compile -DoutputDirectory=target/sonar-libs
+          mvn -B dependency:copy-dependencies -DincludeScope=test -DoutputDirectory=target/sonar-test-libs
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v6

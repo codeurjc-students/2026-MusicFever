@@ -8,6 +8,7 @@ import { SpotifyPlaybackService } from './spotify-playback.service';
 import { SpotifyService } from './spotify.services';
 import { RoomPlayerStateService } from './room-player-state.services';
 import { LOCAL_ERROR_CODES } from '../interceptors/error.interceptor';
+import { environment } from '../../environments/environment';
 
 interface Request {
   username: string | null;
@@ -26,11 +27,11 @@ interface AuthResponse {
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://127.0.0.1:8443/api/v1/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly spotifyPlaybackService = inject(SpotifyPlaybackService);
   private readonly roomPlayerState = inject(RoomPlayerStateService);
 
-  private _currentUser = signal<ActiveUser | null>(null);
+  private readonly _currentUser = signal<ActiveUser | null>(null);
   currentUser = this._currentUser.asReadonly();
 
   router = inject(Router);
@@ -53,8 +54,8 @@ export class AuthService {
 
   getCurrentUser() {
     return this.http.get<ActiveUser | null>(
-        `${this.apiUrl}/me`,
-        { withCredentials: true }
+      `${this.apiUrl}/me`,
+      { withCredentials: true }
     );
   }
 
@@ -67,7 +68,9 @@ export class AuthService {
 
     const session = ++this.playbackSession;
 
-    this.spotifyPlaybackService.disconnect();
+    this.spotifyPlaybackService.setPlaybackUser(
+      user?.username ?? null
+    );
     this.spotifyPlaybackService.activeRoomId.set(null);
     this.roomPlayerState.reset();
     this.spotifyPlaybackService.activeRoomRole.set(null);
@@ -113,7 +116,7 @@ export class AuthService {
 
   logout() {
     this.playbackSession++;
-    this.spotifyPlaybackService.disconnect();
+    this.spotifyPlaybackService.setPlaybackUser(null);
 
     this.http.post<AuthResponse>(
       `${this.apiUrl}/logout`,

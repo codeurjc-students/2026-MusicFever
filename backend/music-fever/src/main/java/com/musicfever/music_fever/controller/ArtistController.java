@@ -15,7 +15,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-
 @RestController 
 @Tag(name = "Artists", description = "Endpoints for managing artists")
 @RequestMapping("/api/v1/artists/{id}")

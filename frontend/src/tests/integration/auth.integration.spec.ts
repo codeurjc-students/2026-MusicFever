@@ -15,12 +15,16 @@ describe('AuthService Integration', () => {
 
     const user: ActiveUser = {
         username: 'Test user',
-        profilePicture: 'test-user.jpg'
+        email: "Test Email",
+        profilePicture: 'test-user.jpg',
+        isAdmin: false
     };
 
     const secondUser: ActiveUser = {
         username: 'Second user',
-        profilePicture: 'second-user.jpg'
+        email: "Second email",
+        profilePicture: 'second-user.jpg',
+        isAdmin: false
     };
 
     beforeEach(() => {

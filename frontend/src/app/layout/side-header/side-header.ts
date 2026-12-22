@@ -4,10 +4,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 import { MenuItem } from '../../components/menu-item/menu-item';
 import { AuthService } from '../../services/auth.services';
 import { SearchService } from '../../services/search.services';
+import { MatDialog } from '@angular/material/dialog';
+import { ContactDialog, ContactUser } from '../../components/dialogs/contact-dialog/contact-dialog';
 
 @Component({
   selector: 'app-side-header',
@@ -21,6 +24,12 @@ export class SideHeader {
   authService = inject(AuthService);
   searchService = inject(SearchService);
   readonly encodeURIComponent = encodeURIComponent;
+  readonly isMobile = toSignal(
+    inject(BreakpointObserver)
+      .observe('(max-width: 1024px)')
+      .pipe(map(result => result.matches)),
+    { initialValue: false }
+  );
 
   isSearchPage = toSignal(
     this.router.events.pipe(
@@ -38,25 +47,31 @@ export class SideHeader {
   );
 
   login() {
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 
   register() {
-    this.router.navigate(['/register']);
+    void this.router.navigate(['/register']);
   }
 
   howItWorks() {
-    this.router.navigate(['/info']);
+    void this.router.navigate(['/info']);
   }
 
-  contactUs() {
-    // Pending implementation
+  private readonly dialog = inject(MatDialog);
+  contactUs(user: ContactUser | null): void {
+    this.dialog.open(ContactDialog, {
+      width: '500px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: user
+    });
   }
 
   readonly isProfileActive = isActive('/profile', this.router);
   
   profile() {
-    this.router.navigate(['/profile']);
+    void this.router.navigate(['/profile']);
   }
 
   ngOnInit(): void {

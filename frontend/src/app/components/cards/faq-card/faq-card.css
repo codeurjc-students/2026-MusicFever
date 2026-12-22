@@ -1,0 +1,116 @@
+/* FAQ layout */
+.shift-left {
+    justify-content: left;
+}
+
+.question,
+.answer {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-style: normal;
+    line-height: normal;
+}
+
+.question {
+    color: var(--color-text-primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.answer {
+    text-align: left;
+    color: var(--color-text-subtle);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+/* Editing mode */
+.container:has(input.question) .info-container {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+input.question,
+textarea.answer {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-faq-input-background);
+    border: 1.5px solid var(--color-primary-alpha-35);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+input.question:focus,
+textarea.answer:focus {
+    border-color: var(--color-primary);
+}
+
+textarea.answer {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Actions */
+.actions {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.actions .purple-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background-image: none;
+}
+
+.visibility-toggle,
+.delete-faq-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Visibility */
+.visibility-toggle mat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.visibility-toggle:hover {
+    background-image: none;
+    opacity: 0.75;
+}
+
+/* Delete */
+.delete-faq-button mat-icon {
+    color: var(--color-primary);
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    transition: color 0.2s ease;
+}
+
+.delete-faq-button:hover {
+    background-image: none;
+}
+
+.delete-faq-button:hover mat-icon {
+    color: var(--color-danger);
+}

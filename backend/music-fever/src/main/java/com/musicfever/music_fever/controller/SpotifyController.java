@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import com.musicfever.music_fever.dto.api.spotify.SpotifyPlaybackRequest;
@@ -26,6 +27,9 @@ public class SpotifyController {
     private final UserTokenService userTokenService;
     private final UserRepository userRepository;
     private final SpotifyPlaybackService spotifyPlaybackService;
+
+    @Value("${musicfever.frontend.url:http://localhost:4200}")
+    private String frontendUrl = "http://localhost:4200";
 
     public SpotifyController(UserTokenService userTokenService, UserRepository userRepository, SpotifyPlaybackService spotifyPlaybackService) {
         this.userTokenService = userTokenService;
@@ -62,7 +66,7 @@ public class SpotifyController {
         userTokenService.connectSpotify(user, code, state);
 
         return ResponseEntity.status(HttpStatus.SEE_OTHER)
-            .location(URI.create("http://localhost:4200/profile"))
+            .location(URI.create(frontendUrl + "/profile"))
             .cacheControl(CacheControl.noStore())
             .header("Referrer-Policy", "no-referrer")
             .build();

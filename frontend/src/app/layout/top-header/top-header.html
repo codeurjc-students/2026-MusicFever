@@ -1,6 +1,60 @@
 <div class="container">
-    @if (authService.currentUser()) {
-        <app-mini-player />
+    @if (authService.currentUser(); as user) {
+        <button class="mobile-only mobile-profile"
+                type="button"
+                aria-label="Profile"
+                (click)="profile()">
+
+            @if (user.profilePicture) {
+                <img [src]="user.profilePicture"
+                     alt="Profile picture">
+            } @else {
+                <mat-icon>person</mat-icon>
+            }
+
+        </button>
+
+        <app-mini-player/>
+    } @else {
+        <button class="mobile-only mobile-profile"
+                type="button"
+                aria-label="Account"
+                [matMenuTriggerFor]="accountMenu">
+            <mat-icon>person</mat-icon>
+        </button>
     }
-    <app-search-bar></app-search-bar>
+
+    <app-search-bar/>
+
+    <button class="mobile-only mobile-menu"
+            type="button"
+            aria-label="More options"
+            [matMenuTriggerFor]="moreMenu">
+        <mat-icon>more_vert</mat-icon>
+    </button>
+
 </div>
+
+<mat-menu #accountMenu="matMenu">
+    <button mat-menu-item (click)="login()">
+        <mat-icon>login</mat-icon>
+        <span>Log In</span>
+    </button>
+
+    <button mat-menu-item (click)="register()">
+        <mat-icon>person_add</mat-icon>
+        <span>Register</span>
+    </button>
+</mat-menu>
+
+<mat-menu #moreMenu="matMenu">
+    <button mat-menu-item (click)="howItWorks()">
+        <mat-icon>info_outline</mat-icon>
+        <span>How it works</span>
+    </button>
+
+    <button mat-menu-item (click)="contactUs()">
+        <mat-icon>mail_outline</mat-icon>
+        <span>Contact us</span>
+    </button>
+</mat-menu>

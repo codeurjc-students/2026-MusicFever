@@ -463,7 +463,7 @@ public class PlayerSystemTest {
         // Create a playlist with two tracks
         List<String> playlistTracks = createPlaylistWithTracks();
         WebElement playlistCard = getPersonalPlaylist();
-        assertThat(playlistCard.findElement(By.id("secondary-text")).getText()).isEqualTo("2 tracks");
+        assertThat(playlistCard.findElement(By.className("secondary-text")).getText()).isEqualTo("2 tracks");
 
         // Play the playlist from My Playlists
         clickCardButton(playlistCard, "play_arrow");

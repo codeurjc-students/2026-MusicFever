@@ -9,7 +9,7 @@ import { Player } from './pages/player/player';
 import { Rooms } from './pages/rooms/room-lobby/rooms';
 import { Stats } from './pages/stats/stats';
 import { Search } from './pages/search/search';
-import { Faq } from './pages/faq/faq';
+import { FaqUI } from './pages/faq/faq';
 import { Privacy } from './pages/legal/privacy/privacy';
 import { Terms } from './pages/legal/terms/terms';
 import { Info } from './pages/info/info';
@@ -21,6 +21,7 @@ import { roomGuard } from './guards/room-guard';
 import { Overview } from './pages/rooms/room-overview/overview';
 import { ErrorPage } from './pages/error/error';
 import { authGuard } from './guards/auth-guard';
+import { AdminPortal } from './pages/admin-portal/admin-portal';
 
 export const routes: Routes = [
   {
@@ -32,6 +33,7 @@ export const routes: Routes = [
       { path: 'info', component: Info},
       { path: 'search', component: Search },
       { path: 'profile', component: Profile, canActivate: [authGuard] },
+      { path: 'admin-portal', component: AdminPortal, canActivate: [authGuard] },
       { path: 'artist/:id', component: ArtistPage },
       { path: 'album/:id', component: AlbumPage },
       { path: 'player', component: Player },
@@ -40,7 +42,7 @@ export const routes: Routes = [
       { path: 'rooms', component: Rooms, canActivate: [roomGuard] },
       { path: 'rooms/:code', component: Overview, data: { hideTopHeader: true, hideFooter: true } },
       { path: 'stats', component: Stats },
-      { path: 'faq', component: Faq },
+      { path: 'faq', component: FaqUI },
       { path: 'privacy', component: Privacy },
       { path: 'terms', component: Terms }
     ]

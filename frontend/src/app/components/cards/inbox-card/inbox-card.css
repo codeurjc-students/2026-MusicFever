@@ -1,0 +1,160 @@
+/* Card layout */
+.container.inbox-display {
+    display: grid;
+    grid-template-columns:
+        40px
+        minmax(0, 1.5fr)
+        minmax(0, 3fr)
+        110px
+        100px
+        90px;
+
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    font-family: var(--font-family);
+}
+
+/* Email icon */
+.inbox-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: none;
+    background-color: var(--color-primary-alpha-15);
+}
+
+.inbox-icon mat-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+    color: var(--color-primary);
+}
+
+/* User identity */
+.inbox-identity {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.inbox-identity #main-name,
+.inbox-identity .secondary-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inbox-identity #main-name {
+    font-size: 14px;
+    max-width: 100%;
+}
+
+.inbox-identity .secondary-text {
+    font-size: 12px;
+}
+
+.inbox-identity .row-display {
+    min-width: 0;
+}
+
+/* Unread message */
+.unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-circle);
+    background-color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.container.inbox-display.unread {
+    border-color: var(--color-primary);
+}
+
+/* Message content */
+.inbox-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.inbox-category {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 3px 8px;
+
+    border-radius: 6px;
+    background-color: var(--color-primary-alpha-15);
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.inbox-message {
+    margin: 0;
+    color: var(--color-text-subtle);
+    font-size: 12px;
+    font-weight: 400;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Date */
+.inbox-date {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Message status */
+.inbox-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.inbox-status .status-dot {
+    flex-shrink: 0;
+}
+
+.inbox-status.new {
+    color: var(--color-primary);
+}
+
+.inbox-status.in-progress {
+    color: var(--color-warning);
+}
+
+.inbox-status.resolved {
+    color: var(--color-success);
+}
+
+/* Open message */
+button.inbox-open-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+button.inbox-open-button mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    margin: 0;
+}

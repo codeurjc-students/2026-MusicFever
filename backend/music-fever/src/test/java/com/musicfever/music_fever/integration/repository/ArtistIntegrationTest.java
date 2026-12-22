@@ -63,6 +63,15 @@ public class ArtistIntegrationTest extends PostgresTestBase {
 
     @BeforeEach
     void setup() {
+        repository.deleteAll();
+        repository.flush();
+
+        albumRepository.deleteAll();
+        albumRepository.flush();
+
+        trackRepository.deleteAll();
+        trackRepository.flush();
+
         // Given
         artistsTest = new Artist[] {
             repository.save(createArtist("artist-1", "Midnight Echo")),

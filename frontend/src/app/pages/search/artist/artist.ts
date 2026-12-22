@@ -14,7 +14,7 @@ import { TrackCard } from '../../../components/cards/track-card/track-card';
 @Component({
   imports: [MatTabsModule, MatPaginatorModule, MatProgressSpinnerModule, AlbumCard, TrackCard],
   selector: 'app-artist',
-  styleUrl: './artist.css',
+  styleUrls: ['../detail-page.css', './artist.css'],
   templateUrl: './artist.html',
 })
 export class ArtistPage {

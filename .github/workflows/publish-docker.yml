@@ -1,0 +1,196 @@
+name: Docker Continuous Delivery
+
+on:
+  push:
+    branches:
+      - main
+
+  release:
+    types: [published]
+
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit SHA (leave empty for the latest commit)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-publish-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+env:
+  IMAGE_REPOSITORY: armiiin13/musicfever
+  COMPOSE_REPOSITORY: armiiin13/musicfever-compose
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine publication tags
+        id: metadata
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import os
+          import re
+          import json
+          import subprocess
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          event = os.environ["GITHUB_EVENT_NAME"]
+          ref = os.environ["GITHUB_REF_NAME"]
+
+          if event == "push":
+              tags = ["dev"]
+
+          elif event == "release":
+              if not re.fullmatch(r"\d+\.\d+(\.\d+)?", ref):
+                  raise SystemExit("Invalid release tag")
+
+              version = ref + ".0" if ref.count(".") == 1 else ref
+
+              pom = ET.parse("backend/music-fever/pom.xml")
+              namespace = {"m": "http://maven.apache.org/POM/4.0.0"}
+
+              backend_version = pom.find("m:version", namespace).text
+
+              frontend_version = json.loads(
+                  Path("frontend/package.json").read_text()
+              )["version"]
+
+              if backend_version != version or frontend_version != version:
+                  raise SystemExit("Release versions do not match")
+
+              compose = Path("docker/docker-compose.yml").read_text()
+
+              match = re.search(
+                  r"(?m)^\s*image:\s*armiiin13/musicfever:([^\s]+)",
+                  compose
+              )
+
+              if not match:
+                  raise SystemExit("Application image not found")
+
+              compose_tag = match.group(1)
+
+              valid_tags = [ref, version]
+
+              if version.endswith(".0"):
+                  valid_tags.append(version.rsplit(".", 1)[0])
+
+              if compose_tag not in valid_tags:
+                  raise SystemExit("Docker Compose version does not match")
+
+              tags = list(dict.fromkeys([
+                  ref, version, compose_tag, "latest"
+              ]))
+
+          elif event == "workflow_dispatch":
+              if os.environ["GITHUB_REF_TYPE"] != "branch":
+                  raise SystemExit("Select a branch")
+
+              subprocess.run(
+                  ["git", "merge-base", "--is-ancestor",
+                   "HEAD", os.environ["GITHUB_SHA"]],
+                  check=True
+              )
+
+              branch = re.sub(
+                  r"[^a-zA-Z0-9_.-]+", "-", ref
+              ).strip(".-")[:90]
+
+              timestamp = datetime.now(timezone.utc).strftime(
+                  "%Y%m%d-%H%M%S"
+              )
+
+              commit = subprocess.check_output(
+                  ["git", "rev-parse", "--short=8", "HEAD"],
+                  text=True
+              ).strip()
+
+              tags = [f"{branch}-{timestamp}-{commit}"]
+
+          else:
+              raise SystemExit("Unsupported event")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("tags=" + " ".join(tags) + "\n")
+
+          print("Publication tags:", ", ".join(tags))
+          PY
+
+      - name: Set up Docker Compose
+        uses: docker/setup-compose-action@v2
+        with:
+          version: latest
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -f docker/Dockerfile \
+            --label org.opencontainers.image.revision="$(git rev-parse HEAD)" \
+            -t musicfever-build:local .
+
+      - name: Publish Docker images
+        env:
+          TAGS: ${{ steps.metadata.outputs.tags }}
+        run: |
+          for TAG in $TAGS; do
+            docker tag musicfever-build:local "$IMAGE_REPOSITORY:$TAG"
+            docker push "$IMAGE_REPOSITORY:$TAG"
+          done
+
+      - name: Publish Docker Compose OCI artifacts
+        env:
+          TAGS: ${{ steps.metadata.outputs.tags }}
+        run: |
+          set -euo pipefail
+
+          if grep -Eq '^[[:space:]]*(env_file|secrets|configs|include|extends):' docker/docker-compose.yml; then
+            echo "Unsafe external configuration in Docker Compose"
+            exit 1
+          fi
+
+          unset SSL_KEYSTORE_PASSWORD SSL_KEY_PASSWORD
+          unset SPOTIFY_CLIENT_ID SPOTIFY_CLIENT_SECRET
+          unset SPOTIFY_TOKEN_ENCRYPTION_KEY SPOTIFY_REDIRECT_URI
+          unset LASTFM_API_KEY
+          unset POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD
+          unset DEMO_USER_PASSWORD DEMO_ADMIN_PASSWORD
+
+          EMPTY_ENV="$RUNNER_TEMP/publish.env"
+          COMPOSE_FILE="$RUNNER_TEMP/musicfever-compose.yml"
+
+          touch "$EMPTY_ENV"
+
+          for TAG in $TAGS; do
+            sed -E \
+              "s|image: $IMAGE_REPOSITORY:[^[:space:]]+|image: $IMAGE_REPOSITORY:$TAG|" \
+              docker/docker-compose.yml > "$COMPOSE_FILE"
+
+            docker compose \
+              --env-file "$EMPTY_ENV" \
+              -f "$COMPOSE_FILE" \
+              publish --with-env --yes \
+              "$COMPOSE_REPOSITORY:$TAG"
+          done

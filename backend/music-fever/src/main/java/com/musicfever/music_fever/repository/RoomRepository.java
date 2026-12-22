@@ -19,4 +19,5 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     boolean existsByCodeAndParticipants_GuestToken(String code, String guestToken);
     Optional<Room> findByParticipants_GuestTokenAndParticipants_ConnectedIsTrueAndState(String guestToken, RoomState state);
     List<Room> findByParticipants_UsernameOrderByCreatedAt(String username);
+    int countByState(RoomState state);
 }

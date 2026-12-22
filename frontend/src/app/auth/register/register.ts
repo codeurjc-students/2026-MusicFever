@@ -25,7 +25,7 @@ import { UsernameInput } from '../components/username-input/username-input';
     ReactiveFormsModule,
   ],
   selector: 'app-login',
-  styleUrl: './register.css',
+  styleUrls: ['../auth.css', './register.css'],
   templateUrl: './register.html',
 })
 export class Register {
@@ -81,7 +81,7 @@ export class Register {
             this.authService.setCurrentUser(user);
 
             const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-            this.router.navigateByUrl(returnUrl || '/');
+            void this.router.navigateByUrl(returnUrl || '/');
           },
           error: err => {
             this.errorMessage.set(err.error?.message ?? err.message);

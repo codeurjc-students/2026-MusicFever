@@ -10,9 +10,9 @@
                 {{ track().name }}
             </p>
             <div class="row-display">
-                <p id="secondary-text"> {{ track().album.name }}</p>
-                <p id="secondary-text"> · </p>
-                <p id="secondary-text">
+                <p class="secondary-text"> {{ track().album.name }}</p>
+                <p class="secondary-text"> · </p>
+                <p class="secondary-text">
                     @for (artist of track().album.artists; track artist.id; let last = $last) {
                         {{ artist.name }}{{ last ? '' : ', ' }}
                     }
@@ -70,7 +70,7 @@
 
             <div class="tab-layout">
                 <div class="tab">
-                    <p id="tab-name">Track</p>
+                    <p class="tab-name">Track</p>
                 </div>
             </div>
         } @else if(mode() === 3 || mode() === 5){
@@ -104,13 +104,41 @@
                     </button>
 
                     <div class="tab">
-                        <p id="tab-name">
+                        <p class="tab-name">
                             {{ song.playedAt ? 'Played' : 'Not Played' }}
                         </p>
                     </div>
 
                 </div>
             }
+        } @else if (mode() === 7) {
+            <div class="moderation-details">
+
+                <div class="track-status"
+                    [class.blocked]="blocked()"
+                    [class.available]="!blocked()">
+
+                    <span class="status-dot"></span>
+                    {{ blocked() ? 'Blocked' : 'Available' }}
+
+                </div>
+
+                <button class="moderation-button"
+                        [class.unblock-button]="blocked()"
+                        [class.block-button]="!blocked()"
+                        [disabled]="updating()"
+                        (click)="emitTrack()"
+                        [matTooltip]="blocked() ? 'Unblock track' : 'Block track'">
+
+                    <mat-icon>
+                        {{ blocked() ? 'lock_open' : 'block' }}
+                    </mat-icon>
+
+                    {{ blocked() ? 'Unblock' : 'Block' }}
+
+                </button>
+
+            </div>
         }
     </div>
 </div>

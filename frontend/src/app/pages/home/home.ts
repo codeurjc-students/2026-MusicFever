@@ -27,22 +27,22 @@ export class Home {
   }
 
   player(): void {
-    this.router.navigate(['/player']);
+    void this.router.navigate(['/player']);
   }
 
   stats(): void {
-    this.router.navigate(['/stats']);
+    void this.router.navigate(['/stats']);
   }
 
   rooms(): void {
-    this.router.navigate(['/rooms']);
+    void this.router.navigate(['/rooms']);
   }
 
   createRoom(): void {
-    this.router.navigate(['/rooms']);
+    void this.router.navigate(['/rooms']);
   }
 
   joinRoom(): void {
-    this.router.navigate(['/rooms']);
+    void this.router.navigate(['/rooms']);
   }
 }

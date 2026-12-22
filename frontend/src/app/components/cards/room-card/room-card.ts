@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 @Component({
   imports: [MatButtonModule, MatIconModule],
   selector: 'app-room-card',
-  styleUrl: '../cards.css',
+  styleUrls: ['../cards.css', './room-card.css'],
   templateUrl: './room-card.html',
 })
 export class RoomCard {

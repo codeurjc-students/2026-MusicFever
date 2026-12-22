@@ -9,7 +9,7 @@
 
 <div class="sep"></div>
 
-<div class="content">
+<div class="content mf-panel">
     <div class="row-layout">
         <div id="info-layout">
             <h4>What is a Room?</h4>
@@ -117,10 +117,10 @@
             <mat-icon>warning</mat-icon>
             <p class="title">Spotify Premium required</p>
         </div>
-        <p style="color: #756A7D;" class="description justify">To create a room, the host must have a linked Spotify Premium account. You can link your account from your profile settings or when creating a room.</p>
-        <p style="color: #756A7D;" class="description justify">This is also required for all registered users that wants to listen to music (individually) on the Music Fever app.</p>
+        <p style="color: var(--color-text-requirement);" class="description justify">To create a room, the host must have a linked Spotify Premium account. You can link your account from your profile settings or when creating a room.</p>
+        <p style="color: var(--color-text-requirement);" class="description justify">This is also required for all registered users that wants to listen to music (individually) on the Music Fever app.</p>
     </div>
-    <p class="more-info">Need help? View the <a href="">FAQ</a> or <a href="">contact us</a>.</p>
+    <p class="more-info">Need help? View the <a href="/faq">FAQ</a> or <a (click)="contactUs(authService.currentUser())">contact us</a>.</p>
 </div>
 
 <div class="sep"></div>
@@ -167,7 +167,7 @@
 
 <div class="content" style="gap: clamp(1px, 1vh, 5px);">
     <h4>More than rooms</h4>
-    <p class="description">Discover everything else you can do with Music Fever</p>
+    <p class="description justify">Discover everything else you can do with Music Fever</p>
 
     <div class="row-layout">
         <div class="mini-card">
@@ -233,9 +233,9 @@
 <div class="card">
     <div class="row-layout">
         <div class="title-layout">
-            <p class="main-info" style="color: #4B365B;">You bring the people. Music Fever builds the queue.</p>
+            <p class="main-info" style="color: var(--color-text-highlight);">You bring the people. Music Fever builds the queue.</p>
             <div class="sep"></div>
-            <p class="description" style="color: #4B365B;">Create a room and start building the soundtrack together</p>
+            <p class="description" style="color: var(--color-text-highlight);">Create a room and start building the soundtrack together</p>
         </div>
         <div class="gap"></div>
         <div class="button-row">

@@ -1,3 +1,4 @@
+/* Footer layout */
 
 .container {
     display: flex;
@@ -7,8 +8,10 @@
     padding: 2%;
     width: 100%;
     box-sizing: border-box;
-    background: #F3E8FF;
+    background: var(--color-surface-primary);
 }
+
+/* Application name */
 
 #left-layout {
     display: flex;
@@ -17,11 +20,13 @@
 
 #app-name {
     margin: 0;
-    color: #756F7D;
-    font-family: Inter, sans-serif;
+    color: var(--color-footer-copyright);
+    font-family: var(--font-family);
     font-size: 12px;
     font-weight: 500;
 }
+
+/* Navigation links */
 
 #center-layout {
     display: flex;
@@ -31,11 +36,13 @@
 }
 
 #center-layout a {
-    color: #6F6878;
-    font-family: Inter, sans-serif;
+    color: var(--color-footer-link);
+    font-family: var(--font-family);
     font-size: 16px;
     font-weight: 400;
 }
+
+/* External services */
 
 #right-frame {
     display: flex;
@@ -52,13 +59,16 @@
 
 #apis-text {
     margin: 0;
-    color: #707070;
-    font-family: Inter, sans-serif;
+    color: var(--color-text-secondary);
+    font-family: var(--font-family);
     font-size: 10px;
     white-space: nowrap;
 }
 
-#spotify_logo, #apple_logo {
+#spotify_logo,
+#apple_logo {
+    width: 60px;
+    height: 20px;
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
@@ -66,16 +76,14 @@
 }
 
 #spotify_logo {
-    width: 60px;
-    height: 20px;
     background-image: url("/spotify_logo.png");
 }
 
 #apple_logo {
-    width: 60px;
-    height: 20px;
     background-image: url("/apple_logo.webp");
 }
+
+/* Social media */
 
 #app-icons {
     display: flex;
@@ -83,68 +91,77 @@
     gap: 10px;
 }
 
-#github, #ig {
+#github,
+#ig {
     width: 20px;
     height: 20px;
     display: block;
 }
 
+/* Responsive — Tablet */
 
 @media (max-width: 1024px) {
+
     .container {
         flex-wrap: wrap;
-        gap: 25px;
+        justify-content: center;
+        gap: 12px;
+        padding: 12px;
     }
 
     #right-frame {
         width: 100%;
-        align-items: flex-start;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
     }
 }
 
-@media (max-width: 700px) {
+/* Responsive — Mobile */
+
+@media (max-width: 600px) {
+
     .container {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 20px;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
     }
 
-    #left-layout, #center-layout, #right-frame {
+    #left-layout,
+    #center-layout,
+    #right-frame {
         width: 100%;
-        align-items: flex-start;
-        justify-content: flex-start;
+        justify-content: center;
     }
 
     #center-layout {
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
         white-space: normal;
     }
 
-    #right-frame {
-        gap: 15px;
-    }
-
-    #external-apis {
-        flex-wrap: wrap;
-        justify-content: flex-start;
-    }
-
-    #app-icons {
-        justify-content: flex-start;
-    }
-}
-
-@media (max-width: 600px) {
-    .container {
-        padding: 25px 15px;
+    #center-layout a {
+        font-size: 13px;
     }
 
     #app-name {
-        font-size: 16px;
+        font-size: 12px;
     }
 
-    #center-layout a, #apis-text {
-        font-size: 14px;
+    #external-apis {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #apis-text {
+        font-size: 10px;
+    }
+
+    #app-icons {
+        gap: 8px;
     }
 }

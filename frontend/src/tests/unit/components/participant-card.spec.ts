@@ -40,7 +40,7 @@ describe('ParticipantCard', () => {
     expect(element.querySelector('.participant-picture mat-icon').textContent)
       .toContain('person');
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Registered User');
   });
 
@@ -51,10 +51,10 @@ describe('ParticipantCard', () => {
     });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('#tab-name').textContent)
+    expect(fixture.nativeElement.querySelector('.tab-name').textContent)
       .toContain('Registered User');
 
-    expect(fixture.nativeElement.querySelector('#tab-name').textContent)
+    expect(fixture.nativeElement.querySelector('.tab-name').textContent)
       .not.toContain('Guest');
   });
 
@@ -65,10 +65,10 @@ describe('ParticipantCard', () => {
     });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('#tab-name').textContent)
+    expect(fixture.nativeElement.querySelector('.tab-name').textContent)
       .toContain('Guest');
 
-    expect(fixture.nativeElement.querySelector('#tab-name').textContent)
+    expect(fixture.nativeElement.querySelector('.tab-name').textContent)
       .not.toContain('Registered User');
   });
 
@@ -89,7 +89,7 @@ describe('ParticipantCard', () => {
     expect(element.querySelector('#main-name').textContent)
       .toContain('Second test user');
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Guest');
   });
 
@@ -105,7 +105,7 @@ describe('ParticipantCard', () => {
     expect(element.querySelector('#main-name').textContent)
       .toContain('Test user');
 
-    expect(element.querySelector('#tab-name').textContent)
+    expect(element.querySelector('.tab-name').textContent)
       .toContain('Registered User');
   });
 });
