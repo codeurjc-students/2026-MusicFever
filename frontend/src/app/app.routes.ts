@@ -49,5 +49,6 @@ export const routes: Routes = [
   },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
-  { path: 'error', component: ErrorPage }
+  { path: 'error', component: ErrorPage },
+  { path: '**', redirectTo: '/error?error=404' }
 ];
