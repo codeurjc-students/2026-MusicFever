@@ -15,6 +15,10 @@ export class SpotifyPlaybackService {
     private sdkPromise: Promise<void> | null = null;
     private finishingTrackId: string | null = null;
 
+    private suspended = false;
+    private playbackUsername: string | null = null;
+    private connectionSession = 0;
+
     private initializing = false;
     private generation = 0;
 
@@ -70,7 +74,32 @@ export class SpotifyPlaybackService {
     }
 
     async initialize(): Promise<void> {
-        if (this.player || this.initializing) return;
+        if (this.initializing) return;
+
+        if (this.player) {
+            if (this.suspended) {
+                const generation = this.generation;
+
+                this.suspended = false;
+                this.initializing = true;
+
+                try {
+                    const connected = await this.player.connect();
+
+                    if (generation !== this.generation) return;
+
+                    if (!connected) {
+                        this.disconnect();
+                    }
+                } finally {
+                    if (generation === this.generation) {
+                        this.initializing = false;
+                    }
+                }
+            }
+
+            return;
+        }
 
         this.initializing = true;
         this.error.set(null);
@@ -86,19 +115,24 @@ export class SpotifyPlaybackService {
                 volume: 1,
 
                 getOAuthToken: async callback => {
-                    if (generation !== this.generation) return;
+                    if (generation !== this.generation || this.suspended) return;
+
+                    const session = this.connectionSession;
 
                     try {
                         const token = await firstValueFrom(
                             this.spotifyService.getAccessToken()
                         );
 
-                        if (generation === this.generation) {
+                        if (generation === this.generation &&
+                            session === this.connectionSession &&
+                            !this.suspended) {
                             callback(token);
                         }
-
                     } catch {
-                        if (generation === this.generation) {
+                        if (generation === this.generation &&
+                            session === this.connectionSession &&
+                            !this.suspended) {
                             this.error.set('Unable to obtain Spotify access token');
                             this.disconnect();
                         }
@@ -109,7 +143,7 @@ export class SpotifyPlaybackService {
             this.player = player;
 
             player.addListener('ready', ({ device_id }) => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 this.deviceId.set(device_id);
                 this.isReady.set(true);
@@ -117,7 +151,7 @@ export class SpotifyPlaybackService {
             });
 
             player.addListener('not_ready', () => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 this.deviceId.set(null);
                 this.isReady.set(false);
@@ -126,7 +160,7 @@ export class SpotifyPlaybackService {
             });
 
             player.addListener('player_state_changed', state => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 if (!state) {
                     this.resetPlaybackState();
@@ -137,34 +171,34 @@ export class SpotifyPlaybackService {
             });
 
             player.addListener('initialization_error', () => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 this.error.set('Unable to initialize Spotify player');
                 this.disconnect();
             });
 
             player.addListener('authentication_error', () => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 this.error.set('Spotify authentication failed');
                 this.disconnect();
             });
 
             player.addListener('account_error', () => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 this.error.set('Spotify Premium is required');
                 this.disconnect();
             });
 
             player.addListener('playback_error', () => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 this.error.set('Unable to play track');
             });
 
             player.addListener('autoplay_failed', () => {
-                if (generation !== this.generation) return;
+                if (generation !== this.generation || this.suspended) return;
 
                 this.error.set('Playback requires user interaction');
             });
@@ -225,6 +259,9 @@ export class SpotifyPlaybackService {
     }
 
     disconnect(): void {
+        this.suspended = false;
+        this.connectionSession++;
+
         this.generation++;
         this.stopProgressTracking();
         this.player?.disconnect();
@@ -268,18 +305,18 @@ export class SpotifyPlaybackService {
             pending = true;
 
             try {
-            const state = await player.getCurrentState();
+                const state = await player.getCurrentState();
 
-            if (generation !== this.generation || !this.isReady()) return;
+                if (generation !== this.generation || !this.isReady()) return;
 
-            if (!state) return;
+                if (!state) return;
 
-            this.updatePlaybackState(state);
+                this.updatePlaybackState(state);
 
             } catch {
-            // Ignore temporary playback state errors.
+                // Ignore temporary playback state errors.
             } finally {
-            pending = false;
+                pending = false;
             }
         }, 500);
     }
@@ -338,6 +375,37 @@ export class SpotifyPlaybackService {
             this.finishingTrackId = null;
             this.trackEndedSubject.next(spotifyId);
         }
+    }
+
+    setPlaybackUser(username: string | null): void {
+        if (!username) {
+            this.suspend();
+            return;
+        }
+
+        if (this.playbackUsername !== username) {
+            this.disconnect();
+            this.playbackUsername = username;
+        }
+    }
+
+    private suspend(): void {
+        if (this.suspended) return;
+
+        if (!this.player || this.initializing) {
+            this.disconnect();
+            return;
+        }
+
+        this.suspended = true;
+        this.connectionSession++;
+
+        this.stopProgressTracking();
+        this.player.disconnect();
+
+        this.deviceId.set(null);
+        this.isReady.set(false);
+        this.resetPlaybackState();
     }
 
     /* Room Playback */

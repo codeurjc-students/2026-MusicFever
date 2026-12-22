@@ -54,8 +54,8 @@ export class AuthService {
 
   getCurrentUser() {
     return this.http.get<ActiveUser | null>(
-        `${this.apiUrl}/me`,
-        { withCredentials: true }
+      `${this.apiUrl}/me`,
+      { withCredentials: true }
     );
   }
 
@@ -68,7 +68,9 @@ export class AuthService {
 
     const session = ++this.playbackSession;
 
-    this.spotifyPlaybackService.disconnect();
+    this.spotifyPlaybackService.setPlaybackUser(
+      user?.username ?? null
+    );
     this.spotifyPlaybackService.activeRoomId.set(null);
     this.roomPlayerState.reset();
     this.spotifyPlaybackService.activeRoomRole.set(null);
@@ -114,7 +116,7 @@ export class AuthService {
 
   logout() {
     this.playbackSession++;
-    this.spotifyPlaybackService.disconnect();
+    this.spotifyPlaybackService.setPlaybackUser(null);
 
     this.http.post<AuthResponse>(
       `${this.apiUrl}/logout`,
