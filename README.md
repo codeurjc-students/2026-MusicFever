@@ -51,8 +51,20 @@ To view the changes and the current implementation status of the application's f
 ### 📸 Screenshots
 The following screenshots showcase the application's design following the release of version 0.1.0.
 
+![Home Greetings](/docs/src/phase3_screenshots/home_registered.png)
+
+![Search Feature](/docs/src/phase3_screenshots/search_results.png)
+
+![Player](/docs/src/phase3_screenshots/player.png)
+
+![Room Lobby](/docs/src/phase3_screenshots/rooms_lobby.png)
+
+![Host Overview](/docs/src/phase3_screenshots/host_overview.png)
+
 ### 🎬 Application Showcase
 The following video showcases the application's main features and functionality following the release of version 0.1.0.
+
+[![Music Fever - Phase 3 Demo](https://img.youtube.com/vi/whrip9milpE/0.jpg)](https://youtu.be/whrip9milpE)
 
 ### 🔮 Future Versions
 It should be noted that the application is still under development. The following features are planned for future versions:
