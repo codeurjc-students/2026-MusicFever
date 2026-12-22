@@ -30,4 +30,4 @@ The main technical objectives are:
 * **Development workflow**: use of GitHub Flow as the development methodology, organizing work through feature branches and pull requests before integrating changes into the main branch.
 * **Continuous Integration and Continuous Deployment:** automation of integration and deployment processes through GitHub Actions, with deployment on Railway.
 
-[<-- Back to README](../README.md)
+[<-- Back to Project Initiation](./project_initiation.md)

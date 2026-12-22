@@ -308,4 +308,4 @@ An advanced full-text search system will be implemented according to the guideli
 
 This functionality will be used to search for artists, albums, and songs from the Search page.
 
-[<-- Back to README](../README.md)
+[<-- Back to Project Initiation](./project_initiation.md)

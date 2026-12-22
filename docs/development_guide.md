@@ -4,10 +4,10 @@
 - [Introduction](#-introduction)
 - [Technologies](#-technologies)
 - [Tools](#-tools)
-- [Architecture](#-architecture)
-- [Quality Control](#-quality-control)
+- [Architecture](/docs/architecture.md)
+- [Quality Control](/docs/quality_control.md)
 - [Development Process](#-development-process)
-- [Local Execution](#-local-execution)
+- [Local Execution](/docs/app_execution.md)
 
 ## 📘 Introduction
 Music Fever is a web application based on a __Single-Page Application (SPA) architecture__. This means that the application loads a single HTML document and, as the user navigates or interacts with it, different parts of the content are dynamically updated in the browser using JavaScript — or TypeScript in this case. Instead of requesting a complete new page from the server for every interaction, the frontend retrieves the required data through API calls and updates the user interface dynamically.
@@ -31,7 +31,7 @@ At a high level, the application follows a __client-server architecture__. The f
 | Tests | Unit, integration and system (E2E) tests |
 | Testing Libraries | JUnit, AssertJ, Mockito, REST Assured, Selenium, Testcontainers, Vitest |
 | API Documentation | OpenAPI / Swagger UI |
-| Packaging Technology | Docker (TBD)|
+| Packaging Technology | Docker |
 | Deployment | Railway (TBD)|
 | Development Process | Iterative and incremental process using `git` as the version control system |
 | CI/CD | GitHub Actions |
@@ -74,189 +74,6 @@ The application uses the following technologies for its execution:
 
 - __Docker Desktop__: desktop application used to build, run, and manage Docker containers and images in a local development environment. For more information, see the [Official Docker Desktop Page](https://www.docker.com/products/docker-desktop/).
  
-## 🏗️ Architecture
-The application follows a __client-server architecture__, where the client (frontend) communicates with the server (backend) through a _REST API_.
-
-```mermaid
-flowchart LR
-    U[User]
-    F[Client<br/>Frontend]
-    B[Server<br/>Backend]
-    DB[(Database<br/>PostgreSQL)]
-
-    U -->|localhost:4200| F
-
-    F -->|REST API Request| B
-    B -->|REST API Response| F
-
-    B -->|JDBC| DB
-    DB -->|SQL Response| B
-```
-
-The backend is built using a __layered monolithic architecture__, following the communication flow shown below:
-
-```mermaid
-flowchart LR
-    C[REST Controller]
-    S[Service Layer]
-    R[Repository Layer]
-    DB[(Database)]
-
-    C -->|Request| S
-    S -->|Response| C
-
-    S -->|Data Access| R
-    R -->|Data Result| S
-
-    R -->|JPA / JDBC| DB
-    DB -->|SQL Result| R
-```
-
-The frontend also follows a __monolithic architecture__, using services to communicate with the backend API.
-
-```mermaid
-flowchart LR
-    C[Components / Pages]
-    S[Angular Services]
-    H[HttpClient]
-    API[Backend REST API]
-
-    C -->|User actions| S
-    S -->|Data| C
-
-    S -->|HTTP Request| H
-    H -->|HTTP Response| S
-
-    H -->|REST| API
-    API -->|JSON Response| H
-```
-
-### 🚀 Deployment
-| Component | Port |
-| --- | --- |
-| Backend | 8080 |
-| Frontend | 4200 |
-| Database | 5432 |
-
-### 🔗 Communication Protocols
-The frontend and backend communicate through a __REST API__ over _HTTP_, exchanging data in _JSON_ format.
-
-The backend communicates with the __PostgreSQL__ database through _JDBC_, using the configured persistence layer.
-
-### 🌐 API REST
-The backend exposes a `REST API` as communication method with the frontend. This API have been decoumented using `OPEN API (Swagger)` and the documenation can be accessible through this [link](https://raw.githack.com/codeurjc-students/2026-MusicFever/refs/heads/main/docs/api/index.html).
-
-## 🧪 Quality Control
-
-This section describes the quality control measures applied throughout the project.
-
-### ⚙️ Backend Tests
-
-- **__Unit Tests__**: test the business logic implemented in the service layer using mocked database dependencies.
-- **__Integration Tests__**: test the integration between the service layer and the database through the repository layer.
-- **__E2E Tests__**: test the REST API by verifying that the expected entity data is correctly retrieved.
-
-#### Test Traceability
-
-| Test | Type | Related Functionality |
-| --- | --- | --- |
-| `TrackServiceTest` | Unit | F00 - Minimal Functionality |
-| `TrackIntegrationTest` | Integration | F00 - Minimal Functionality |
-| `TrackE2ETest` | E2E | F00 - Minimal Functionality |
-
-#### Test Metrics
-| Metric | Value |
-| --- | ---: |
-| Unit Tests | 1 |
-| Integration Tests | 1 |
-| E2E Tests | 1 |
-| Total Tests | 3 |
-| Failed Tests | 0 |
-| Skipped Tests | 0 |
-
-`JaCoCo` has been used to analyze the code coverage achieved by the implemented tests:
-
-![JaCoCo report](./src/jacoco_phase2.png)
-
-> [!WARNING]
-> As can be seen, at the current stage of the project, test coverage does not yet reach the threshold required to be considered good code coverage. This is mainly due to methods such as `equals()` and `hashCode()` implemented in the application entities, which are not directly tested.
-
-To be able to generate the JaCoCo report, its plugin should be on the `pom.xml` file:
-```xml
-<plugin>
-    <groupId>org.jacoco</groupId>
-    <artifactId>jacoco-maven-plugin</artifactId>
-    <version>0.8.12</version>
-    <executions>
-        <execution>
-            <goals>
-                <goal>prepare-agent</goal>
-            </goals>
-        </execution>
-
-        <execution>
-            <id>report</id>
-            <phase>verify</phase>
-            <goals>
-                <goal>report</goal>
-            </goals>
-        </execution>
-    </executions>
-</plugin>
-```
-
-> [!NOTE]
-> The generation of the `JaCoCo` report is explained in the [local executions](#test-execution) section.
-
-### 🖼️ Frontend Tests
-
-- **__Unit Tests__**: test component functionality using mocked services or stores and a virtual DOM.
-- **__Integration Tests__**: test the integration between frontend components and the real REST API.
-- **__E2E Tests__**: test the user interface by verifying that the expected data is correctly displayed on the main page.
-
-#### Test Traceability
-
-| Test | Type | Related Functionality |
-| --- | --- | --- |
-| `tracklist.spec.ts` | Unit | F00 - Minimal Functionality |
-| `track.integration.spec.ts` | Integration | F00 - Minimal Functionality |
-| `TrackSystemTest` | System | F00 - Minimal Functionality |
-
-#### Test Metrics
-| Metric | Value |
-| --- | ---: |
-| Unit Tests | 1 |
-| Integration Tests | 1 |
-| E2E Tests | 1 |
-| Total Tests | 3 |
-| Failed Tests | 0 |
-| Skipped Tests | 0 |
-
-`Vitest` has been used to analyze the code coverage achieved by the implemented tests:
-
-![Frontend Coverage](./src/frontend_coverage.png)
-
-> [!NOTE]
-> The generation of the `Vitest` report is explained in the [local executions](#test-execution) section.
-
-### 🔍 Static Code Analysis
-
-In addition to test coverage analysis, the project has been integrated with **SonarCloud** to continuously monitor its code quality.
-
-#### Code Size Metrics
-
-The following metrics summarize the size of the current implementation:
-
-| Metric | Value |
-| --- | ---: |
-| Total Lines of Code | 259 |
-| Java | 182 |
-| TypeScript | 64 |
-| HTML | 13 |
-| Clases | 10 |
-
-These metrics correspond to the current development stage, which only includes the synchronization module of Music Fever.
-![Sonar ScreenShot](./src/sonar_phase2.png)
 
 ## 🔄 Development Process
 This section describes the main technical aspects of the project’s development process.
@@ -325,9 +142,9 @@ This strategy provides a simple and structured workflow, while keeping the devel
 The following metrics correspond to the state of the repository at the time of submission.
 | Metric | Value |
 | --- | ---: |
-| Total commits | 81 |
-| Active Branches | 2 |
-| Merged pull requests | 5 |
+| Total commits | 318 |
+| Active Branches | 3 |
+| Merged pull requests | 38 |
 
 ### ⚙️ Continuous Integration
 Continuous Integration is implemented using __GitHub Actions__, which automatically executes quality checks whenever relevant changes are pushed or proposed for integration into `main`.
@@ -470,13 +287,15 @@ An example file containing sample requests for some of the available REST API op
 > [!Note]
 > Other tools such as __Postman__ can also be used to interact with the REST API. In that case, the required configurations (base URL, headers, authentication, request body, etc.) must be adapted according to the selected tool.
 
-### 🧪 Test Execution
+The application is packaged into a single Docker image containing both the Angular frontend and the Spring Boot backend. A multi-stage Dockerfile builds the frontend and integrates the resulting files into the backend as static resources. The application is served over HTTPS on port 443.
 
-The project includes automated tests for both the backend and frontend applications.
+Docker Compose orchestrates two containers:
+- **Application:** runs the Music Fever Docker image.
+- **Database:** runs the official PostgreSQL 16 image.
 
-#### Backend Tests
+A health check ensures that the database is ready before the application starts. Persistent volumes preserve database data between executions, and environment variables are used to configure the application without including sensitive credentials in the published artifacts.
 
-Backend tests are implemented using Spring Boot Test, JUnit, Mockito, REST Assured, H2, PostgreSQL, and Testcontainers.
+The continuous delivery process is automated through GitHub Actions:
 
 The backend test suite contains different types of tests:
 
@@ -554,68 +373,40 @@ Code coverage reports are generated using **JaCoCo**.
 
 Before running the complete backend verification process, make sure Docker Desktop is running because integration and E2E tests use PostgreSQL containers through Testcontainers.
 
-Run:
-```bash
-mvn clean verify
-```
+All publication scenarios share the same build and publication logic, avoiding duplication across workflows.
 
-After execution, the generated HTML coverage report can be found at:
-```text
-target/site/jacoco/index.html
-```
+The application artifacts are publicly distributed through DockerHub:
+| Artifact | Repository |
+| --- | --- |
+| Docker image | [armiiin13/musicfever](https://hub.docker.com/r/armiiin13/musicfever) |
+| Docker Compose OCI artifact | [armiiin13/musicfever-compose](https://hub.docker.com/r/armiiin13/musicfever-compose) |
 
-Opening this file in a browser provides detailed information about the covered classes, methods, and lines of code.
+### 🏷️ Versioning
+Music Fever follows a versioning strategy based on the `MAJOR.MINOR.PATCH` format. Stable versions are distributed through GitHub Releases and DockerHub.
 
-#### Frontend Tests
-Frontend tests are implemented using Angular testing utilities and Vitest.
+#### Release Procedure
+1. Prepare the release by updating the version identifiers in the following files:
+   - Backend: `backend/music-fever/pom.xml`.
+   - Frontend: `frontend/package.json` and `frontend/package-lock.json`.
+   - Docker Compose: `docker/docker-compose.yml`.
 
-To execute the frontend tests, navigate to the frontend directory:
-```bash
-cd ./frontend
-```
+2. Merge the changes into the `main` branch after successfully passing the quality checks.
 
-Then, install the required dependencies (if not install on previous steps)
-```bash
-npm install
-```
+3. Create and publish a GitHub Release with the corresponding Git tag, including a description of the new features, improvements and bug fixes.
 
-Run the frontend tests using:
-```bash
-NODE_TLS_REJECT_UNAUTHORIZED=0 npm test
-```
+4. The continuous delivery workflow automatically builds and publishes the Docker image and Docker Compose OCI artifact with the corresponding version tags and updates the `latest` tag.
 
-or alternatively:
-```bash
-NODE_TLS_REJECT_UNAUTHORIZED=0 ng test
-```
+5. Verify that the published artifacts can be downloaded and executed correctly.
 
-#### Frontend Test Coverage
-To generate the frontend test coverage report, run:
-```bash
-npm run test:coverage
-```
+6. Update the version identifiers in the `main` branch to prepare the next development version, using the `SNAPSHOT` suffix for the backend.
 
-The `NODE_TLS_REJECT_UNAUTHORIZED=0` configuration is used only in the local testing environment to allow the integration tests to communicate with the self-signed HTTPS backend.
+#### Release History
+| Release | Publication Date | Description |
+| --- | --- | --- |
+| `0.1` | Pending | First application release. Includes user authentication, music search, Spotify integration, playlist management, collaborative listening rooms, playback simulation, statistics and administration features. |
 
-The coverage report will be generated in the following directory:
-```text
-coverage/
-```
+Further information about the changes introduced in each version is available in the [CHANGELOG](CHANGELOG.md).
 
-The HTML coverage report can be opened at:
-```text
-coverage/index.html
-```
-Coverage reports are generated locally and are not committed to the repository.
-
-### 🏷️ Make a Release
-Project releases are managed through the GitHub Releases system. To create a new release:
-1. Navigate to the __Releases__ section of the GitHub repository.
-2. Select __Create a new release__.
-3. Create a new version tag following semantic versioning principles (for example, `v1.0.0`).
-4. Add a title and a description summarizing the changes included in the release.
-5. Publish the release.
-
-Each release is associated with a specific Git commit, allowing the source code version corresponding to a delivered version of the application to be identified.
+Development versions are distributed using the `dev` tag, while manually generated builds are identified by their branch name, date, time and short commit hash.
 
 [<-- Back to README](../README.md)

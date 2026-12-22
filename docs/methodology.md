@@ -20,7 +20,7 @@ The second phase will include the configuration of technologies and development 
 |---|---|
 | **Start Date** | 09/07/2026 |
 | **Estimated Finish Date** | 15/10/2026 |
-| **Real Finish Date** | ... |
+| **Real Finish Date** | 01/10/2026 |
 
 ## 🔁 Iterative and incremental development
 ### __Phase 3__: first iteration
@@ -30,7 +30,7 @@ The third phase will include the implementation of the basic web functionalities
 |---|---|
 | **Start Date** | 16/10/2026 |
 | **Estimated Finish Date** | 15/12/2026 |
-| **Real Finish Date** | ... |
+| **Real Finish Date** | 22/12/2026 |
 
 > Version published: 0.1.0
 
@@ -113,4 +113,4 @@ gantt
     Defense                       :f7, 2027-05-16, 2027-06-15
 ```
 
-[<-- Back to README](../README.md)
+[<-- Back to Project Initiation](./project_initiation.md)

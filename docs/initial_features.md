@@ -1,6 +1,6 @@
-# 📱 Application's Functionality
+# 📱 Application's Features
 ## 🟢 Basic
-- Basic search functionality.
+- Basic search features.
 - Room implementation:
   - Room creation and joining via code or link.
   - Song ordering data structure.
@@ -21,5 +21,6 @@
 - Artist similarity graph.
 - Advanced search functionality.
 - Automated retrieval and import of newly released albums.
+
 
 [<-- Back to README](../README.md)
