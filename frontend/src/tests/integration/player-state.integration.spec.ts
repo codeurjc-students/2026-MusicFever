@@ -15,7 +15,7 @@ import { AuthService } from '../../app/services/auth.services';
 import { SpotifyService } from '../../app/services/spotify.services';
 import { SpotifyPlaybackService } from '../../app/services/spotify-playback.service';
 import { RoomPlayerStateService } from '../../app/services/room-player-state.services';
-
+import { mockAutomaticSessionRefresh } from './support/auth-support';
 import { SearchResponse } from '../../app/model/search.model';
 import { Track, TrackPlayer } from '../../app/model/track.model';
 import { ActiveUser } from '../../app/model/user.model';
@@ -54,6 +54,7 @@ describe('PlayerStateService Backend Integration', () => {
         playerState = TestBed.inject(PlayerStateService);
         http = TestBed.inject(HttpClient);
 
+        mockAutomaticSessionRefresh();
         spotify = mockSpotifyPlayback();
 
         await registerTestUser(authService);
@@ -61,9 +62,9 @@ describe('PlayerStateService Backend Integration', () => {
         const user = await firstValueFrom(authService.getCurrentUser());
 
         expect(user).not.toBeNull();
+
         authService.setCurrentUser(user);
 
-        // Run the authentication effect and wait for its initial API requests.
         TestBed.tick();
 
         await vi.waitFor(() => {
@@ -74,6 +75,7 @@ describe('PlayerStateService Backend Integration', () => {
     });
 
     afterEach(() => {
+        authService?.setCurrentUser(null);
         vi.restoreAllMocks();
     });
 
@@ -380,12 +382,11 @@ describe('PlayerStateService Playback Integration', () => {
         playback = TestBed.inject(SpotifyPlaybackService);
         playerState = TestBed.inject(PlayerStateService);
 
+        mockAutomaticSessionRefresh();
         authService.setCurrentUser(user);
 
-        // Complete the initial authentication effect before each test starts.
         TestBed.tick();
 
-        // Initial loading is setup, not an action performed by the test.
         queueMock.getTrackPlaying.mockClear();
         queueMock.getUserQueue.mockClear();
         queueMock.hasPrevious.mockClear();
@@ -395,6 +396,7 @@ describe('PlayerStateService Playback Integration', () => {
         try {
             http.verify();
         } finally {
+            authService?.setCurrentUser(null);
             playback.disconnect();
 
             vi.clearAllTimers();
@@ -1032,7 +1034,7 @@ describe('PlayerStateService Playback Integration', () => {
         const error = new Error('Clear failed');
 
         const consoleErrorMock = vi.spyOn(console, 'error')
-            .mockImplementation(() => {});
+            .mockImplementation(() => { });
 
         queueMock.clearQueue.mockReturnValue(throwError(() => error));
 
