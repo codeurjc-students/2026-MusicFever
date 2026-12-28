@@ -21,7 +21,7 @@ import { PlaylistService } from '../../app/services/playlist.services';
 import { PlayerStateService } from '../../app/services/player-state.services';
 import { QueueService } from '../../app/services/queue.services';
 
-import { createAuthTestEnvironment, mockSpotifyPlayback, registerTestUser } from './support/auth-support';
+import { createAuthTestEnvironment, mockAutomaticSessionRefresh, mockSpotifyPlayback, registerTestUser } from './support/auth-support';
 
 // Child component stubs
 
@@ -115,6 +115,7 @@ describe('PlaylistService Integration', () => {
         queueService = TestBed.inject(QueueService);
         http = TestBed.inject(HttpClient);
 
+        mockAutomaticSessionRefresh();
         spotify = mockSpotifyPlayback();
 
         await registerTestUser(authService);
@@ -125,11 +126,13 @@ describe('PlaylistService Integration', () => {
     });
 
     afterEach(() => {
-        authService.setCurrentUser(null);
-
-        environment.session.clear();
-
-        vi.restoreAllMocks();
+        try {
+            authService?.setCurrentUser(null);
+            environment?.session.clear();
+            vi.restoreAllMocks();
+        } finally {
+            TestBed.resetTestingModule();
+        }
     });
 
     // Test helpers
