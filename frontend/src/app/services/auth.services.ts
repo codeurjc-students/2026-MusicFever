@@ -3,7 +3,9 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 import { ActiveUser, UserDisplay } from '../model/user.model'
-import { throwError } from 'rxjs';
+import { throwError, of, EMPTY, timer, Subscription, switchMap, exhaustMap, catchError, tap } from 'rxjs';
+
+import { SessionRefreshService } from './session-refresh.service';
 import { SpotifyPlaybackService } from './spotify-playback.service';
 import { SpotifyService } from './spotify.services';
 import { RoomPlayerStateService } from './room-player-state.services';
@@ -34,6 +36,17 @@ export class AuthService {
   private readonly _currentUser = signal<ActiveUser | null>(null);
   currentUser = this._currentUser.asReadonly();
 
+  private readonly sessionRefresh = inject(SessionRefreshService);
+  private refreshSubscription?: Subscription;
+
+  constructor() {
+    this.sessionRefresh.sessionExpired$.subscribe(() => {
+      if (this._currentUser()) {
+        this.setCurrentUser(null);
+      }
+    });
+  }
+
   router = inject(Router);
 
   private readonly spotifyService = inject(SpotifyService);
@@ -49,13 +62,40 @@ export class AuthService {
         withCredentials: true,
         context: new HttpContext().set(LOCAL_ERROR_CODES, [401, 409])
       }
-    );
+    )
+      .pipe(
+        tap(response => {
+          if (response.status === 'SUCCESS') {
+            this.sessionRefresh.resume();
+          }
+        })
+      );
   }
 
   getCurrentUser() {
-    return this.http.get<ActiveUser | null>(
+
+    const getUser = () => this.http.get<ActiveUser | null>(
       `${this.apiUrl}/me`,
       { withCredentials: true }
+    );
+
+    return getUser().pipe(
+      switchMap(user => {
+        if (user) {
+          return of(user);
+        }
+
+        return this.sessionRefresh.refresh().pipe(
+          switchMap(() => getUser())
+        );
+      }),
+      catchError(error => {
+        if (error.status === 401) {
+          return of(null);
+        }
+
+        return throwError(() => error);
+      })
     );
   }
 
@@ -63,6 +103,12 @@ export class AuthService {
     const previousUsername = this._currentUser()?.username;
 
     this._currentUser.set(user);
+
+    if (user) {
+      this.startSessionRefresh();
+    } else {
+      this.stopSessionRefresh();
+    }
 
     if (user && previousUsername === user.username) return;
 
@@ -111,22 +157,60 @@ export class AuthService {
         withCredentials: true,
         context: new HttpContext().set(LOCAL_ERROR_CODES, [409])
       }
-    );
+    )
+      .pipe(
+        tap(response => {
+          if (response.status === 'SUCCESS') {
+            this.sessionRefresh.resume();
+          }
+        })
+      );
   }
 
   logout() {
-    this.playbackSession++;
-    this.spotifyPlaybackService.setPlaybackUser(null);
 
-    this.http.post<AuthResponse>(
-      `${this.apiUrl}/logout`,
-      {},
-      { withCredentials: true }
+    this.stopSessionRefresh();
+
+    this.sessionRefresh.pauseAndWait().pipe(
+      switchMap(() =>
+        this.http.post<void>(
+          `${this.apiUrl}/logout`,
+          {},
+          { withCredentials: true }
+        )
+      )
     ).subscribe({
       next: () => {
         this.setCurrentUser(null);
         void this.router.navigate(['/']);
+      },
+      error: () => {
+        this.sessionRefresh.resume();
+
+        if (this.currentUser()) {
+          this.startSessionRefresh();
+        }
       }
     });
+  }
+
+  private startSessionRefresh(): void {
+
+    if (this.refreshSubscription && !this.refreshSubscription.closed) {
+      return;
+    }
+
+    this.refreshSubscription = timer(0, 60_000).pipe(
+      exhaustMap(() =>
+        this.sessionRefresh.refreshIfNeeded().pipe(
+          catchError(() => EMPTY)
+        )
+      )
+    ).subscribe();
+  }
+
+  private stopSessionRefresh(): void {
+    this.refreshSubscription?.unsubscribe();
+    this.refreshSubscription = undefined;
   }
 }

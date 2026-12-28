@@ -315,9 +315,8 @@ describe('AuthService Integration', () => {
 
         authService.logout();
 
-        expect(spotify.disconnect).toHaveBeenCalled();
-
         await vi.waitFor(() => {
+            expect(spotify.disconnect).toHaveBeenCalled();
             expect(authService.currentUser()).toBeNull();
             expect(environment.routerMock.navigate).toHaveBeenCalledWith(['/']);
         }, { timeout: 5000 });

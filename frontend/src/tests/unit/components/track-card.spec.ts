@@ -1,4 +1,3 @@
-
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -119,6 +118,7 @@ describe('TrackCard', () => {
   };
 
   beforeEach(async () => {
+    TestBed.resetTestingModule();
     vi.clearAllMocks();
 
     authServiceMock.currentUser.set(activeUser);
@@ -178,6 +178,10 @@ describe('TrackCard', () => {
 
     fixture.componentRef.setInput('track', track);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   // General display

@@ -3,7 +3,9 @@ import { HttpInterceptorFn, HttpRequest, HttpResponse, HttpErrorResponse, provid
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { defer, firstValueFrom, of } from 'rxjs';
 import { expect, vi } from 'vitest';
+import { EMPTY } from 'rxjs';
 
+import { SessionRefreshService } from '../../../app/services/session-refresh.service';
 import { csrfInterceptor } from '../../../app/interceptors/csrf.interceptor';
 import { AuthService } from '../../../app/services/auth.services';
 import { SpotifyPlaybackService } from '../../../app/services/spotify-playback.service';
@@ -197,4 +199,11 @@ export async function registerTestUser(authService: AuthService) {
     expect(response.status).toBe('SUCCESS');
 
     return credentials;
+}
+
+export function mockAutomaticSessionRefresh() {
+    const service = TestBed.inject(SessionRefreshService);
+
+    return vi.spyOn(service, 'refreshIfNeeded')
+        .mockReturnValue(EMPTY);
 }
