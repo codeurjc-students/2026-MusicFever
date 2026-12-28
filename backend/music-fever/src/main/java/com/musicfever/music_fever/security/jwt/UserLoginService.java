@@ -3,6 +3,7 @@ package com.musicfever.music_fever.security.jwt;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -94,7 +95,7 @@ public class UserLoginService {
 			log.debug("Refresh token validation failed");
 			AuthResponse loginResponse = new AuthResponse(AuthResponse.Status.FAILURE,
 					"Failure while processing refresh token");
-			return ResponseEntity.ok().body(loginResponse);
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(loginResponse);
 		}
 	}
 

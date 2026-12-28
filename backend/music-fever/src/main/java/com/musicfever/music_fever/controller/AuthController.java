@@ -21,7 +21,7 @@ import com.musicfever.music_fever.service.UserService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@RestController 
+@RestController
 @Tag(name = "Authentication", description = "Endpoints for managing authorization")
 @RequestMapping("api/v1/auth")
 public class AuthController {
@@ -42,7 +42,7 @@ public class AuthController {
             return userLoginService.login(response, request);
         } catch (UserNotFoundException | BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new AuthResponse(AuthResponse.Status.FAILURE, errorMessage));
+                    .body(new AuthResponse(AuthResponse.Status.FAILURE, errorMessage));
         }
     }
 
@@ -54,10 +54,10 @@ public class AuthController {
 
         String username = auth.getName();
 
-        try{
+        try {
             ActiveUserDTO dto = this.userService.getActiveUserDTOByUsername(username);
             return ResponseEntity.ok(dto);
-        } catch (UserNotFoundException e){
+        } catch (UserNotFoundException e) {
             return ResponseEntity.notFound().build();
         }
     }
@@ -69,7 +69,7 @@ public class AuthController {
             return userLoginService.login(response, request);
         } catch (UserAlreadyExistsException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new AuthResponse(AuthResponse.Status.FAILURE, e.getMessage()));
+                    .body(new AuthResponse(AuthResponse.Status.FAILURE, e.getMessage()));
         }
     }
 
@@ -82,19 +82,25 @@ public class AuthController {
     @GetMapping("/csrf")
     public ResponseEntity<CsrfToken> getCsrfToken(CsrfToken csrfToken) {
         return ResponseEntity.ok()
-            .cacheControl(CacheControl.noStore())
-            .body(csrfToken);
+                .cacheControl(CacheControl.noStore())
+                .body(csrfToken);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(@CookieValue(name = "RefreshToken", required = false) String refreshToken,
+            HttpServletResponse response) {
+        return userLoginService.refresh(response, refreshToken);
     }
 
     private String getInvalidCredentialsMessage(LoginRequest request) {
-		if (request.getUsername() != null && !request.getUsername().isBlank()) {
-			return "Invalid username or password";
-		}
+        if (request.getUsername() != null && !request.getUsername().isBlank()) {
+            return "Invalid username or password";
+        }
 
-		if (request.getEmail() != null && !request.getEmail().isBlank()) {
-			return "Invalid email or password";
-		}
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            return "Invalid email or password";
+        }
 
-		return "Invalid username, email or password";
-	}
+        return "Invalid username, email or password";
+    }
 }

@@ -151,6 +151,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/rooms/active/code", "/api/v1/rooms/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/rooms/*/playing").permitAll()
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/auth/refresh",
+                    "/api/v1/auth/logout"
+                ).permitAll()
                 .anyRequest().authenticated();
             })
 
