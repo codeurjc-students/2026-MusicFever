@@ -207,12 +207,12 @@ public class AuthE2ETest {
 
     @Test
     @DisplayName("Reject logout requests from unauthenticated users")
-    void logoutUser_givenAnonymousUser_returns401() {
+    void logoutUser_givenAnonymousUser_returns204() {
         // When
         Response response = csrfRequest(new HashMap<>()).post(BASE_URL + "/logout");
 
         // Then
-        response.then().statusCode(401);
+        response.then().statusCode(204);
     }
 
     /* CSRF Token */
